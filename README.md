@@ -55,7 +55,7 @@ flowchart LR
 
 ### 方式一：下载 DMG 安装包（推荐）
 
-1. 前往 [GitHub Releases](https://github.com/liubaobao992-ai/local-assistant/releases/latest) 下载 `本地助手-macOS-arm64.dmg`（支持 macOS 14.0+ Apple Silicon）。
+1. 前往 [GitHub Releases](https://github.com/liubaobao992-ai/local-assistant/releases/latest) 下载 `LocalAssistant-v1.0.0-macOS-arm64.dmg`（支持 macOS 14.0+ Apple Silicon）。
 2. 双击挂载磁盘映像，将 **`本地助手.app`** 拖入 `Applications`（或 `~/Applications`）。
 3. 首次打开点击「开始对话」，在同一个输入框中直接描述想完成的事，按回车或点发送即可。
 
