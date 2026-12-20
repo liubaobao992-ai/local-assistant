@@ -1,0 +1,657 @@
+/* Main-window project desk. Keep the actual workbench, tabs, portals, and
+   sidebar splitters in their host components. All presentation is scoped. */
+.app-shell-frame[data-project-desk] {
+  --pw-h:50px;
+  --pw-top:var(--rail);
+  --pw-bar:light-dark(#eef2ee,#182522);
+  --pw-selected:color-mix(in srgb,var(--jade) 15%,var(--folio-panel));
+  --pw-hit:color-mix(in srgb,var(--jade) 8%,transparent);
+  --pw-nav-shadow:0 8px 32px color-mix(in srgb,var(--shade) 18%,transparent);
+  position:relative;
+  padding-top:var(--pw-h);
+  padding-right:0;
+  background:var(--paper);
+  color:var(--ink);
+}
+.app-shell-frame[data-project-desk] :is(.pw-band,.pw-find,.pw-stage,.pw-switch) {
+  font-family:inherit;
+  font-size:14px;
+  line-height:1.5;
+  & :is(button,input) {font:inherit;letter-spacing:inherit;-webkit-app-region:no-drag}
+  & button:not([data-slot],[data-app-rail-item],[data-app-rail-hide-handle],.pw-library [data-sidebar-content-viewport] *) {
+    cursor:pointer;text-align:start
+  }
+  & button:disabled {opacity:.55;cursor:default}
+  & :focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+  & input {user-select:text;cursor:text;caret-color:var(--jade)}
+  & ::selection {background:var(--rail-selected);color:var(--rail-print)}
+}
+.app-shell-frame[data-project-desk] .pw-band {
+  position:absolute;
+  z-index:24;
+  inset:0 0 auto;
+  display:flex;
+  height:var(--pw-h);
+  align-items:center;
+  gap:18px;
+  background:var(--pw-top);
+  color:var(--rail-ink);
+  padding-inline:88px 16px;
+  --pw-slot:86px;
+  -webkit-app-region:drag;
+  &[data-full] {padding-inline-start:14px}
+  & > .pw-brand, & > .pw-dock, & .pw-band-actions button {
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    flex:none;white-space:nowrap;
+    font-size:13px;font-weight:570;color:var(--rail-ink);
+    background:none;border-radius:var(--curve-control);
+    padding:3px 10px 3px 4px;
+    width:auto;min-height:34px;line-height:20px;margin:0;
+    -webkit-app-region:no-drag;
+  }
+  & .pw-brand img {width:34px;height:34px}
+  & button.pw-brand:hover,& .pw-band-actions button:hover {background:var(--rail-hover);color:white}
+  & > .pw-dock {
+    padding-inline:9px;border:1px solid var(--rail-rule);font-weight:535;
+    &:hover {color:white;background:var(--rail-hover)}
+    &:focus-visible {outline:2px solid white;outline-offset:1px}
+  }
+  & .pw-deck {display:flex;flex:1;min-width:0;height:100%}
+  & .pw-page {font-size:14px;color:var(--rail-ink);font-weight:570}
+  & .pw-deck:empty {display:none}
+  & .pw-band-actions {margin-inline-start:auto;display:flex;align-items:center;gap:6px}
+  & .pw-band-actions button {padding:5px 10px}
+  & .pw-band-actions .pw-find-button {background:var(--rail-hover)}
+  & .pw-band-actions button:hover {background:color-mix(in srgb,white 16%,transparent)}
+  & .pw-band-actions .pw-hide-inspector {display:none}
+  & :is(.pw-brand,.pw-band-actions button,[data-app-rail-item]):focus-visible {outline:2px solid white;outline-offset:1px}
+  & .pw-deck:not([data-fly]) {
+    & > div, & nav {
+      display:flex;min-width:0;flex:1;width:100%;height:100%;background:transparent;color:inherit
+    }
+    & nav::after {content:none}
+    & [role=toolbar] {
+      flex-flow:row nowrap;align-items:center;gap:6px;
+      min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;
+      padding:0 6px 0 0;scrollbar-width:none;overscroll-behavior-inline:contain
+    }
+    & [role=toolbar]>div:has(>[data-app-rail-item]) {
+      display:flex;flex-flow:row nowrap;align-items:center;gap:2px;flex:none
+    }
+    & [data-app-rail-item] {
+      display:flex;width:calc(var(--pw-slot) - 2px);height:33px;min-height:0;position:relative;
+      flex-flow:row nowrap;gap:6px;align-items:center;justify-content:center;
+      border-radius:var(--curve-control);padding:0 3px;
+      font-size:13px;line-height:18px;font-weight:510;
+      color:var(--rail-ink);--muted-foreground:var(--rail-ink);--foreground:var(--rail-ink);--ring:white;
+      -webkit-app-region:no-drag;cursor:pointer;transition:none
+    }
+    & [data-app-rail-item]>svg {width:17px;height:17px;flex:none;stroke-width:1.7}
+    & [data-app-rail-item]::after {
+      content:attr(aria-label);white-space:nowrap;min-width:0;color:inherit;
+      max-width:100%;overflow:hidden;text-overflow:ellipsis
+    }
+    & [data-app-rail-item=tasks]::after {content:'项目任务'}
+    & [data-app-rail-item=revealCurrent]::after {content:'定位'}
+    & [data-app-rail-item=workspaceBoard]::after {content:'看板'}
+    & [data-app-rail-item=account]::after {content:'设置'}
+    & [data-app-rail-item=more]::after {content:'更多'}
+    & [data-app-rail-item=mobile]::after {content:'手机'}
+    & [data-app-rail-item=artifacts]::after {content:'成果'}
+    & [data-app-rail-item=skills]::after {content:'技能'}
+    & [data-app-rail-item=plugins]::after {content:'插件'}
+    & [data-app-rail-item]:is(:hover,[data-state=open]) {background:var(--rail-hover);color:white}
+    & [data-app-rail-item][aria-current=page] {
+      background:var(--rail-selected);color:var(--rail-print);
+      --muted-foreground:var(--rail-print);--foreground:var(--rail-print);font-weight:620
+    }
+    & [data-app-rail-item]:focus-visible {outline-offset:-2px}
+    & [data-app-rail-item][aria-current=page]:focus-visible {outline-color:var(--rail-print)}
+    & [data-app-rail-hide-handle] {
+      top:auto;left:50%;bottom:0;right:auto;translate:-50% 0;transform:none;
+      width:76px;height:7px;pointer-events:auto;cursor:pointer;-webkit-app-region:no-drag
+    }
+    & [data-app-rail-hide-handle] span {
+      width:38px;height:3px;translate:-50% 0;background:var(--rail-rule);
+      left:50%;bottom:2px;border-radius:var(--curve-control)
+    }
+    & [data-app-rail-hide-handle]:hover span {background:var(--rail-selected);opacity:1}
+    & [data-app-rail-hide-handle] svg {display:none}
+  }
+  & .pw-deck[data-fly] {
+    width:0;height:calc(100vh - var(--pw-h) - 30px);position:absolute;top:100%;left:0;
+    -webkit-app-region:no-drag;
+    & nav {
+      background:var(--rail);color:var(--rail-ink);--foreground:var(--rail-ink);
+      --worktree-sidebar:var(--rail);--muted-foreground:var(--rail-ink);--accent:var(--rail-hover);
+      --ring:white;transition-duration:.18s;width:166px;max-width:48vw;box-shadow:var(--pw-nav-shadow)
+    }
+    & [role=toolbar] {
+      width:100%;padding:10px;overflow-y:auto;scrollbar-width:none;gap:6px
+    }
+    & [role=toolbar]>div:has(>[data-app-rail-item]) {width:100%;gap:4px}
+    & [data-app-rail-item] {
+      width:100%;height:36px;min-height:36px;display:flex;align-items:center;
+      flex-flow:row nowrap;gap:12px;justify-content:flex-start;padding:6px 10px;
+      border-radius:var(--curve-control);color:var(--rail-ink);transition:none
+    }
+    & [data-app-rail-item]::after {font-size:14px;min-width:0;line-height:1.5}
+    & [data-app-rail-item][aria-current=page]:focus-visible {outline:2px solid var(--rail-print);outline-offset:-3px}
+    & [data-app-rail-item=revealCurrent]::after {content:'定位项目'}
+    & [data-app-rail-item=account]::after {content:'设置'}
+    & [data-app-rail-item=more]::after {content:'更多'}
+    & [data-app-rail-item]>svg {width:17px;height:17px;flex:none}
+    & [data-app-rail-item][aria-current=page] {color:var(--rail-print);background:var(--rail-selected)}
+  }
+  & > .pw-problem {position:absolute;right:14px;top:calc(100% + 10px);background:var(--sheet);
+    color:var(--ink);max-width:calc(100% - 28px);box-shadow:var(--pw-nav-shadow)}
+}
+.pw-problem {
+  display:flex;gap:8px;align-items:center;justify-content:space-between;border-radius:var(--curve-control);
+  font-size:13px;color:var(--ink);padding:6px 8px;overflow-wrap:anywhere;-webkit-app-region:no-drag;
+  & button {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:var(--curve-control)}
+  & button:hover {background:var(--mint)}
+}
+
+@media (width < 1090px) {
+  .app-shell-frame[data-project-desk] .pw-band {gap:10px;--pw-slot:80px;padding-inline-end:10px}
+}
+@media (width < 850px) {
+  .app-shell-frame[data-project-desk] .pw-band {
+    --pw-slot:62px;gap:8px;padding-inline:80px 8px;
+    & > .pw-brand {gap:3px;padding-inline:2px 6px}
+    & .pw-brand img {width:30px;height:30px}
+    & .pw-deck:not([data-fly]) [data-app-rail-item=tasks]::after {content:'任务'}
+    & .pw-deck:not([data-fly]) [data-app-rail-item]>svg,
+    & .pw-band-actions button span {display:none}
+    & .pw-band-actions button {padding-inline:7px}
+  }
+}
+@media (width < 680px) {
+  .app-shell-frame[data-project-desk] .pw-band {
+    --pw-slot:54px;gap:5px;
+    & .pw-deck:not([data-fly]) [data-app-rail-item] {font-size:12px;gap:2px;padding-inline:1px}
+    & > .pw-brand {font-size:12px;gap:2px;padding-right:2px}
+    & .pw-brand img {width:26px;height:26px}
+    & .pw-band-actions {gap:2px}
+    & .pw-deck:not([data-fly]) [data-app-rail-item=account]>:not(svg) {display:none}
+  }
+}
+@media (width <= 690px) {
+  .app-shell-frame[data-project-desk] .pw-band:has(.pw-file-ask) {
+    --pw-slot:46px;
+    & .pw-brand span {display:none}
+    & .pw-band-actions {gap:3px}
+    & .pw-band-actions button {padding-inline:6px}
+  }
+}
+@media (height < 570px) {
+  .app-shell-frame[data-project-desk] {--pw-h:42px}
+  .app-shell-frame[data-project-desk] .pw-band .pw-deck:not([data-fly]) [data-app-rail-hide-handle] {height:5px}
+}
+
+/* The switching control and the selected project share a single resize seam. */
+.app-shell-frame[data-project-desk] {
+  & :is(.titlebar-left,.titlebar) .titlebar-traffic-light-pad {display:none}
+  & .titlebar-left {padding-inline:10px 6px;min-width:0}
+  & .titlebar-left:not(.titlebar-left-floating) {
+    container:pw-history / inline-size;border-right:1px solid var(--rule)
+  }
+  & .titlebar-left :is(.titlebar-app-name,.titlebar-app-name-main) {font-size:13px;font-weight:590}
+  & .titlebar-left .titlebar-app-name {margin-left:0}
+  & [data-app-left-column] {
+    --worktree-sidebar:var(--folio-panel);--worktree-sidebar-foreground:var(--ink);
+    --worktree-sidebar-border:var(--rule)
+  }
+  & [data-sidebar-content-shell] {
+    min-width:0;color:var(--ink);container:pw-sidebar / inline-size;
+    border-inline-end:1px solid var(--rule);background:var(--worktree-sidebar)
+  }
+  & .pw-switch {
+    margin:9px 14px 0;padding:3px;display:flex;
+    gap:2px;align-items:stretch;flex:none;
+    background:color-mix(in srgb,var(--ink) 6%,transparent);
+    border-radius:var(--curve-field);
+    & button {
+      display:flex;align-items:center;justify-content:center;min-height:32px;
+      flex:1;white-space:nowrap;padding:4px 2px;border-radius:var(--curve-control);
+      font-size:13px;font-weight:520;color:var(--graphite)
+    }
+    & button:hover {color:var(--ivy)}
+    & button[aria-pressed=true] {
+      background:var(--sheet);color:var(--ivy);font-weight:625;
+      box-shadow:0 1px 3px color-mix(in srgb,var(--shade) 11%,transparent)
+    }
+  }
+  & .pw-stage {
+    display:grid;position:relative;flex:1;grid-template: minmax(0,1fr) / minmax(0,1fr);
+    min-width:0;min-height:0;color:var(--ink);
+    & :is(.pw-content,.pw-library) {grid-area:1/1;min-height:0;min-width:0}
+    & .pw-library {display:flex;flex-direction:column}
+    & .pw-library[inert] {visibility:hidden;opacity:0;pointer-events:none}
+    & .pw-library>.pw-manage {display:flex;align-items:center;gap:6px;padding:12px 14px 5px}
+    & .pw-manage button {
+      display:flex;align-items:center;justify-content:center;flex:1 0 auto;gap:5px;
+      padding:6px 8px;color:var(--ink);font-size:13px;font-weight:555;
+      border-radius:var(--curve-control);cursor:pointer;border:1px solid var(--rule)
+    }
+    & .pw-drop-tip {margin:2px 14px 6px;color:var(--graphite);font-size:12px;line-height:1.5}
+    & .pw-manage button.pw-add {background:var(--sheet)}
+    & .pw-manage button:hover {background:var(--mint);color:var(--ivy)}
+    & .pw-content {
+      display:flex;flex-direction:column;
+      padding:0 14px 18px;overflow:auto;overscroll-behavior-y:contain;
+      scrollbar-width:thin;scroll-padding-block:8px;color:var(--ink)
+    }
+    & .pw-content>:not(.pw-open) {flex:none}
+    & .pw-current {padding:22px 5px 16px;display:flex;flex-direction:column;gap:4px}
+    & .pw-current h2 {
+      font-size:20px;font-weight:630;letter-spacing:-.02em;line-height:1.35;
+      margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+    }
+    & .pw-current .pw-branch {
+      font-size:13px;line-height:1.4;font-weight:525;color:var(--ivy);overflow-wrap:anywhere;user-select:text
+    }
+    /* A native read-only text field supports keyboard selection and copy.
+       Only exceptionally long locations need a scrollbar in the project column. */
+    & .pw-current .pw-location {
+      display:block;box-sizing:border-box;width:100%;min-width:0;padding:0;margin:0;
+      field-sizing:content;height:auto;max-height:min(9lh,24vh);resize:none;overflow:auto;
+      scrollbar-width:thin;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;
+      color:var(--graphite);font:inherit;font-size:12px;line-height:1.55;background:transparent;
+      border:none;user-select:text;cursor:text;-webkit-app-region:no-drag
+    }
+    & .pw-current .pw-location:focus-visible {outline-offset:2px}
+    & .pw-new {
+      background:var(--jade);color:var(--sheet);display:flex;align-items:center;gap:7px;
+      width:100%;border-radius:var(--curve-field);min-height:39px;font-size:14px;font-weight:590;
+      padding:7px 12px;justify-content:center
+    }
+    & .pw-new:hover:enabled {background:var(--ivy)}
+    & .pw-new:active:enabled {background:color-mix(in srgb,var(--ivy) 86%,var(--shade))}
+    & .pw-new:focus-visible {outline-color:var(--sheet);outline-offset:-4px}
+    & .pw-file-actions {display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:6px}
+    & :is(.pw-reference,.pw-lookup) {
+      display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:37px;
+      padding:7px 6px;width:100%;border:1px solid var(--rule);border-radius:var(--curve-field);
+      color:var(--ivy);background:var(--sheet);font-weight:590;margin-top:7px
+    }
+    & :is(.pw-reference,.pw-lookup):hover:enabled {background:var(--mint)}
+    & .pw-reference.pw-unsaved {font-size:13px;color:var(--graphite);background:transparent;font-weight:485;border:none}
+    & .pw-commands {
+      display:flex;flex-direction:column;gap:2px;padding-block:14px;
+      border-bottom:1px solid var(--rule)
+    }
+    & :is(.pw-commands,.pw-open-list)>button {
+      display:flex;align-items:center;gap:10px;
+      width:100%;padding:8px 10px;min-height:37px;font-size:14px;line-height:1.45;color:var(--ink);
+      border-radius:var(--curve-control);min-width:0;font-weight:480
+    }
+    & :is(.pw-commands,.pw-open-list)>button:hover {background:var(--pw-hit);color:var(--ivy)}
+    & :is(.pw-commands,.pw-open-list)>button:is([aria-pressed=true],[aria-current]) {
+      color:var(--ivy);font-weight:610;background:var(--pw-selected)
+    }
+    & .pw-commands svg:last-child {margin-inline-start:auto;width:15px;height:15px;color:var(--graphite)}
+    & .pw-commands [aria-pressed=true] svg:last-child {color:var(--ivy)}
+    & .pw-open {
+      display:flex;flex-direction:column;flex:1 0 0;min-height:0;
+      padding-top:12px;container:pw-pages / size
+    }
+    & .pw-open>*,& .pw-open-list>button {flex:none}
+    & .pw-open-title {padding-inline:8px 3px;display:flex;justify-content:space-between;align-items:center}
+    & .pw-open-title h3 {font-size:13px;font-weight:590;color:var(--graphite)}
+    & .pw-open-title h3 span {font-weight:470;font-variant-numeric:tabular-nums;padding-inline-start:3px}
+    & .pw-open-title button {
+      width:30px;height:30px;display:grid;place-items:center;border-radius:var(--curve-control);color:var(--graphite)
+    }
+    & .pw-open-title button:hover {color:var(--ivy);background:var(--mint)}
+    & .pw-open-title button svg {width:16px;height:16px}
+    & .pw-open input {
+      width:100%;margin-block:6px;padding:6px 9px;background:var(--sheet);border:1px solid var(--rule);
+      border-radius:var(--curve-control);font-size:13px;color:var(--ink)
+    }
+    & .pw-open-list {display:flex;flex-direction:column;gap:3px;margin-top:5px}
+    & .pw-glyph {display:flex;color:var(--graphite);flex:none}
+    & .pw-open-list [aria-current] .pw-glyph {color:var(--ivy)}
+    & .pw-open-list .pw-caption {flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+    & .pw-open-list small {font-size:12px;flex:none;line-height:18px;font-weight:570;color:var(--ivy)}
+    & .pw-open-list p {margin:6px 8px;color:var(--graphite);font-size:13px;line-height:1.6}
+    & .pw-open-list p button {color:var(--ivy);text-decoration:underline;text-underline-offset:3px;padding-block:3px}
+    & .pw-open input::placeholder {color:var(--graphite)}
+  }
+  & .pw-stage[data-list] {
+    & [data-sidebar-section-header] {padding-inline:12px}
+    & [data-sidebar-section-title] {font-size:14px;font-weight:620}
+    & [data-worktree-card-active] {color:var(--ivy);background:var(--pw-selected);border-radius:var(--curve-control)}
+    & [data-worktree-card-surface]:hover {background:var(--pw-hit)}
+    /* Keep the native relative time legible on both the plain and selected row. */
+    & [data-worktree-card-slot="time"] {color:var(--graphite);font-size:12px;font-weight:530}
+    & [data-worktree-card-active] [data-worktree-card-slot="time"] {color:var(--ivy);font-weight:580}
+    & [data-sidebar-content-viewport] [data-sidebar-header-actions] {opacity:1}
+    & [data-sidebar-content-viewport] [data-sidebar-header-actions] button {color:var(--graphite)}
+    & .pw-manage+[data-sidebar-content-viewport] [data-contextual-tour-target] >button[aria-label]:first-child:has(svg.lucide-search) {display:none}
+  }
+}
+/* Scroll the tabs independently only when at least a few rows fit below
+   the project details. With less room the whole column scrolls together. */
+@container pw-pages (height >= 144px) {
+  .app-shell-frame[data-project-desk] .pw-stage .pw-open>.pw-open-list {
+    flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;
+    scroll-padding-block:4px;padding:4px;margin:1px -4px -4px
+  }
+}
+@container pw-history (width < 178px) {
+  .app-shell-frame[data-project-desk] .titlebar-left .titlebar-app-name {display:none}
+}
+@container pw-sidebar (width < 267px) {
+  .app-shell-frame[data-project-desk] .pw-stage .pw-file-actions {
+    grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
+    & button {font-size:13px;padding-inline:3px}
+    & svg {display:none}
+  }
+}
+@container pw-sidebar (width < 188px) {
+  .app-shell-frame[data-project-desk] .pw-stage .pw-file-actions {grid-template-columns:1fr;gap:0}
+}
+@container pw-sidebar (width < 229px) {
+  .app-shell-frame[data-project-desk] {
+    & .pw-switch {margin-inline:8px}
+    & .pw-switch button {font-size:12px}
+    & .pw-stage .pw-content {padding-inline:8px}
+    & .pw-stage .pw-library>.pw-manage {padding-inline:8px}
+    & .pw-stage .pw-manage button {padding-inline:4px}
+    & .pw-stage .pw-current h2 {font-size:18px}
+    & .pw-stage :is(.pw-commands,.pw-open-list)>button {font-size:13px;gap:7px;padding-inline:7px}
+  }
+}
+@container pw-sidebar (width < 180px) {
+  .app-shell-frame[data-project-desk] .pw-stage .pw-manage svg {display:none}
+  .app-shell-frame[data-project-desk] .pw-switch {margin-inline:3px;padding:1px}
+}
+@media (height < 700px) {
+  .app-shell-frame[data-project-desk] {
+    & .pw-stage .pw-current {padding-block:12px}
+    & .pw-stage .pw-commands {padding-block:8px}
+    & .pw-stage .pw-commands>button,& .pw-stage .pw-open-list>button {min-height:31px;padding-block:5px}
+    & .pw-stage .pw-open {padding-top:5px}
+  }
+}
+
+.app-shell-frame[data-project-desk] dialog.pw-find {
+  position:fixed;inset:0;margin:auto;padding:0;
+  width:min(550px,calc(100vw - 38px));height:fit-content;max-height:calc(100vh - 48px);
+  color:var(--ink);background:var(--sheet);border:0;
+  border-radius:var(--curve-section);box-shadow:var(--pw-nav-shadow);
+  overflow:hidden;-webkit-app-region:no-drag;
+  &::backdrop {background:var(--folio-scrim);-webkit-app-region:no-drag}
+  & .pw-find-title {height:58px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 18px;
+    color:var(--graphite);border-bottom:1px solid var(--rule)}
+  & .pw-find-title input {flex:1;min-width:0;line-height:22px;padding:6px 4px;
+    font-size:16px;color:var(--ink);background:transparent;border:0}
+  & .pw-find-title input::placeholder {color:var(--graphite)}
+  & .pw-find-title:focus-within {border-color:var(--jade);color:var(--jade)}
+  & .pw-find-title input:focus-visible {outline:none}
+  & button {cursor:pointer;border-radius:var(--curve-control)}
+  & button:hover,& button:focus-visible {background:var(--mint);color:var(--ivy)}
+  & .pw-find-title button {display:grid;place-items:center;width:32px;height:32px}
+  & .pw-filters {
+    padding:8px 14px 0;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;
+    & button {padding:5px 10px;white-space:nowrap;font-size:13px;color:var(--graphite);font-weight:550}
+    & [aria-pressed=true] {background:var(--mint);color:var(--ivy);font-weight:615}
+  }
+  & .pw-record-heading {
+    display:flex;align-items:center;gap:12px;padding:12px 10px 3px;font-size:16px;font-weight:605;
+    & span {white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    & button {margin-left:auto;padding:6px;color:var(--graphite)}
+  }
+  & .pw-index-link {
+    display:flex;align-items:center;gap:5px;color:var(--ivy);font-size:13px;font-weight:545;
+    margin:8px 0 3px;padding:8px 12px
+  }
+  & .pw-results {
+    padding:0 10px 10px;scroll-padding-block:6px;
+    max-height:min(470px,calc(100vh - 160px));overflow-y:auto;overscroll-behavior:contain
+  }
+  & h3 {margin:0;padding:15px 10px 5px;font-size:13px;font-weight:610;color:var(--graphite)}
+  & [data-pick] {width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;min-height:46px}
+  & [data-pick]>svg {flex:none;color:var(--ivy)}
+  & [data-pick] span {min-width:0;overflow-wrap:anywhere}
+  & [data-pick] strong {display:block;font-weight:570;line-height:1.5}
+  & [data-pick] small {display:block;color:var(--graphite);font-size:13px;margin-top:1px}
+  & [data-pick]>:is(small,svg):last-child {margin-inline-start:auto;color:var(--graphite);flex:none}
+  & .pw-no-match {padding:18px;color:var(--graphite)}
+  & .pw-no-match button {color:var(--ivy);padding:6px}
+}
+/* The original tab strip still handles drag, pin, reordering and split groups. */
+.app-shell-frame[data-project-desk] {
+  & [data-workspace-shell-content] {
+    background:var(--paper);border:0;border-radius:0;box-shadow:none;
+    margin:0
+  }
+  & [data-shell-top-strip] {
+    background:var(--sheet);border-color:var(--rule);color:var(--ink);
+    --foreground:var(--ink);--muted-foreground:var(--graphite);--accent:var(--mint)
+  }
+  & [data-shell-top-strip] [data-tab-id] {min-height:29px;padding-inline:10px;border-radius:var(--curve-control)}
+  & [data-shell-top-strip] [data-tab-id][data-active=true] {
+    color:var(--ivy);background:var(--mint);font-weight:620;
+    text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:4px
+  }
+  & [data-right-sidebar-open] {border-inline-start:1px solid var(--rule);
+    --worktree-sidebar:var(--folio-panel);--sidebar:var(--sheet);--sidebar-border:var(--rule);
+    --muted-foreground:var(--graphite);--accent:var(--mint)}
+  & [data-native-chat-root]:has(.studio-composer-scope) {
+    & .studio-intro {width:calc(100% - 32px);align-items:flex-start;margin-bottom:20px}
+    & .studio-intro h2 {font-size:24px;line-height:1.35;font-weight:640;letter-spacing:-.015em;text-wrap:balance;color:var(--ink)}
+    & .studio-intro p {margin-top:8px;font-size:15px;line-height:1.6;color:var(--graphite);text-wrap:pretty}
+    & .studio-composer-scope {--studio-hint:var(--graphite)}
+    & .folio-project-actions {padding-bottom:14px;border-bottom:1px solid var(--rule);gap:6px}
+    & .folio-project-actions button {border-radius:var(--curve-control);cursor:pointer}
+    & .folio-project-actions .folio-project-plan {font-weight:580}
+    & .sp-links {margin-top:4px}
+  }
+}
+.app-shell-frame[data-project-desk]+[data-orca-status-bar] {
+  color:var(--graphite);background:var(--pw-bar,var(--worktree-sidebar));border-top:1px solid var(--rule)
+}
+.app-shell-frame[data-project-desk] {
+  & .pw-band .pw-file-actions {display:inline-flex;align-items:center;gap:4px}
+  & .pw-band .pw-band-actions .pw-lookup {border:1px solid var(--rail-rule)}
+  &:has(.pw-reference) .pw-band .pw-band-actions :is(.pw-file-actions,.pw-file-ask) {display:none}
+  & .pw-band .pw-band-actions .pw-file-ask {
+    background:var(--rail-selected);color:var(--rail-print);white-space:nowrap;font-size:13px
+  }
+  & .pw-band .pw-band-actions .pw-file-ask.pw-unsaved {background:transparent;color:var(--rail-ink);font-size:12px;padding-inline:4px}
+  & .pw-band .pw-band-actions button.pw-file-ask:hover {background:white;color:var(--rail-print)}
+}
+@media (width <= 920px) {
+  .app-shell-frame[data-project-desk] {
+    &:has([data-right-sidebar-open]) .pw-band .pw-band-actions :is(.pw-file-actions,.pw-file-ask) {display:inline-flex}
+    & .pw-band .pw-band-actions .pw-hide-inspector {display:inline-flex}
+    & .pw-band .pw-band-actions .pw-hide-inspector span {display:inline;white-space:nowrap;font-size:12px}
+    & .pw-band .pw-band-actions .pw-hide-inspector svg {display:none}
+    &:has([data-right-sidebar-open]) [data-app-left-column] {display:none}
+    & [data-right-sidebar-open] {max-width:44vw!important}
+    & [data-sidebar-content-shell] {max-width:36vw!important}
+  }
+}
+@media (height < 570px) {
+  .app-shell-frame[data-project-desk] [data-native-chat-root]:has(.studio-composer-scope) {
+    & .studio-intro {margin-bottom:8px}
+    & .studio-intro h2 {font-size:20px}
+    & .studio-intro p {margin-top:3px;font-size:13px}
+    & .folio-project-actions {margin-block:4px;padding-block:4px;gap:2px}
+  }
+}
+/* Pane controls float over the first 24px. Leave their hit targets clear
+   when a short empty project chat hides the intro above a command. */
+@container (height < 610px) {
+  .app-shell-frame[data-project-desk] [data-native-chat-root]:has([data-studio-empty]) .sd-hintline {
+    margin-block-start:22px
+  }
+}
+
+/* During a read approval there is already a gap before the prompt card.
+   Return the extra transcript padding to the visible question. */
+@container (height < 465px) {
+  .app-shell-frame[data-project-desk] [data-native-chat-root]:has(.pane-title-bar[data-chromeless]):has([data-native-chat-prompt-card-focus-target]) .native-chat-transcript-inset {
+    padding-block-end:calc(2px + var(--native-chat-worker-chip-room,0px))
+  }
+}
+/* Use the actual chat pane height, including split groups. The native layout
+   still owns growing drafts, queued questions, worker chips and scrolling. */
+@container (height < 465px) {
+  .app-shell-frame[data-project-desk] [data-native-chat-root]:has(.studio-composer-scope):not(:has([data-studio-empty])) {
+    & .studio-composer-scope .native-chat-composer-gutter {padding-block:4px}
+    & .studio-composer-scope .native-chat-composer-card {padding-block:4px}
+    & .studio-composer-scope [data-native-chat-prompt-editor] {min-height:30px}
+    &:not(:has([data-native-chat-older-history],[data-bot-home-banner])) .native-chat-transcript-inset {
+      padding-block:28px calc(16px + var(--native-chat-worker-chip-room,0px))
+    }
+    & [data-native-chat-jump-latest] {left:auto;right:8px;translate:0}
+    /* The narrow two-row toolbar and footer take about 7rem. Reserve the
+       native 40% transcript floor and scroll long prompts by whole lines. */
+    @container composer-field (width < 420px) {
+      & .studio-composer-scope [data-native-chat-prompt-editor] {
+        max-height:calc(max(2lh,round(down,60cqh - 7.75rem,1lh)) + .5rem)
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .app-shell-frame[data-project-desk] .pw-switch [aria-pressed=true] {
+    transition:background-color 160ms ease-out,box-shadow 160ms ease-out
+  }
+}
+@media (forced-colors:active) {
+  .app-shell-frame[data-project-desk] :is(.pw-band,.pw-switch,.pw-open-list,.pw-commands) :is([aria-current],[aria-pressed=true]) {outline:2px solid Highlight;outline-offset:-3px}
+}
+/* The location above a blank chat opens the existing project chooser. */
+.pw-position {display:none}
+.app-shell-frame[data-project-desk] {
+  & .studio-intro>div {min-width:0;max-width:100%}
+  & .studio-intro button.pw-position {
+    display:flex;gap:6px;align-items:center;min-height:33px;max-width:100%;width:fit-content;
+    color:var(--ivy);font-size:14px;font-weight:520;margin:0 0 12px -7px;padding:4px 7px;
+    border-radius:var(--curve-control);cursor:pointer;background:transparent;
+    & strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:610}
+    & span {font-size:13px;color:var(--graphite);margin-inline-start:6px;white-space:nowrap}
+    & svg {width:16px;height:16px;flex:none}
+    & svg:last-child {width:13px;color:var(--graphite)}
+    &:hover {background:var(--mint)}
+    &:focus-visible {outline:2px solid var(--jade);outline-offset:1px}
+  }
+  & .titlebar:has(>.pw-way) {
+    color:var(--graphite);background:var(--pw-bar);min-width:0;gap:10px;
+    border-bottom:1px solid var(--rule);
+    & > .invisible {flex:0;min-width:0}
+    & > div:first-child {max-width:40vw}
+  }
+  & .pw-way {
+    display:flex;align-items:center;gap:14px;min-width:0;flex:1;padding-inline:6px 16px;
+    font-size:13px;line-height:1.4;color:var(--graphite);white-space:nowrap;
+    & strong {font-weight:615;color:var(--ink)}
+    & span {overflow:hidden;text-overflow:ellipsis}
+    & button {
+      display:flex;align-items:center;justify-content:center;gap:4px;flex:none;
+      margin-left:auto;min-height:28px;padding:3px 8px;color:var(--ivy);font-weight:560;
+      font-size:13px;cursor:pointer;border-radius:var(--curve-control);-webkit-app-region:no-drag
+    }
+    & button svg {width:14px;height:14px}
+    & button:hover {background:var(--pw-hit)}
+    & button:focus-visible {outline:2px solid var(--jade);outline-offset:-1px}
+  }
+  & [data-rail-page] {
+    --background:var(--paper);--foreground:var(--ink);--border:var(--rule);
+    --accent:var(--mint);--accent-foreground:var(--ivy);--card:var(--sheet);
+    --muted-foreground:var(--graphite);--muted:var(--pw-bar);--ring:var(--jade);
+    --primary:var(--jade);--primary-foreground:var(--sheet);
+    background:var(--paper);color:var(--ink)
+  }
+  & [data-rail-page-header] {
+    padding-inline:clamp(14px,2.1vw,36px);background:var(--sheet);color:var(--ink);
+    height:clamp(52px,7.8vh,68px);border-color:var(--rule)
+  }
+  & [data-rail-page-header] h1 {font-size:20px;font-weight:635;letter-spacing:-.01em}
+  & [data-rail-page] .rail-page-scroll-region {scrollbar-width:thin;scrollbar-gutter:auto}
+  & [data-rail-page] :is(button,[role=tab]):focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+  & .pw-library [data-bot-sidebar-list]>div:has(>div>span>span>img) {
+    color:var(--ink);background:var(--sheet);border:1px solid var(--rule);
+    border-radius:var(--curve-field);box-shadow:none;
+    & >div:first-child>span[aria-hidden=true] {display:none}
+    & >div:first-child>div {font-size:13px;color:var(--graphite);line-height:1.45;font-weight:510}
+    & button {min-height:27px}
+    & button[data-variant=default] {background:var(--jade);color:var(--sheet)}
+    & button[data-variant=default]:hover {background:var(--ivy)}
+    & button[data-variant=ghost-muted] {color:var(--graphite)}
+  }
+  & .pw-library [data-sidebar-section-header] {color:var(--graphite)}
+}
+@media (width <= 886px) {
+  .app-shell-frame[data-project-desk] .pw-way>span {display:none}
+}
+@media (height <= 625px) {
+  .app-shell-frame[data-project-desk] {
+    & .studio-intro button.pw-position {min-height:26px;margin-bottom:4px}
+    & .pw-stage .pw-current {padding-block:10px}
+    & .pw-stage .pw-commands {padding-block:6px;gap:0}
+    & .pw-stage :is(.pw-commands,.pw-open-list)>button {min-height:31px;padding-block:5px}
+    & .pw-stage .pw-open {padding-block:5px 0}
+    & [data-rail-page-header] {height:46px}
+  }
+}
+/* Same folder outline as the project commands. The native tree header
+   also renders outside the project desk, including in detached windows. */
+.pw-folder-symbol {
+  display:inline-block;width:16px;height:16px;flex:none;
+  background-color:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' d='M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.app-shell-frame[data-project-desk] .pw-library .pw-folder-symbol {color:var(--ivy)}
+/* This Radix portal is outside the window frame. Keep the two candidate paths
+   readable at high zoom and let the whole dialog scroll in short windows. */
+[role=dialog].pw-scope {
+  display:block;width:min(466px,calc(100vw - 28px));max-width:initial;
+  max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;
+  padding:23px 24px 20px;border-radius:var(--curve-panel);color:var(--ink);
+  background:var(--sheet);line-height:1.55;scroll-padding:12px;
+  & h2 {font-size:20px;line-height:1.35;font-weight:640;letter-spacing:0}
+  & p {margin-top:6px;color:var(--graphite);font-size:13px}
+  & fieldset {min-width:0;display:grid;gap:9px;margin-block:18px}
+  & label {
+    display:flex;align-items:flex-start;gap:10px;padding:12px;
+    cursor:pointer;border-radius:var(--curve-field);border:1px solid var(--rule)
+  }
+  & label:hover {background:var(--paper)}
+  & label:has(:checked) {background:var(--mint);border-color:var(--jade)}
+  & :is(label:has(:focus-visible),button:focus-visible) {outline:2px solid var(--jade);outline-offset:2px}
+  & input {accent-color:var(--ivy);margin:3px 0 0;inline-size:16px;block-size:16px;flex-shrink:0;cursor:pointer}
+  & label>span {display:grid;min-width:0;gap:3px;color:var(--graphite);font-size:13px}
+  & strong {font-size:14px;font-weight:630;color:var(--ink)}
+  & .pw-scope-path {
+    overflow-wrap:anywhere;color:var(--ink);user-select:text;white-space:pre-wrap;
+    font-family:ui-monospace,monospace;font-size:12px;unicode-bidi:plaintext
+  }
+  & .pw-scope-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  & button {
+    font:inherit;font-size:14px;font-weight:550;color:var(--ink);cursor:pointer;
+    padding:7px 15px;border-radius:var(--curve-control);min-height:36px
+  }
+  & .pw-scope-cancel:hover {background:var(--mint)}
+  & button[type=submit] {background:var(--ivy);color:var(--sheet)}
+  & button[type=submit]:hover {background:var(--jade)}
+}
+@media (max-height:465px) {
+  [role=dialog].pw-scope {
+    padding:15px 18px;
+    & fieldset {margin-block:10px;gap:6px}
+    & label {padding:8px 10px}
+  }
+}
+@media (forced-colors:active) {
+  [role=dialog].pw-scope {
+    & label:has(:checked) {border-color:Highlight}
+    & :is(label:has(:focus-visible),button:focus-visible) {outline-color:Highlight}
+    & button {border:1px solid ButtonText}
+  }
+}

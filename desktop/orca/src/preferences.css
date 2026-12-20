@@ -1,0 +1,37 @@
+.studio-preferences {
+  position:fixed;inset:0;margin:auto;border:1px solid var(--border);
+  width:min(528px,calc(100vw - 32px));max-height:min(710px,calc(100vh - 44px));
+  padding:0;overflow:hidden;border-radius:16px;background:var(--popover,var(--background));
+  color:var(--popover-foreground,var(--foreground));box-shadow:var(--shadow-floating);
+  font-family:inherit;font-size:14px;line-height:1.55;-webkit-app-region:no-drag
+}
+.studio-preferences[open] {display:flex;flex-direction:column}
+.studio-preferences::backdrop {background:var(--folio-scrim)}
+.studio-settings-heading,.studio-settings-footer {
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:16px 22px;
+}
+.studio-settings-heading {padding-bottom:12px;border-bottom:1px solid var(--border)}
+.studio-settings-heading h2 {font-size:18px;line-height:1.45;font-weight:600}
+.studio-settings-content {min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 23px 4px;scrollbar-width:thin}
+.studio-preferences .studio-maintenance {margin:18px 0 8px;font:inherit}
+.studio-preferences fieldset {border:none;min-width:0;margin:0;padding:0}
+.studio-preferences .studio-pref {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:9px 0}
+.studio-preferences .studio-pref+.studio-pref {border-top:1px solid var(--border)}
+.studio-preferences .studio-maintenance .studio-pref {border-bottom:0;padding-block:12px}
+.studio-preferences .studio-pref strong {font-weight:500}
+.studio-preferences .studio-maintenance h3,.studio-preferences legend {
+  font-weight:550;font-size:13px;line-height:1.45;color:var(--muted-foreground);padding-block:3px;margin:0
+}
+.studio-preferences small {display:block;color:var(--muted-foreground)}
+.studio-preferences button,.studio-preferences select {
+  min-height:32px;padding:5px 11px;font-weight:500;font-size:13px;border-radius:8px;cursor:pointer;color:inherit
+}
+.studio-preferences select {border:1px solid var(--border);min-width:128px;font-weight:400;background:var(--background)}
+.studio-preferences button:enabled:hover {background:var(--accent);color:var(--accent-foreground)}
+.studio-preferences button:disabled,.studio-preferences select:disabled {opacity:.6;cursor:default}
+.studio-preferences :is(input,button,select):focus-visible {outline:2px solid var(--ring);outline-offset:1px}
+.studio-settings-heading button {display:grid;place-items:center;width:32px;padding:0}
+.studio-settings-footer {padding:12px 21px;border-top:1px solid var(--border)}
+.studio-settings-footer .studio-done {background:var(--primary);color:var(--primary-foreground);min-width:70px}
+.studio-settings-footer .studio-done:enabled:hover {background:var(--primary);color:var(--primary-foreground);opacity:.9}
+.studio-preferences [role=alert] {color:var(--destructive)}

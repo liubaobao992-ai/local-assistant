@@ -1,0 +1,76 @@
+本地助手 2.5（27）  ·  Mac 本机验收  ·  2026-12-12
+下列为保留的本次测试输出节选、独立复核结果与文件校验值。测试文件为虚构样本。
+
+01  正式版与重复构建核对
+主程序 SHA-256  b51db89af545ea6a9becba6c5dee41c94c1afbff20fe66a16e31c0bc2c1d9b0c
+示例表 SHA-256  bb1864c567bd8a0c92a8c83b2fd4df71f688d5e39e2d60ef1cbbeb4d77be175d
+all deserialized archive fields match True
+code signature valid True
+verified app bundle identical True
+App file count 37 file deltas []
+version 2.5 27 registered service declarations 2
+workspace root correct True
+
+02  正式版电脑控制
+辅助功能已允许。正式版运行实测后在文本编辑中保存临时文稿。
+已复核新建文稿的 45 字节，独立读回与预期内容完全一致。
+
+03  正式版引擎与本机 Qwen 群聊
+PASS 10 native receipts, 6 formats, OCR, page and cell anchors, saved workbook (1.2s)
+Replies [('builder', 'reply'), ('reviewer', 'review'), ('host', 'summary')]
+PASS real local team, 1 checked workbook, 5 exceptions, 10 unchanged originals (75.1s)
+PASS encrypted PDF rejected, long text marked partial, resume at 94701, CSV #13 = 11080
+
+04  本机 Qwen 的私聊和群聊交付
+PASS direct-docx one verified file, both days and tasks match
+PASS direct-xlsx one verified file, both days and tasks match
+PASS group-docx one verified file, both days and tasks match
+PASS group-xlsx one verified file, both days and tasks match
+独立文档库对另一组四份实测文件的交叉检查
+PASS wordFinal 9 paragraphs matches days and actions 661848a55
+PASS bookFinal 3 rows * 2 columns matches days and actions bf826561e
+PASS groupwordFinal 11 paragraphs matches days and actions 73b313dc9
+PASS groupbookFinal 3 rows * 2 columns matches days and actions 93ea818f0
+
+05  正式版的系统服务
+test file unique board true synthetic true
+NSPerformService true
+Verified title true test token true review true cancel true
+Destination enabled true cancel result 0
+test text unique board true synthetic true
+NSPerformService true
+Verified title true test token true review true cancel true
+Destination enabled true cancel result 0
+
+06  两个隔离编辑器的后台输入和审批
+PASS selection replacement and stale selection
+PASS 8 real AX edits, 23 concurrent characters, cancellation, stale content and stale window, same foreground PID
+PASS Workspace denial, queued pause, revoke, stale window, re-inspect, resume and one verified edit. Concurrent characters 18
+
+07  回归测试
+Ran 295 tests in 49.576s
+
+OK
+PASS native squad directory, event recovery, loopback debate, consensus, interruption and persisted opinions
+PASS mission archive, private and group dispatch, approval, verification, live projection, sign-off and requeue
+Workflow history, revision, live parallel streams, rerun boundaries and SOP archive checks passed
+Checkpoint, live bridge restore, delivery gate, activity and Markdown checks passed
+Independent Agent creation, shared identity, settings, persistence and isolation passed
+Agent deletion, rollback, group repair, former member removal and archived history checks passed
+Initial assistant and host deletion, rollback, restart, historical drafts, remote routing and 16 portraits passed
+Multi-session routing, scoped memories, independent workers, remote concurrency and approval ownership passed
+Activity snapshot, legacy archive, handoff order and usage checks passed
+sandbox_extension_consume failed: 1 (Operation not permitted)
+PASS calendar, skip, offline and uncertain write transitions
+PASS explicit desktop modes, verified source bytes, replacement, link refusal and OCR magnification
+PASS real WKWebView, fill and readback, no submission, no scripts, cookies or redirect. Same foreground PID true
+PASS native menu icon with isolated file pasteboard, synthetic Finder and text services, attachment assessment and draft preservation
+PASS real bridge, offline / reconnect, concurrent timer deduplication, Excel receipt, revision and readback
+PASS restart, changed file, pause, sleep/wake simulation, missed catch-up once and interruption recovery
+PASS replaced directory blocked, pause before write and resume once
+Desktop workflow checks passed
+Mission Git dispatch, isolation, SOP rejection, independent approvals, arena adoption and persisted stages passed
+Arena legacy decoding, overlapping workers, isolated files, delivery, usage, statistics, judge scores, merge confirmation, cleanup and archive reload passed
+Git isolation, legacy migration, ordinary private/group dispatch, cross-file queues, stale anchors, worker launch failure, archive rollback, cleanup and monitor routing passed
+Provider usage fixture checks passed
+Companion message encoding, Watch relay, per-chat activity and legacy transport checks passed

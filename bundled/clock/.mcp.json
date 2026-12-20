@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "本机时钟": {
+      "command": "/usr/bin/python3",
+      "args": ["-I", "-B", "${PLUGIN_ROOT}/server.py"]
+    }
+  }
+}

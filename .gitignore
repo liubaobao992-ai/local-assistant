@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+build/
+tmp/
+output/
+.impeccable/
+desktop/orca/.impeccable/
+.superpowers/
+.taste-skill/
+third_party/orca/*.tar.gz
+*.dmg
+*.pkg

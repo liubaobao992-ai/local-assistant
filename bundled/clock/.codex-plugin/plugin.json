@@ -1,0 +1,7 @@
+{
+  "name": "local-clock",
+  "interface": {"displayName": "本机时钟"},
+  "description": "查询指定时区的日期、时间和星期。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

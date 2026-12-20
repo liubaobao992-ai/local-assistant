@@ -1,0 +1,734 @@
+/* The daily task surface is independent of the project and terminal chrome.
+   Retain native text size, colour scheme, reduced motion and high contrast. */
+:where(.app-shell-frame,.pw-scope,[data-onboarding-overlay]:has(> [data-studio-welcome=start]),[data-onboarding-modal][data-studio-welcome],.studio-preferences,.sd-window,.local-pop) {
+  --paper:light-dark(#f8f8f3,#151d1c);
+  --sheet:light-dark(#ffffff,#1e2a28);
+  --ink:light-dark(#152d29,#f1f6f1);
+  --graphite:light-dark(#52635f,#b0c4be);
+  --jade:light-dark(#106c5d,#7bd9b9);
+  --ivy:light-dark(#0d594e,#9ce7ce);
+  --mint:color-mix(in srgb,var(--jade) 11%,transparent);
+  --rule:color-mix(in srgb,var(--ink) 14%,transparent);
+  --guide:color-mix(in srgb,var(--jade) 28%,transparent);
+  --rail:light-dark(#103d37,#0b302d);
+  --rail-ink:#d5eae4;
+  --rail-selected:#a9ecd2;
+  --rail-print:#103c34;
+  --rail-hover:color-mix(in srgb,white 9%,transparent);
+  --rail-rule:color-mix(in srgb,var(--rail-ink) 24%,transparent);
+  --attention:#ffc99f;
+  --attention-ink:#492708;
+  --shade:#041a15;
+  --folio-scrim:color-mix(in srgb,var(--shade) 32%,transparent);
+  --folio-panel:light-dark(#edf3ef,#142422);
+  --curve-control:8px;
+  --curve-field:12px;
+  --curve-section:16px;
+  --curve-panel:20px;
+  --curve-large:24px;
+  --dock-width:90px;
+  --ring:var(--jade);
+  --scrollbar-rest:color-mix(in srgb,var(--graphite) 28%,transparent);
+  --scrollbar-active:color-mix(in srgb,var(--jade) 38%,var(--graphite));
+  caret-color:var(--jade);
+  scrollbar-color:var(--scrollbar-rest) transparent;
+}
+:where(.app-shell-frame,.pw-scope,[data-onboarding-modal][data-studio-welcome],.studio-preferences,.sd-window,.local-pop) ::selection {
+  background:color-mix(in srgb,var(--jade) 22%,var(--paper));
+  color:var(--ink);
+}
+:where(.folio-rail,.pw-band,.folio-welcome-preview) ::selection {
+  background:var(--rail-selected);
+  color:var(--rail-print);
+}
+:where(.app-shell-frame,.studio-preferences,.sd-window,.local-pop) :is(.scrollbar-sleek,.pw-results,.studio-maint-body,.sp-scroll,.sd-flow,.sa-rows)::-webkit-scrollbar-thumb {
+  border-radius:var(--curve-control);
+  background-color:var(--scrollbar-rest);
+  background-clip:padding-box;
+}
+:where(.app-shell-frame,.studio-preferences,.sd-window,.local-pop) :is(.scrollbar-sleek,.pw-results,.studio-maint-body,.sp-scroll,.sd-flow,.sa-rows)::-webkit-scrollbar-thumb:hover {
+  background-color:var(--scrollbar-active);
+}
+/* In a single daily chat the window is the frame. Keep project and split
+   pane borders to preserve focus and drag targets in the workspace. */
+.app-shell-frame[data-studio-focus][data-shell-card]:has([data-single-group-frame][data-active-chat-surface]):has(.folio-rail) {
+  padding-inline-end:0;
+  & [data-workspace-shell-content] {
+    margin-block-end:0;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    background:var(--paper)
+  }
+}
+.app-shell-frame[data-studio-focus] {
+  background:var(--paper);
+  & [data-active-chat-surface]:has(.studio-composer-scope) {
+    --chat-canvas:var(--paper);
+    --chat-pane:var(--paper);
+    --background:var(--paper);
+    --foreground:var(--ink);
+    --muted-foreground:var(--graphite);
+    --border:var(--rule);
+    background:var(--paper)
+  }
+  & [data-native-chat-root]:has(.studio-composer-scope) {
+    --chat-canvas:var(--paper);
+    --chat-pane:var(--paper);
+    --chat-foreground:var(--ink);
+    --chat-foreground-muted:var(--graphite);
+    --chat-foreground-faint:var(--graphite);
+    background:var(--paper);
+    color:var(--ink)
+  }
+  & [data-native-chat-root]:has(.studio-composer-scope) [data-composer-field] {background:var(--paper)}
+  & [data-app-left-column]:has(.folio-rail),
+  & [data-sidebar-content-shell]:has(.folio-rail),
+  & .scrollbar-sleek-parent:has(> [data-sidebar-content-shell] .folio-rail) {
+    width:var(--dock-width)!important;max-width:var(--dock-width)!important;
+    min-width:var(--dock-width)!important;flex-basis:var(--dock-width)!important;
+    background:var(--rail)
+  }
+  & [data-app-left-column]:has(.folio-rail) .titlebar-left {
+    width:var(--dock-width)!important;min-width:0!important;background:var(--rail);
+    border-color:transparent;
+  }
+  & [data-app-left-column]:has(.folio-rail) .titlebar-left :is(.titlebar-app-name,button) {display:none}
+  & [data-sidebar-content-shell]:has(.folio-rail) {border:none}
+  & .studio-sidebar {
+    --studio-hint:var(--graphite);--foreground:var(--ink);
+    --studio-wash:var(--mint);color:var(--ink);padding:0;gap:0;
+  }
+  & .folio-rail {
+    display:flex;flex-direction:column;gap:6px;padding:7px 10px 14px;flex:1;min-height:0;
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--rail);
+    align-items:stretch;color:var(--rail-ink)
+  }
+  & .folio-rail>* {flex:none}
+  & .folio-rail .folio-flex {flex:1 0 10px}
+  & .folio-brand {width:100%;display:flex;justify-content:center;align-items:center;margin:1px 0 12px}
+  & .folio-rail button {
+    min-height:55px;padding:7px 2px;gap:3px;flex-flow:column nowrap;justify-content:center;
+    font-size:12px;line-height:17px;font-weight:500;white-space:nowrap;position:relative;
+    color:inherit;border-radius:var(--curve-field);transition:background-color .14s ease-out, color .14s ease-out;
+  }
+  & .folio-rail button svg {width:21px;height:21px;stroke-width:1.65}
+  & .folio-rail button:is(:hover,[aria-expanded=true]) {color:white;background:var(--rail-hover)}
+  & .folio-rail .studio-new {margin-bottom:8px}
+  & .folio-rail .studio-new:not([data-start]) {box-shadow:inset 0 0 0 1px var(--rail-rule)}
+  & .folio-rail :is(.studio-new[data-start],.studio-recall[aria-current]) {
+    background:var(--rail-selected);color:var(--rail-print);font-weight:610
+  }
+  & .folio-rail :is(.studio-new[data-start],.studio-recall[aria-current]):hover {background:color-mix(in srgb,var(--rail-selected) 65%,white);color:var(--rail-print)}
+  & .folio-rail .studio-new svg {stroke-width:2.2}
+  & .folio-rail button:focus-visible {outline:2px solid white;outline-offset:2px}
+  & .folio-rail button small {
+    display:grid;place-items:center;position:absolute;top:2px;right:6px;line-height:16px;
+    min-width:16px;min-height:16px;border-radius:var(--curve-control);font-size:12px;font-weight:650;
+    background:var(--rail-selected);color:var(--rail-print);box-shadow:0 0 0 2px var(--rail)
+  }
+  & .folio-rail button[aria-current] small {background:var(--rail-print);color:white;box-shadow:0 0 0 2px var(--rail-selected)}
+  & .folio-rail button small[data-attention], & .folio-rail button[aria-current] small[data-attention] {background:var(--attention);color:var(--attention-ink)}
+  & .folio-rail .folio-expand {color:var(--rail-ink);margin-top:5px}
+  & .folio-rail .folio-expand::before {
+    content:'';width:44px;height:1px;position:absolute;top:-6px;background:var(--rail-rule)
+  }
+  & .studio-chat-title {color:var(--ink);padding-inline:10px}
+  & [data-shell-top-strip]:has(.studio-chat-title) {
+    background:var(--paper)!important;border-bottom-color:var(--rule);color:var(--graphite)
+  }
+  & .tab-group-canvas:has(.studio-composer-scope) {background:var(--paper)}
+  & .studio-chat-title .folio-fold {
+    color:var(--graphite);flex:none;display:grid;place-items:center;padding:6px;margin-left:-8px
+  }
+  & .studio-chat-title .folio-rename {font-weight:450;color:var(--graphite);padding-inline:4px}
+  & .folio-title-actions {
+    display:flex;flex:none;align-items:center;gap:4px;margin:0 2px 0 auto;color:var(--graphite)
+  }
+  & .folio-title-actions button {
+    display:flex;align-items:center;gap:6px;color:var(--graphite);font-weight:470
+  }
+  & .folio-title-actions [role=status] {
+    position:absolute;top:36px;right:50px;padding:8px 12px;font-size:13px;border:1px solid var(--rule);
+    border-radius:var(--curve-control);background:var(--sheet);color:var(--ink);z-index:25
+  }
+  & .studio-chat-title button:hover {background:var(--mint);color:var(--jade)}
+  & .folio-wordmark {font-weight:650;letter-spacing:.015em;font-size:14px;white-space:nowrap}
+  & .folio-separator {color:var(--graphite);margin-left:4px}
+  & .folio-history:popover-open {
+    display:flex;flex-direction:column;position:fixed;inset:44px auto 12px calc(var(--dock-width) + 10px);
+    width:min(355px,calc(100vw - var(--dock-width) - 28px));height:auto;max-height:none;
+    margin:0;padding:16px;gap:6px;overflow:hidden;
+    color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--curve-panel);
+    box-shadow:0 10px 48px color-mix(in srgb,var(--shade) 19%,transparent),0 2px 10px color-mix(in srgb,var(--shade) 6%,transparent);
+    font-size:14px;line-height:1.45;text-align:left
+  }
+  & .folio-history .studio-sidebar-head {margin:0}
+  & .folio-history .studio-filter {background:var(--mint);border-radius:var(--curve-control)}
+  & .folio-history-title {display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 6px;font-size:16px}
+  & .folio-history-title button {width:32px;min-height:32px;padding:6px;justify-content:center}
+  & .folio-history .studio-current-project {display:flex;align-items:center;gap:8px;padding-inline:8px}
+  & .folio-history .studio-current-project span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  & .folio-history .studio-threads button[aria-current] {color:var(--jade);background:var(--mint)}
+  & .studio-sidebar .folio-problem {
+    position:fixed;left:calc(var(--dock-width) + 10px);bottom:20px;z-index:110;
+    width:min(330px,calc(100vw - 135px));padding:12px 16px;background:var(--sheet);
+    border:1px solid var(--rule);color:var(--ink);box-shadow:var(--shadow-floating)
+  }
+}
+@media (height < 760px) {
+  .app-shell-frame[data-studio-focus] .folio-rail {gap:3px;padding-block:3px 8px}
+  .app-shell-frame[data-studio-focus] .folio-brand {margin-bottom:5px}
+  .app-shell-frame[data-studio-focus] .folio-brand img {width:44px;height:44px}
+  .app-shell-frame[data-studio-focus] .folio-rail button {min-height:48px;padding-block:5px;gap:2px}
+}
+@media (height < 595px) {
+  .app-shell-frame[data-studio-focus] .folio-brand {display:none}
+  .app-shell-frame[data-studio-focus] .folio-rail {gap:2px}
+  .app-shell-frame[data-studio-focus] .folio-rail button {min-height:43px;padding-block:3px}
+  .app-shell-frame[data-studio-focus] .folio-rail button svg {width:18px;height:18px}
+}
+@media (width < 760px) {
+  .app-shell-frame[data-studio-focus] {--dock-width:80px}
+  .app-shell-frame[data-studio-focus] .folio-title-actions button span {display:none}
+}
+@media (width < 570px) {
+  .app-shell-frame[data-studio-focus] :is(.folio-wordmark,.folio-separator){display:none}
+}
+
+.app-shell-frame {
+  & :is(.sp-card,.sp-inline,.sp-strip,.sp-home,.sp-routing,.sp-tool-nav,.studio-intro) {
+    --sp-ink:var(--ink);--sp-dim:var(--graphite);--sp-hair:var(--rule);
+    --sp-quiet:color-mix(in srgb,var(--ink) 5%,transparent);--sp-accent:var(--jade);--sp-tint:var(--mint)
+  }
+}
+.app-shell-frame[data-studio-focus] {
+  & [data-native-chat-root]:has([data-studio-empty]) .studio-intro {
+    width:calc(100% - 44px);max-width:var(--chat-content-max-width,780px);
+    margin:0 auto 21px;justify-content:space-between;align-items:flex-start;gap:10px 16px;padding-inline:3px;
+    flex-wrap:wrap;color:var(--ink);-webkit-app-region:no-drag;
+  }
+  & .studio-intro h2 {
+    font-size:clamp(24px,3.1vw,38px);font-weight:630;line-height:1.3;letter-spacing:-.02em;
+  }
+  & .studio-intro p {color:var(--graphite);margin-top:8px;line-height:1.6;font-size:clamp(14px,1.25vw,16px)}
+  & .folio-local {color:var(--jade);font-size:13px;line-height:1.55;display:flex;gap:6px;align-items:center;
+    text-align:start;min-height:32px;margin:8px -5px 0 auto;padding:5px 7px;border-radius:var(--curve-control);cursor:pointer}
+  & .folio-local svg {flex:none}
+  & .folio-local svg:first-child {width:17px;height:17px}
+  & .folio-local:hover {background:var(--mint)}
+  & .folio-local:focus-visible {outline:2px solid var(--jade);outline-offset:1px}
+  & .studio-composer-scope .native-chat-composer-card {
+    background:var(--sheet);border-color:var(--rule);padding:12px 13px 10px;
+    border-radius:var(--curve-panel);box-shadow:0 3px 5px color-mix(in srgb,var(--shade) 2%,transparent),0 12px 32px color-mix(in srgb,var(--shade) 3%,transparent)
+  }
+  & .studio-composer-scope .native-chat-composer-card:focus-within {
+    border-color:color-mix(in srgb,var(--jade) 55%,transparent);
+    box-shadow:0 0 0 3px var(--mint),0 12px 35px color-mix(in srgb,var(--shade) 4%,transparent);
+  }
+  & .studio-composer-scope [data-native-chat-prompt-editor] {
+    caret-color:var(--jade);font-size:max(15px,var(--chat-font-size,15px));line-height:1.68;color:var(--ink)
+  }
+  & [data-native-chat-root]:has(.studio-intro) [data-native-chat-prompt-editor] {min-height:clamp(86px,12vh,125px)}
+  & .studio-composer-scope button[aria-label="发送"] {
+    background:var(--jade);color:var(--paper);border-radius:var(--curve-field);width:36px;height:36px;cursor:pointer
+  }
+  & .studio-composer-scope button[aria-label="发送"]:enabled:hover {background:var(--ivy)}
+  & .studio-composer-scope button[aria-label="发送"]:enabled:active {background:color-mix(in srgb,var(--ivy) 86%,var(--shade))}
+  & .studio-composer-scope button[aria-label="发送"]:disabled {background:var(--mint);color:var(--jade);opacity:.7;cursor:default}
+  & .studio-composer-scope .orca-local-actions .sp-strip [data-entry=together] {
+    background:var(--mint);color:var(--jade);border-radius:var(--curve-control);font-weight:580
+  }
+  & .studio-composer-scope .orca-local-actions .sp-strip [data-entry=together]:enabled:hover {background:var(--guide)}
+  & .studio-composer-scope .orca-local-actions .local-pop {
+    --background:var(--sheet);--foreground:var(--ink);--muted-foreground:var(--graphite);
+    background:var(--sheet);border-color:var(--rule);color:var(--ink);border-radius:var(--curve-panel)
+  }
+  & .studio-composer-scope .studio-notices {max-width:var(--chat-content-max-width,780px)}
+  & .studio-notices .sd-memory-on {color:var(--jade);font-size:13px}
+  & [data-native-chat-root]:has([data-studio-empty]) .sp-home {padding:6px 3px 0}
+  & .folio-try {display:flex;flex-direction:column;gap:2px;margin:0 0 10px}
+  & .folio-try-label {display:flex;align-items:center;gap:12px}
+  & .folio-try-label strong {color:var(--ink);font-weight:590;font-size:14px}
+  & .folio-try-label button {font-size:13px;padding-inline:7px;color:var(--graphite)}
+  & .folio-try-body {display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+  & .folio-try-body p {color:var(--graphite);margin:0;max-width:39em;line-height:1.75;font-size:max(14px,1em);text-wrap:pretty;user-select:text}
+  & .folio-try-body .folio-preview {background:var(--mint);color:var(--jade);font-weight:560;flex:none;min-height:36px;padding:7px 13px}
+  & .folio-try-body .folio-preview:hover {background:var(--guide)}
+  & .folio-direction .folio-try-label {min-height:30px}
+  & .folio-direction p {overflow-wrap:anywhere}
+  & .folio-direction p strong {display:none;color:var(--ivy);font-weight:590}
+  & .sp-links,& .sp-pins {justify-content:flex-start;margin-left:-8px}
+  & .sp-links {gap:4px 12px}
+  & .sp-links button {padding-inline:8px}
+  & .sp-links button:is(:hover,[aria-expanded=true]),& .sp-pins button:hover {color:var(--jade);background:var(--mint)}
+}
+.app-shell-frame {
+  & .sp-card {background:var(--sheet);border-color:var(--rule);box-shadow:0 8px 30px color-mix(in srgb,var(--shade) 6%,transparent);border-radius:var(--curve-panel)}
+  & .sp-heading {color:var(--ink)}
+  & .sp-heading h3 {font-size:1.25em;font-weight:610}
+  & .sp-number {background:var(--mint);color:var(--jade);border-radius:var(--curve-control)}
+  & .sp-steps li>span:last-child {color:color-mix(in srgb,var(--ink) 84%,var(--sheet))}
+  & .sp-steps li:not(:last-child)::before {background:var(--guide)}
+  & .sp-option {display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:4px;color:var(--graphite);font-size:13px}
+  & .sp-option span {font-size:13px;color:var(--jade)}
+  & .sp-option button {font-size:13px;text-decoration:underline;text-underline-offset:4px}
+  & .sp-actions {border-top-color:var(--rule);background:color-mix(in srgb,var(--sheet) 90%,var(--paper));border-radius:0 0 var(--curve-panel) var(--curve-panel)}
+  & .sp-actions .sp-primary {background:var(--jade);color:var(--paper);font-weight:600}
+  & .sp-actions .sp-primary:enabled:hover {background:var(--ivy);color:var(--paper)}
+  & .sp-actions .sp-primary:enabled:active {background:color-mix(in srgb,var(--ivy) 86%,var(--shade));color:var(--paper)}
+  & .studio-plan {--primary:var(--jade);--accent:var(--mint);--accent-foreground:var(--jade);color:var(--ink)}
+  & .studio-plan .sr-plan-toggle {color:var(--jade);font-weight:570}
+  & .studio-plan .sp-preserve {color:var(--jade);background:var(--mint);padding-inline:10px}
+}
+@container home-tools (width < 495px){
+  .app-shell-frame[data-studio-focus] .folio-try-body {align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .app-shell-frame[data-studio-focus] .sp-links {gap:4px}
+}
+@media (height < 650px){
+  .app-shell-frame[data-studio-focus] [data-native-chat-root]:has(.studio-intro) [data-native-chat-prompt-editor] {min-height:58px}
+  .app-shell-frame[data-studio-focus] [data-native-chat-root]:has([data-studio-empty]) .studio-intro {margin-bottom:8px}
+  .app-shell-frame[data-studio-focus] .studio-intro h2 {font-size:24px}
+  .app-shell-frame[data-studio-focus] .studio-intro p {margin-top:3px}
+  .app-shell-frame[data-studio-focus] .folio-try-body {padding-bottom:8px}
+}
+@media (height < 560px){
+  .app-shell-frame[data-studio-focus] .studio-composer-scope .native-chat-composer-card {padding:5px 8px}
+}
+.local-pop .sd-memory:has(.sd-policies) {display:block;padding:11px 13px;background:var(--mint);color:var(--ink);line-height:1.6}
+.local-pop .sd-memory .sd-session {margin-left:8px;color:var(--graphite);font-size:12px}
+.local-pop .sd-memory .sd-policies {display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.local-pop .sd-memory .sd-policies button {
+  flex:1 1 auto;text-decoration:none;justify-content:center;font-weight:490;
+  color:var(--graphite);border:1px solid var(--rule);border-radius:var(--curve-control);background:var(--sheet)
+}
+.local-pop .sd-memory .sd-policies button[aria-pressed=true] {opacity:1;color:var(--paper);background:var(--jade);cursor:default}
+.local-pop .sd-memory .sd-policies button:enabled:hover {background:var(--mint)}
+.local-pop .sd-memory .sd-estimate {font-variant-numeric:tabular-nums;margin-top:4px;color:var(--jade)}
+.studio-preferences {--primary:var(--jade);--primary-foreground:var(--paper);background:var(--sheet);color:var(--ink)}
+.studio-preferences .studio-maint-body pre {white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:210px;overflow:auto}
+
+
+[data-onboarding-overlay]:has(> [data-studio-welcome=start]) {background:var(--folio-panel)}
+[data-onboarding-modal][data-studio-welcome=start] {
+  width:min(830px,calc(100vw - 54px));max-width:none;max-height:calc(100vh - 70px);
+  color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--curve-large);
+  box-shadow:0 16px 52px color-mix(in srgb,var(--shade) 9%,transparent);
+}
+.studio-welcome {
+  display:grid;position:relative;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;
+  text-align:left;padding:14px;--welcome-quiet:var(--graphite);
+}
+.studio-welcome .studio-welcome-language {position:absolute;top:20px;left:21px;justify-content:start}
+.studio-welcome .folio-welcome-copy {padding:60px 12px 24px 27px;align-self:center}
+.folio-welcome-copy:only-of-type {grid-column:1/-1}
+.folio-welcome-copy img {width:84px;height:84px;margin:0 0 17px -9px}
+.folio-welcome-copy h1 {font-size:clamp(20px,3vw,28px);color:var(--ink)}
+.folio-welcome-copy p {max-width:none;font-size:15px}
+.folio-welcome-copy .studio-welcome-actions {width:min(285px,100%)}
+.folio-welcome-copy .studio-welcome-start {background:var(--jade);color:var(--paper);border-radius:var(--curve-field)}
+.folio-welcome-copy .studio-welcome-start:enabled:hover {background:var(--ivy)}
+.folio-welcome-copy .studio-welcome-start:enabled:active {background:color-mix(in srgb,var(--ivy) 86%,var(--shade))}
+.folio-welcome-preview {
+  padding:39px 28px;display:flex;flex-direction:column;justify-content:center;
+  background:var(--rail);color:white;border-radius:var(--curve-section);line-height:1.65;font-size:14px;
+}
+.folio-welcome-preview strong {color:var(--rail-selected);font-weight:550}
+.folio-welcome-preview p {font-size:18px;line-height:1.7;color:white;margin:14px 0 25px}
+.folio-welcome-preview>span {border-top:1px solid var(--rail-rule);padding-top:22px;color:var(--rail-ink)}
+.folio-welcome-preview ol {padding:0;margin:8px 0 16px;list-style:none;display:grid;gap:9px}
+.folio-welcome-preview li {display:flex;align-items:center;gap:10px}
+.folio-welcome-preview li i {
+  color:var(--rail-selected);font-weight:570;font-size:13px;font-style:normal;text-align:center;background:var(--rail-hover);
+  border-radius:var(--curve-control);min-width:24px;line-height:24px
+}
+.folio-welcome-preview small {font-size:13px;color:var(--rail-ink)}
+@media (max-width:750px),(max-height:530px) {
+  [data-onboarding-modal][data-studio-welcome=start] {width:min(430px,calc(100vw - 30px));max-height:calc(100vh - 26px)}
+  .studio-welcome {display:flex;text-align:center}
+  .studio-welcome .folio-welcome-copy {padding:32px 10px 9px}
+  .folio-welcome-copy img {width:68px;height:68px;margin-inline:auto}
+  .folio-welcome-copy .studio-welcome-actions {margin:auto}
+  .folio-welcome-preview {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell-frame[data-studio-focus] .folio-rail button {transition:none}
+}
+
+/* Project workspace. Leave all rail items in their native roving tabindex
+   group. Rendering their accessible names keeps user-defined order and
+   visibility, relocalization and the original drag/drop targets intact. */
+.app-shell-frame:not([data-studio-focus]) {
+  --worktree-sidebar:var(--folio-panel);
+  --worktree-sidebar-border:var(--rule);
+  --sidebar-border:var(--rule);
+  --worktree-sidebar-foreground:var(--ink);
+  --sidebar-foreground:var(--ink);
+  --folio-nav-width:80px;
+  & [data-app-left-column] {
+    color:var(--ink);background:var(--folio-panel);
+    --foreground:var(--ink);--muted-foreground:var(--graphite);
+    --accent:var(--mint);--ring:var(--jade)
+  }
+  & [data-app-left-column] .titlebar-left:not([data-sidebar-tinted]) {background:transparent}
+  & [data-app-left-column] .titlebar-app-name {color:var(--ink);letter-spacing:.015em;font-weight:640}
+  & [data-left-column-list] [data-sidebar-content-shell] {border-color:var(--rule);background:var(--folio-panel)}
+  & [data-app-left-column] :is([data-sidebar-section-title],[data-sidebar-section-title] span) {
+    color:var(--ink);font-size:13px;font-weight:610
+  }
+  & [data-sidebar-section-header] {padding-inline:10px}
+  & [data-sidebar-section-header] button:hover {background:var(--mint);color:var(--ivy)}
+  & [data-app-left-column]>div:has(>div>nav:has([data-app-rail-item])) {
+    background:var(--rail);width:var(--folio-nav-width)
+  }
+  & [data-app-left-column] :is(nav,div):has(>nav [data-app-rail-item]),
+  & [data-app-left-column] nav:has([data-app-rail-item]) {
+    background:var(--rail);width:var(--folio-nav-width);color:var(--rail-ink)
+  }
+  & nav:has([data-app-rail-item])::after {content:none}
+  & [role=toolbar]:has([data-app-rail-item]) {
+    padding-block:12px 14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none
+  }
+  & [role=toolbar]>div:has(>[data-app-rail-item]) {gap:8px}
+  & [data-app-rail-item] {
+    width:calc(var(--folio-nav-width) - 14px);min-height:54px;height:auto;
+    padding:6px 1px;display:flex;flex-direction:column;align-items:center;
+    gap:4px;justify-content:center;border-radius:var(--curve-field);color:inherit;--ring:white;
+    --muted-foreground:var(--rail-ink);--foreground:white;
+  }
+  & [data-app-rail-item]::after {
+    content:attr(aria-label);display:block;line-height:16px;font-size:12px;font-weight:490;
+    max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+  }
+  & [data-app-rail-item][aria-label^="在侧栏定位当前"]::after {content:"侧栏定位"}
+  & [data-app-rail-item]>svg {width:19px;height:19px;stroke-width:1.65}
+  & [data-app-rail-item]:hover {background:var(--rail-hover);color:white}
+  & [data-app-rail-item][aria-current=page] {color:var(--rail-print);background:var(--rail-selected);--foreground:var(--rail-print)}
+  & [data-app-rail-item]:focus-visible {outline:2px solid white;outline-offset:1px}
+  & .folio-project-head {
+    margin:10px 10px 6px;display:flex;align-items:center;gap:6px;flex:none;
+    -webkit-app-region:no-drag
+  }
+  & .folio-project-head button {
+    display:flex;min-height:36px;border-radius:var(--curve-field);padding:3px;align-items:center;
+    justify-content:center;color:var(--ink);cursor:pointer;gap:8px
+  }
+  & .folio-project-head button:hover {background:var(--mint);color:var(--ivy)}
+  & .folio-project-head button:focus-visible {outline:2px solid var(--jade);outline-offset:1px}
+  & .folio-project-head button:disabled {opacity:.55;cursor:wait}
+  & .folio-project-head .studio-back-chat {justify-content:flex-start;margin:0;flex:1;min-width:0;font-size:14px;font-weight:610}
+  & .folio-project-head .studio-back-chat span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .folio-project-head img {flex:none}
+  & .folio-project-new {flex:0 0 36px;color:var(--ivy);background:var(--sheet);border:1px solid var(--rule)}
+  & [data-shell-top-strip] {
+    color:var(--graphite);background:var(--paper);border-color:var(--rule);
+    --muted-foreground:var(--graphite);--foreground:var(--ink)
+  }
+  & [data-shell-top-strip] [data-tab-id] {
+    min-height:28px;border-radius:var(--curve-control);color:var(--graphite);background:transparent;
+    font-size:13px
+  }
+  & [data-shell-top-strip] [data-tab-id]:hover {background:var(--mint)}
+  & [data-shell-top-strip] [data-tab-id][data-active=true] {
+    background:var(--mint);color:var(--ivy);font-weight:560;box-shadow:none;border-color:transparent
+  }
+  & .tab-group-canvas:has(.studio-composer-scope),
+  & [data-native-chat-root]:has(.studio-composer-scope),
+  & [data-native-chat-root]:has(.studio-composer-scope) [data-composer-field] {
+    --chat-canvas:var(--paper);--chat-pane:var(--paper);
+    --chat-foreground:var(--ink);--chat-foreground-muted:var(--graphite);
+    --chat-foreground-faint:var(--graphite);--muted-foreground:var(--graphite);
+    --background:var(--paper);--foreground:var(--ink);--border:var(--rule);
+    background:var(--paper);color:var(--ink)
+  }
+  & .studio-composer-scope .native-chat-composer-card {
+    background:var(--sheet);border-color:var(--rule);border-radius:var(--curve-section)
+  }
+  & .studio-composer-scope .native-chat-composer-card:focus-within {
+    border-color:color-mix(in srgb,var(--jade) 55%,transparent);box-shadow:0 0 0 3px var(--mint)
+  }
+  & .studio-composer-scope button[aria-label="发送"]:enabled {color:var(--paper);background:var(--jade)}
+}
+@media (width < 950px) {
+  .app-shell-frame:not([data-studio-focus]) {--folio-nav-width:68px}
+}
+@media (height < 585px) {
+  .app-shell-frame:not([data-studio-focus]) {
+    & [role=toolbar]>div:has(>[data-app-rail-item]) {gap:3px}
+    & [data-app-rail-item] {min-height:42px;padding-block:4px;gap:2px}
+    & [data-app-rail-item]>svg {width:16px;height:16px}
+    & [role=toolbar]:has([data-app-rail-item]) {padding-block:4px}
+  }
+}
+
+
+/* A local conversation keeps its user's text settings in either view. */
+[data-native-chat-root]:has(.studio-composer-scope) {
+  --chat-user-surface:color-mix(in srgb,var(--jade) 10%,var(--paper));
+  --chat-user-border:color-mix(in srgb,var(--jade) 16%,transparent);
+  --chat-foreground-strong:var(--ink);
+  & [data-native-chat-message-author=user]>.bg-chat-user-surface {border-radius:var(--curve-section) var(--curve-section) var(--curve-control) var(--curve-section)}
+  & [data-native-chat-message-author=agent] .native-chat-markdown {color:var(--ink)}
+  & .sr-follow {margin-top:8px}
+  & .sr-follow button {color:var(--ivy);background:var(--mint);border-radius:var(--curve-control);padding:4px 9px;line-height:1.5}
+  & .sr-follow button:hover {background:var(--guide)}
+  & .sr-follow .sr-parts span {color:var(--graphite)}
+  & .sr-follow .sr-parts-toggle[aria-expanded=true] {background:var(--guide);color:var(--ink)}
+  & .folio-interrupt {
+    background:var(--sheet);border:1px solid var(--rule);border-radius:var(--curve-section);padding:16px;
+    color:var(--ink);display:flex;flex-direction:column;gap:6px;font-size:max(14px,var(--chat-font-size));line-height:1.6;
+  }
+  & .folio-interrupt.folio-fill {background:transparent;border:0;padding:0;gap:4px}
+  & .folio-fill [data-recover=tool] {background:var(--mint);min-height:32px}
+  & .folio-fill [data-recover=tool]:hover {background:var(--guide);color:var(--ink)}
+  & .folio-interrupt p {color:var(--graphite);margin:0}
+  & .folio-interrupt>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
+  & .folio-interrupt :is(button,summary) {cursor:pointer;font:inherit;color:var(--ivy);padding:5px 8px;border-radius:var(--curve-control)}
+  & .folio-interrupt [data-recover=draft],& .folio-interrupt :is(button,summary):hover {background:var(--mint)}
+  & .folio-interrupt details {color:var(--graphite);font-size:13px;min-width:0;overflow-wrap:anywhere}
+  & .folio-interrupt details[open] {width:100%}
+  & .folio-interrupt :focus-visible {outline:2px solid var(--jade)}
+  & .folio-interrupt details summary {color:var(--graphite)}
+}
+@container (width >= 660px) {
+  [data-native-chat-root] .studio-composer-scope button[aria-label^="权限 "]:has(>svg:only-child) {
+    gap:4px;width:auto;min-width:48px;padding-inline:6px
+  }
+  [data-native-chat-root] .studio-composer-scope button[aria-label^="权限 "]:has(>svg:only-child)::after {
+    content:'权限';font-size:12px;line-height:1.4
+  }
+}
+
+
+/* Progress comes from the receipt for each assignment, with no time estimate. */
+.app-shell-frame .studio-plan {
+  & .sr-plan-toggle {display:inline-flex;vertical-align:middle;color:var(--graphite);margin-inline-end:6px}
+  & .sp-preserve {color:var(--ivy);background:var(--mint);vertical-align:middle}
+  & :is(button.sr-plan-toggle,.sp-preserve):hover {background:var(--guide);color:var(--ink)}
+  & :is(button.sr-plan-toggle,.sp-preserve):focus-visible {outline-color:var(--jade)}
+}
+.studio-plan.folio-run {
+  --track:color-mix(in srgb,var(--graphite) 24%,transparent);
+  container:run / inline-size;padding:14px 18px;margin:4px 0;
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--curve-section);
+  color:var(--ink);font-size:var(--chat-font-size,14px);line-height:1.55;
+  & .folio-run-title {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;font-weight:560;color:var(--ivy)}
+  & .folio-run-title button {display:flex;gap:4px;align-items:center;min-height:30px;padding:2px 7px;margin-right:-6px;
+    border-radius:var(--curve-control);color:var(--graphite);font-size:13px;font-weight:450;cursor:pointer}
+  & .folio-run-title button:hover {background:var(--mint);color:var(--ivy)}
+  & .folio-run-title button[aria-expanded=true] svg {transform:rotate(180deg)}
+  & .folio-run-title button:focus-visible {outline:2px solid var(--jade)}
+  & .folio-run-track {display:flex;gap:6px;list-style:none;margin:14px 0 12px}
+  & .folio-run-track li {flex:1 1 auto;font-weight:510;display:flex;align-items:center;gap:.5em;padding:0;min-width:0;position:relative;color:var(--graphite)}
+  & .folio-run-track li:not(:last-child)::after {content:'';border-top:1px solid var(--track);flex:1 0 .5em}
+  & .folio-run-track li:last-child {flex:0 1 auto;max-width:32%}
+  & .folio-run-track li>span:last-child {min-width:0;overflow-wrap:anywhere}
+  & .folio-run-track li[aria-current] {font-weight:610;color:var(--ink)}
+  & .folio-run-mark {display:grid;place-items:center;flex:none;width:1.85em;height:1.85em;font-size:max(12px,.9em);
+    border-radius:50%;border:1px solid var(--track);font-weight:575}
+  & [aria-current] .folio-run-mark {background:var(--jade);color:var(--sheet);border-color:transparent;box-shadow:0 0 0 4px var(--mint)}
+  & [data-state=done] .folio-run-mark {background:var(--mint);color:var(--jade);border-color:transparent}
+  & [data-state=done]::after {border-color:var(--guide)}
+  & .folio-run-duty p {padding-block:6px;color:var(--graphite);margin:0;line-height:1.68}
+  & .folio-run-duty [data-active=true] {color:var(--ink)}
+  & .folio-run-wait {
+    border-top:1px solid var(--rule);padding-top:10px;margin:8px 0 2px;color:var(--graphite);
+    font-size:max(13px,.95em);line-height:1.62;overflow-wrap:anywhere;text-wrap:pretty
+  }
+}
+@container run (width < 35em) {
+  .studio-plan.folio-run .folio-run-track {flex-direction:column;gap:8px}
+  .studio-plan.folio-run .folio-run-track li:last-child {max-width:none}
+  .studio-plan.folio-run .folio-run-track li::after {display:none}
+}
+
+
+/* Keep the first task and its controls above the fold on a short window.
+   The actual editor still follows the text size chosen in Settings. */
+@media (height < 610px) {
+  .app-shell-frame[data-studio-focus] {
+    & [data-native-chat-root]:has([data-studio-empty]) .studio-intro {
+      --intro-layout:grid;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+      gap:1px 8px;margin-bottom:7px;
+    }
+    & .studio-intro>div {display:contents}
+    & .studio-intro h2 {font-size:24px;line-height:1.3}
+    & .studio-intro p {grid-column:1/-1;grid-row:2;margin:0;font-size:13px;line-height:1.5}
+    & .studio-intro .folio-local {grid-column:2;grid-row:1;margin:0 -4px 0 0;padding-block:3px}
+    & .folio-try {margin-bottom:6px}
+    & .folio-try-body {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+    & .folio-try-body p {font-size:14px;line-height:1.55}
+    & .folio-try-body .folio-preview {min-height:32px;font-size:13px}
+  }
+}
+@media (height < 490px) {
+  .app-shell-frame[data-studio-focus] {
+    & .folio-rail {padding-block:2px 4px;gap:1px}
+    & .folio-rail .studio-new {margin-bottom:3px}
+    & .folio-rail button {padding-block:2px;min-height:39px;line-height:15px}
+    & .folio-rail .folio-flex {flex-basis:3px}
+    & .folio-rail .folio-expand {margin-top:2px}
+    & .folio-rail .folio-expand::before {top:-1px}
+    & [data-native-chat-root]:has(.studio-intro) [data-native-chat-prompt-editor] {min-height:38px}
+    & [data-native-chat-root]:has([data-studio-empty]) .sp-home {padding-top:1px}
+    & .folio-try {display:flex;flex-direction:row;align-items:center;gap:8px;
+      border-bottom:1px solid var(--rule);padding-block:4px 6px;margin-bottom:3px}
+    & .folio-try-label {flex:none}
+    & .folio-try-label strong, & .folio-direction .folio-try-label {display:none}
+    & .folio-direction p strong {display:inline}
+    & .folio-try-label button {display:flex;flex-direction:column;gap:0;padding:3px;line-height:16px;min-height:36px;font-size:12px}
+    & .folio-try-body {flex:1;gap:6px;padding:0;border-bottom:none}
+    & .folio-try-body p {font-size:13px;line-height:1.5}
+    & .folio-try-body .folio-preview {padding:5px 7px;font-size:13px}
+  }
+}
+@container (width < 390px) {
+  .app-shell-frame[data-studio-focus] [data-native-chat-root] .studio-intro {--intro-layout:flex;display:flex;flex-wrap:wrap}
+  .app-shell-frame[data-studio-focus] .studio-intro .folio-local {margin:0}
+}
+@media (width < 690px) {
+  .app-shell-frame[data-studio-focus] .folio-wordmark {font-size:13px}
+}
+
+/* The same ink, paper and action colour travel into top-layer dialogs. */
+dialog.sd-window,dialog.studio-preferences,.local-pop,.studio-composer-scope .sd-launch {
+  accent-color:var(--jade);
+  --background:var(--sheet);--foreground:var(--ink);--popover:var(--sheet);
+  --popover-foreground:var(--ink);--muted-foreground:var(--graphite);
+  --border:var(--rule);--primary:var(--jade);--primary-foreground:var(--paper);
+  --sd-bg:var(--sheet);--sd-muted:var(--graphite);--sd-link:var(--jade);
+  --sd-line:var(--rule);--sd-action:var(--jade);--sd-blue:var(--jade);
+  --sd-paper:var(--paper);--ring:var(--jade);--accent:var(--mint);
+  --accent-foreground:var(--ivy);--sd-edge:color-mix(in srgb,var(--ink) 23%,transparent);
+  --studio-link:var(--jade);--studio-hint:var(--graphite);--studio-wash:var(--mint)
+}
+dialog.sd-window,dialog.studio-preferences {
+  color:var(--ink);background:var(--sheet);border-color:var(--rule);border-radius:var(--curve-panel);
+  box-shadow:0 12px 60px color-mix(in srgb,var(--shade) 16%,transparent)
+}
+dialog.sd-window :is(.sd-heading,.sd-footer) {background:color-mix(in srgb,var(--sheet) 68%,var(--paper))}
+dialog.sd-window .sc-switch:has(>button:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog.sd-window .sc-switch button {font-size:14px;white-space:normal;line-height:1.45}
+dialog.sd-window .sc-switch button[aria-pressed=true] {box-shadow:0 1px 4px color-mix(in srgb,var(--shade) 7%,transparent);border-color:var(--rule)}
+dialog.sd-window .folio-custom {margin-top:24px;line-height:1.65;font-size:14px}
+dialog.sd-window .folio-custom h3 {font-size:20px;letter-spacing:-.015em;font-weight:630}
+dialog.sd-window .folio-custom p {max-width:40em;margin:6px 0;color:var(--graphite);line-height:1.7}
+dialog.sd-window .folio-custom>div {background:var(--mint);border-radius:var(--curve-field);margin:20px 0 8px;padding:12px 16px}
+dialog.sd-window .folio-custom>div strong {font-weight:570;font-size:13px;color:var(--ivy)}
+dialog.sd-window .folio-custom>div p {color:var(--ink);margin-bottom:0;user-select:text;overflow-wrap:anywhere}
+dialog.sd-window .folio-custom .sd-link {margin-top:14px}
+.app-shell-frame:not([data-studio-focus]) [data-native-chat-root]:has([data-studio-empty]) {
+  & .studio-intro {
+    width:calc(100% - 44px);max-width:var(--chat-content-max-width,780px);
+    margin-inline:auto;justify-content:start;text-align:start
+  }
+  & .studio-intro p {font-size:14px;line-height:1.6;color:var(--graphite);margin-top:8px}
+  & .folio-project-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:14px 0;
+    border-bottom:1px solid var(--rule);padding-bottom:16px;font-size:14px}
+  & .folio-project-actions button {color:var(--ink);min-height:36px;padding-inline:12px}
+  & .folio-project-actions button.folio-project-plan {color:var(--ivy);font-weight:560;background:var(--mint)}
+  & .folio-project-actions button:hover {background:var(--guide)}
+  & :is(.sp-links,.sp-pins) {justify-content:flex-start}
+}
+.app-shell-frame[data-studio-focus]:has(.titlebar-left-floating) {
+  & .titlebar-left-floating {background:var(--paper);color:var(--ink);border-color:transparent}
+  & .studio-chat-title :is(.folio-fold,.folio-wordmark,.folio-separator) {display:none}
+}
+@media (width < 640px) {
+  dialog.sd-window .sc-switch button {padding-inline:4px;font-size:13px}
+  dialog.sd-window .sc-switch button svg {display:none}
+}
+
+/* Tiptap's placeholder is visual only. Keep the complete accessible name. */
+@container (height < 480px) and (width < 720px) {
+  [data-native-chat-root] .studio-composer-scope [data-native-chat-prompt-editor]
+    p.is-editor-empty[data-placeholder^="说说想完成的事"]::before {content:"说说想完成的事"}
+}
+
+.app-shell-frame:is([data-studio-focus],[data-project-desk]) .folio-length {
+  display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;color:var(--graphite);
+  margin:0 auto 7px;max-width:var(--chat-content-max-width,780px);line-height:1.55;
+  font-size:max(13px,.9em);-webkit-app-region:no-drag;
+  & button {display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--mint);
+    color:var(--ivy);min-height:30px;min-width:30px;padding:3px 8px;border-radius:var(--curve-control);cursor:pointer}
+  & button:last-child {background:transparent;padding:3px;color:var(--graphite)}
+  & button:hover {background:var(--guide);color:var(--ink)}
+  & button:focus-visible {outline:2px solid var(--jade)}
+}
+
+/* Group frequent settings here. Keep the full preferences tree and keyboard
+   navigation for the project, integrations, and host-specific controls. */
+dialog.studio-preferences {
+  width:min(714px,calc(100vw - 32px));height:min(504px,calc(100vh - 68px));inset:24px 0 0;
+  & .studio-settings-heading {padding-block:14px}
+  & .studio-settings-footer {padding-block:12px}
+  & .studio-settings-footer button:first-child {color:var(--jade)}
+  & .folio-pref-body {display:flex;min-height:0;flex:1}
+  & .folio-pref-tabs {
+    display:flex;flex-direction:column;gap:5px;background:var(--paper);padding:16px 10px;
+    border-right:1px solid var(--rule);flex:0 0 160px;overflow:auto
+  }
+  & .folio-pref-tabs button {
+    display:flex;align-items:center;gap:10px;min-height:38px;font-size:14px;
+    color:var(--graphite);text-align:start;white-space:nowrap
+  }
+  & .folio-pref-tabs [aria-selected=false]:hover {background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+  & .folio-pref-tabs [aria-selected=true] {color:var(--ivy);background:var(--mint);font-weight:610}
+  & .studio-settings-content {flex:1;padding:20px 24px;min-width:0;scroll-padding-block:18px}
+  & .studio-settings-content[hidden] {display:none}
+  & .studio-settings-content :is(legend,h3) {font-size:13px;font-weight:590;color:var(--graphite);margin:0 0 7px;padding:0}
+  & .studio-maintenance {margin:0}
+  & .studio-maintenance[aria-label="侧栏显示"] {border-block:1px solid var(--rule)}
+  & .studio-maintenance :is(strong,p) {line-height:1.55}
+  & .studio-maintenance p {margin-top:3px;font-size:13px;color:var(--graphite)}
+  & .studio-maintenance .studio-pref {gap:16px}
+  & .studio-maintenance .studio-pref>button {min-height:32px}
+  & .studio-maintenance input[type=checkbox] {width:24px;height:24px;flex:none;margin-right:2px;cursor:pointer}
+  & .studio-maintenance .studio-pref :is(div,p),& .studio-maint-body {overflow-wrap:anywhere}
+  & .studio-settings-content .folio-setting-link {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:63px;
+    width:calc(100% + 16px);margin:0 -8px;padding:12px 8px;line-height:1.5;
+    text-align:start;font-size:14px;font-weight:560;overflow-wrap:anywhere;color:var(--ink)
+  }
+  & .folio-setting-link svg {flex:none;color:var(--jade)}
+  & .folio-setting-link small {margin-top:3px;font-weight:400;font-size:13px;color:var(--graphite)}
+  & .folio-setting-link:enabled:hover {background:var(--mint)}
+  & .folio-setting-link:disabled {opacity:1;color:var(--graphite)}
+  & .folio-setting-link:disabled svg {visibility:hidden}
+}
+@media (max-width:714px){
+  dialog.studio-preferences {
+    & .folio-pref-body {flex-direction:column}
+    & .folio-pref-tabs {
+      flex:0 0 auto;flex-direction:row;border:0;border-bottom:1px solid var(--rule);
+      padding:7px 12px;gap:4px;justify-content:space-between
+    }
+    & .folio-pref-tabs button {justify-content:center;font-size:13px;padding-inline:6px;min-height:32px;flex:auto;gap:5px}
+    & .studio-settings-content {padding:14px 20px}
+  }
+}
+@media (max-width:540px){
+  dialog.studio-preferences .folio-pref-tabs button svg {display:none}
+}
+@media (height < 580px){
+  dialog.studio-preferences {
+    height:calc(100vh - 52px);
+    & .studio-settings-heading,& .studio-settings-footer {padding-block:8px}
+    & .studio-settings-content {padding-block:12px}
+  }
+}
+
+.app-shell-frame .settings-view-shell {
+  --background:var(--paper);--foreground:var(--ink);--muted-foreground:var(--graphite);
+  --card:var(--sheet);--card-foreground:var(--ink);--border:var(--rule);--ring:var(--jade);
+  --primary:var(--jade);--primary-foreground:var(--paper);
+  --worktree-sidebar-accent:var(--mint);--worktree-sidebar-accent-foreground:var(--ivy);
+  --worktree-sidebar-ring:var(--jade);--worktree-sidebar-section-divider:var(--rule);
+  background:var(--paper);color:var(--ink);accent-color:var(--jade);
+  & [data-settings-sidebar] .scrollbar-sleek {scroll-padding-block:12px}
+  & [data-settings-sidebar] button[aria-current] {font-weight:610}
+  & [data-settings-card] [role=switch][aria-checked=true] {background-color:var(--jade)}
+  & [data-settings-card]>header {background:var(--sheet);color:var(--graphite)}
+  & [data-settings-section]>div:first-child h2 {color:var(--ink);font-weight:630;letter-spacing:-.01em}
+  & .studio-maintenance {color:var(--ink)}
+}

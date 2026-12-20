@@ -1,0 +1,625 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		110F3D9EE1528CED325D60A2 /* LocalAgentWatch.app in Embed Watch Content */ = {
+			isa = PBXBuildFile;
+			fileRef = D5309DE11898A167C8A2F97A /* LocalAgentWatch.app */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		BF1199F782814A13E68CA53D /* ChatBadge.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 6A5FF7F0A7A44A9E8602A1C9 /* ChatBadge.swift */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FF7D08FC3E39391DB1B0F67F /* LocalAgent to LocalAgentWatch */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA06CF9F80EE59EF59D0545F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D0472D35E65A68A167ED6CF8;
+			remoteInfo = LocalAgentWatch;
+		};
+		CCB9A63E082CC3C81CC65E70 /* LocalAgentUITests to LocalAgent */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA06CF9F80EE59EF59D0545F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6A74EF35B3708A24C1B723C1;
+			remoteInfo = LocalAgent;
+		};
+		3340BD206056C13B1CDC7F2C /* LocalAgentWatchUITests to LocalAgentWatch */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA06CF9F80EE59EF59D0545F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D0472D35E65A68A167ED6CF8;
+			remoteInfo = LocalAgentWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		13E6EFD2ACD54B81D053030A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				110F3D9EE1528CED325D60A2 /* LocalAgentWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		6A5FF7F0A7A44A9E8602A1C9 /* ChatBadge.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = ChatBadge.swift;
+			path = "../desktop/ChatBadge.swift";
+			sourceTree = "<group>";
+		};
+		B8CF71AC3D4B19F656721F28 /* PhoneInfo.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = PhoneInfo.plist;
+			sourceTree = "<group>";
+		};
+		C927A3363504CF7687720770 /* LocalAgent.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = LocalAgent.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		D5309DE11898A167C8A2F97A /* LocalAgentWatch.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = LocalAgentWatch.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		37F6BCDAB71F59A26C791EFC /* LocalAgentUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = LocalAgentUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		F47DBF31831456810484F8F6 /* LocalAgentWatchUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = LocalAgentWatchUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A6156EA9D66FEF24E87E841F /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		867E57BD062C7169995DC03C /* iPhone */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iPhone;
+			sourceTree = "<group>";
+		};
+		F20658650D987D31063B593C /* Watch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		90792DE52961C34118F976EB /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		588E4E50B7FC6AC6F18759AF /* WatchTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A000340578BC17238588715A /* LocalAgent Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6F748D3B9640FD59E57EA6B2 /* LocalAgentWatch Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		913CFFD0DCD960F3F8E8A843 /* LocalAgentUITests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C00274BEA65A36E4EAA6BF3D /* LocalAgentWatchUITests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		068F80C7519D0528FB08E821 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C927A3363504CF7687720770 /* LocalAgent.app */,
+				D5309DE11898A167C8A2F97A /* LocalAgentWatch.app */,
+				37F6BCDAB71F59A26C791EFC /* LocalAgentUITests.xctest */,
+				F47DBF31831456810484F8F6 /* LocalAgentWatchUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		910EEF8CD527BEC5E9D96325 /* Companion */ = {
+			isa = PBXGroup;
+			children = (
+				A6156EA9D66FEF24E87E841F /* Shared */,
+				867E57BD062C7169995DC03C /* iPhone */,
+				F20658650D987D31063B593C /* Watch */,
+				90792DE52961C34118F976EB /* Tests */,
+				588E4E50B7FC6AC6F18759AF /* WatchTests */,
+				6A5FF7F0A7A44A9E8602A1C9 /* ChatBadge.swift */,
+				B8CF71AC3D4B19F656721F28 /* PhoneInfo.plist */,
+				068F80C7519D0528FB08E821 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6A74EF35B3708A24C1B723C1 /* LocalAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF8F95F06ADD8691F49AF82B /* Build configuration list for LocalAgent */;
+			buildPhases = (
+				C0466C965757F171D92E223A /* LocalAgent Sources */,
+				A000340578BC17238588715A /* LocalAgent Frameworks */,
+				95F8288F669F11899CE5DE2D /* LocalAgent Resources */,
+				13E6EFD2ACD54B81D053030A /* Embed Watch Content */,
+			);
+			buildRules = ();
+			dependencies = (
+				A497229520A8285C60F91B6F /* LocalAgentWatch dependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A6156EA9D66FEF24E87E841F /* Shared */,
+				867E57BD062C7169995DC03C /* iPhone */,
+			);
+			name = LocalAgent;
+			productName = LocalAgent;
+			productReference = C927A3363504CF7687720770 /* LocalAgent.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D0472D35E65A68A167ED6CF8 /* LocalAgentWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4197EC7435B2BA61D68BEBAA /* Build configuration list for LocalAgentWatch */;
+			buildPhases = (
+				ABB4790DD60A69A60931147B /* LocalAgentWatch Sources */,
+				6F748D3B9640FD59E57EA6B2 /* LocalAgentWatch Frameworks */,
+				9E6589D699A54F3946D88BC3 /* LocalAgentWatch Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				A6156EA9D66FEF24E87E841F /* Shared */,
+				F20658650D987D31063B593C /* Watch */,
+			);
+			name = LocalAgentWatch;
+			productName = LocalAgentWatch;
+			productReference = D5309DE11898A167C8A2F97A /* LocalAgentWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9213F36F3D1C76B9C5D2B5CD /* LocalAgentUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C642090E2F91ACC5E2F19F28 /* Build configuration list for LocalAgentUITests */;
+			buildPhases = (
+				AA86C6F0873A66CAEE1A971A /* LocalAgentUITests Sources */,
+				913CFFD0DCD960F3F8E8A843 /* LocalAgentUITests Frameworks */,
+				0EBEB7886A74E286F6148B08 /* LocalAgentUITests Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				CCFFFD6C85D0163553546EFF /* LocalAgent dependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				90792DE52961C34118F976EB /* Tests */,
+			);
+			name = LocalAgentUITests;
+			productName = LocalAgentUITests;
+			productReference = 37F6BCDAB71F59A26C791EFC /* LocalAgentUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		165C30AD65F7B7E78223D50B /* LocalAgentWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0D808BEC28E0108B1DFA9AE2 /* Build configuration list for LocalAgentWatchUITests */;
+			buildPhases = (
+				FDBDBFD44D1E2649C918A334 /* LocalAgentWatchUITests Sources */,
+				C00274BEA65A36E4EAA6BF3D /* LocalAgentWatchUITests Frameworks */,
+				45BEA06614E07596F53F60EB /* LocalAgentWatchUITests Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				07522061F8228312B84815F4 /* LocalAgentWatch dependency for watch tests */,
+			);
+			fileSystemSynchronizedGroups = (
+				588E4E50B7FC6AC6F18759AF /* WatchTests */,
+			);
+			name = LocalAgentWatchUITests;
+			productName = LocalAgentWatchUITests;
+			productReference = F47DBF31831456810484F8F6 /* LocalAgentWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CA06CF9F80EE59EF59D0545F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					6A74EF35B3708A24C1B723C1 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					D0472D35E65A68A167ED6CF8 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					9213F36F3D1C76B9C5D2B5CD = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 6A74EF35B3708A24C1B723C1;
+					};
+					165C30AD65F7B7E78223D50B = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = D0472D35E65A68A167ED6CF8;
+					};
+				};
+			};
+			buildConfigurationList = 0D307688E1A7A8EDD6267290 /* Build configuration list for project */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				en,
+				Base,
+			);
+			mainGroup = 910EEF8CD527BEC5E9D96325 /* Companion */;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 068F80C7519D0528FB08E821 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6A74EF35B3708A24C1B723C1 /* LocalAgent */,
+				D0472D35E65A68A167ED6CF8 /* LocalAgentWatch */,
+				9213F36F3D1C76B9C5D2B5CD /* LocalAgentUITests */,
+				165C30AD65F7B7E78223D50B /* LocalAgentWatchUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		95F8288F669F11899CE5DE2D /* LocalAgent Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E6589D699A54F3946D88BC3 /* LocalAgentWatch Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0EBEB7886A74E286F6148B08 /* LocalAgentUITests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		45BEA06614E07596F53F60EB /* LocalAgentWatchUITests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C0466C965757F171D92E223A /* LocalAgent Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF1199F782814A13E68CA53D /* ChatBadge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ABB4790DD60A69A60931147B /* LocalAgentWatch Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA86C6F0873A66CAEE1A971A /* LocalAgentUITests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FDBDBFD44D1E2649C918A334 /* LocalAgentWatchUITests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A497229520A8285C60F91B6F /* LocalAgentWatch dependency */ = {
+			isa = PBXTargetDependency;
+			target = D0472D35E65A68A167ED6CF8 /* LocalAgentWatch */;
+			targetProxy = FF7D08FC3E39391DB1B0F67F /* LocalAgent to LocalAgentWatch */;
+		};
+		CCFFFD6C85D0163553546EFF /* LocalAgent dependency */ = {
+			isa = PBXTargetDependency;
+			target = 6A74EF35B3708A24C1B723C1 /* LocalAgent */;
+			targetProxy = CCB9A63E082CC3C81CC65E70 /* LocalAgentUITests to LocalAgent */;
+		};
+		07522061F8228312B84815F4 /* LocalAgentWatch dependency for watch tests */ = {
+			isa = PBXTargetDependency;
+			target = D0472D35E65A68A167ED6CF8 /* LocalAgentWatch */;
+			targetProxy = 3340BD206056C13B1CDC7F2C /* LocalAgentWatchUITests to LocalAgentWatch */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5785C98C62792BFB58961A3A /* Debug project */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				SWIFT_VERSION = 5.0;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CURRENT_PROJECT_VERSION = 9;
+				MARKETING_VERSION = 1.8;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		DE4CA73A35889EAE58F174A5 /* Release project */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				SWIFT_VERSION = 5.0;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CURRENT_PROJECT_VERSION = 9;
+				MARKETING_VERSION = 1.8;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3BFCCEA438E6489F7885C5C6 /* Debug LocalAgent */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "本地助手";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接你配对的 Mac，查看会话、发送消息和审批操作。";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_FILE = PhoneInfo.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			};
+			name = Debug;
+		};
+		404A91E1121143AD93A60FB6 /* Release LocalAgent */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "本地助手";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接你配对的 Mac，查看会话、发送消息和审批操作。";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_FILE = PhoneInfo.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			};
+			name = Release;
+		};
+		2327F117CEE59A276414DBC1 /* Debug LocalAgentWatch */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.watchkitapp;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "本地助手";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接你配对的 Mac，查看会话、发送消息和审批操作。";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = local.qwen.agent.companion;
+				INFOPLIST_KEY_WKApplication = YES;
+				SKIP_INSTALL = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+			};
+			name = Debug;
+		};
+		FB0B53FFEC8F6D0DA55B0DB0 /* Release LocalAgentWatch */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.watchkitapp;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "本地助手";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接你配对的 Mac，查看会话、发送消息和审批操作。";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = local.qwen.agent.companion;
+				INFOPLIST_KEY_WKApplication = YES;
+				SKIP_INSTALL = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+			};
+			name = Release;
+		};
+		496A43E408CA4F63486C4848 /* Debug LocalAgentUITests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.uitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = LocalAgent;
+			};
+			name = Debug;
+		};
+		F2F6F1B3D2FF63D9E6543E3E /* Release LocalAgentUITests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.uitests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = LocalAgent;
+			};
+			name = Release;
+		};
+		1B4697BCD65B7C77A8DD231B /* Debug LocalAgentWatchUITests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.watchuitests;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = LocalAgentWatch;
+			};
+			name = Debug;
+		};
+		828D1B66433E575CB33713A9 /* Release LocalAgentWatchUITests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.qwen.agent.companion.watchuitests;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = LocalAgentWatch;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0D307688E1A7A8EDD6267290 /* Build configuration list for project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5785C98C62792BFB58961A3A /* Debug project */,
+				DE4CA73A35889EAE58F174A5 /* Release project */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DF8F95F06ADD8691F49AF82B /* Build configuration list for LocalAgent */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3BFCCEA438E6489F7885C5C6 /* Debug LocalAgent */,
+				404A91E1121143AD93A60FB6 /* Release LocalAgent */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4197EC7435B2BA61D68BEBAA /* Build configuration list for LocalAgentWatch */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2327F117CEE59A276414DBC1 /* Debug LocalAgentWatch */,
+				FB0B53FFEC8F6D0DA55B0DB0 /* Release LocalAgentWatch */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C642090E2F91ACC5E2F19F28 /* Build configuration list for LocalAgentUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				496A43E408CA4F63486C4848 /* Debug LocalAgentUITests */,
+				F2F6F1B3D2FF63D9E6543E3E /* Release LocalAgentUITests */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0D808BEC28E0108B1DFA9AE2 /* Build configuration list for LocalAgentWatchUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B4697BCD65B7C77A8DD231B /* Debug LocalAgentWatchUITests */,
+				828D1B66433E575CB33713A9 /* Release LocalAgentWatchUITests */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CA06CF9F80EE59EF59D0545F /* Project object */;
+}

@@ -1,0 +1,30 @@
+.local-pop .studio-draft-actions {
+  display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;min-width:0;
+}
+.local-pop .studio-draft-actions kbd {
+  font:inherit;font-size:12px;color:inherit;font-variant-numeric:tabular-nums;
+}
+.local-pop .studio-drafts ul {margin:0;padding:0;list-style:none}
+.local-pop .studio-drafts li {
+  display:flex;align-items:center;gap:5px;padding:5px 0;border-top:1px solid var(--border);
+  min-width:0;flex-wrap:wrap;
+}
+.local-pop .studio-drafts .studio-draft-row {
+  display:flex;flex:1 1 142px;min-width:0;flex-direction:column;align-items:stretch;gap:3px;
+  line-height:1.52;padding:6px;
+}
+.local-pop .studio-draft-row span {
+  overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.local-pop .studio-draft-row small {font-variant-numeric:tabular-nums}
+.local-pop .studio-drafts .studio-draft-delete:enabled {color:var(--destructive)}
+.local-pop .studio-drafts blockquote {
+  margin:8px 0 12px;padding:9px 0;border-block:1px solid var(--border);
+  user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.local-pop .studio-aside textarea {font-size:14px;line-height:1.55;min-height:4.5em;max-height:28vh}
+.local-pop .studio-aside pre {
+  margin:10px 0 8px;padding:10px 2px 4px;border-top:1px solid var(--border);
+  font-size:14px;line-height:1.65;max-height:min(190px,28vh);overflow:auto;
+}
+.local-pop .studio-aside pre:focus-visible {outline:2px solid var(--ring);outline-offset:1px}

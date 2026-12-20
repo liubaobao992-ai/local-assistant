@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地助手 — 先分工再办的 Mac 本机工作台</title>
+  <meta name="description" content="在 Apple 芯片 Mac 上用日常话交代任务，先在暖纸分工单上核对职责与顺序，再由本机模型分步完成并查验算式与文件出处。MIT 开源。">
+  <link rel="icon" type="image/png" href="./assets/app-icon.png">
+  <style>
+    :root {
+      --paper: #f3f6f4;
+      --mist: #e5eeea;
+      --sheet: #ffffff;
+      --pine: #103d37;
+      --deep: #152d29;
+      --jade: #106c5d;
+      --mint: #a9ecd2;
+      --pale: #d5eae4;
+      --ink: #152d29;
+      --muted: #465854;
+      --pale-muted: #b5cfc8;
+
+      --font-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+
+      --size-display: clamp(44px, 8.2vw, 118px);
+      --size-title: clamp(24px, 2.8vw, 40px);
+      --size-lead: clamp(19px, 1.5vw, 22px);
+      --size-body: 17px;
+      --size-note: 14px;
+
+      --gutter: clamp(20px, 3.2vw, 44px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--pine);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--mint);
+      color: var(--pine);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 3px;
+    }
+
+    [data-chapter="paper"] :focus-visible,
+    [data-chapter="mist"] :focus-visible {
+      outline-color: var(--jade);
+    }
+
+    .frame {
+      width: 100%;
+      margin: 0 auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Fixed chapter-synced corner bar (Motion: Colour by chapter) */
+    .chapter-bar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
+      padding-block: 16px;
+      color: var(--pale);
+      background: var(--pine);
+      transition: color 300ms ease, background-color 300ms ease;
+    }
+
+    .chapter-bar[data-surface="paper"] {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .chapter-bar[data-surface="mist"] {
+      background: var(--mist);
+      color: var(--ink);
+    }
+
+    .chapter-bar[data-surface="jade"] {
+      background: var(--jade);
+      color: var(--paper);
+    }
+
+    .chapter-bar[data-surface="deep"] {
+      background: var(--deep);
+      color: var(--pale);
+    }
+
+    .chapter-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-size: var(--size-body);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-link img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: var(--size-body);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.76;
+    }
+
+    .btn-flat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border: 0;
+      background: var(--mint);
+      color: var(--pine);
+      font-size: var(--size-body);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .chapter-bar[data-surface="paper"] .btn-flat,
+    .chapter-bar[data-surface="mist"] .btn-flat {
+      background: var(--jade);
+      color: var(--paper);
+    }
+
+    .btn-flat:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-flat:active {
+      transform: translateY(0);
+    }
+
+    .btn-jade {
+      background: var(--jade);
+      color: var(--paper);
+    }
+
+    .btn-jade:hover {
+      background: var(--pine);
+    }
+
+    /* Hero — Colour field, two-ink statement */
+    .hero {
+      background: var(--pine);
+      color: var(--pale);
+      min-height: 92svh;
+      padding: 108px 0 56px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(44px, 6.4vw, 96px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-line-pale {
+      display: block;
+      color: var(--pale);
+    }
+
+    .hero-line-mint {
+      display: block;
+      color: var(--mint);
+    }
+
+    .hero-visual {
+      background: var(--deep);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      will-change: transform;
+      transition: transform 240ms ease-out;
+    }
+
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 22px;
+    }
+
+    .hero-aside p {
+      margin: 0;
+      font-size: var(--size-lead);
+      line-height: 1.55;
+      color: var(--pale);
+      max-width: 32ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .link-plain {
+      font-size: var(--size-body);
+      color: var(--pale);
+      padding: 10px 4px;
+      transition: opacity 180ms ease;
+    }
+
+    .link-plain:hover {
+      opacity: 0.78;
+    }
+
+    /* Section 1: showcase — Headline you can type */
+    .chapter-paper {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 144px 0;
+    }
+
+    .section-head {
+      margin: 0 0 32px;
+      font-size: var(--size-title);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .type-stage {
+      margin-bottom: 44px;
+    }
+
+    .live-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--sheet);
+      padding: 16px 22px;
+    }
+
+    .live-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--size-title);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      padding: 0;
+      margin: 0;
+      white-space: nowrap;
+      overflow-x: auto;
+      caret-color: var(--jade);
+    }
+
+    .live-input:focus {
+      outline: none;
+    }
+
+    .live-input-wrap:focus-within {
+      outline: 2px solid var(--jade);
+      outline-offset: 2px;
+    }
+
+    .showcase-split {
+      display: grid;
+      grid-template-columns: 6fr 6fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Authentic product fragment marked data-ui */
+    .proposal-ui {
+      background: var(--sheet);
+      color: var(--ink);
+      padding: 26px;
+      border-radius: 16px;
+      border: 1px solid rgba(21, 45, 41, 0.14);
+    }
+
+    .proposal-ui-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    .proposal-ui-head h3 {
+      margin: 0;
+      font-size: var(--size-lead);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .proposal-ui-mode {
+      font-size: var(--size-note);
+      color: var(--jade);
+      background: rgba(16, 108, 93, 0.1);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .proposal-ui-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .proposal-ui-list li {
+      display: grid;
+      grid-template-columns: 28px 96px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      font-size: var(--size-body);
+    }
+
+    .proposal-ui-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      background: rgba(16, 108, 93, 0.12);
+      color: var(--jade);
+      font-size: var(--size-note);
+      font-weight: 600;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .proposal-ui-role {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .proposal-ui-duty {
+      color: var(--muted);
+    }
+
+    .proposal-ui-proof {
+      background: var(--paper);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: var(--size-note);
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .proposal-ui-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .proposal-ui-primary {
+      background: var(--jade);
+      color: var(--paper);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 16px;
+      min-height: 38px;
+      font-size: var(--size-note);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .proposal-ui-ghost {
+      background: var(--paper);
+      color: var(--muted);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 38px;
+      font-size: var(--size-note);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 0;
+      background: var(--mist);
+      color: var(--ink);
+      font-size: var(--size-body);
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn[aria-pressed="true"] {
+      background: var(--jade);
+      color: var(--paper);
+    }
+
+    .preset-btn:active {
+      transform: translateY(1px);
+    }
+
+    .showcase-photo {
+      background: var(--mist);
+      padding: 16px;
+    }
+
+    .showcase-photo figcaption {
+      margin-top: 12px;
+      font-size: var(--size-note);
+      color: var(--muted);
+    }
+
+    /* Section 2: features — Capabilities as a menu */
+    .chapter-mist {
+      background: var(--mist);
+      color: var(--ink);
+      padding: 144px 0;
+    }
+
+    .menu-layout {
+      display: grid;
+      grid-template-columns: 6fr 6fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .menu-sheet {
+      background: var(--sheet);
+      padding: 52px 40px;
+      clip-path: polygon(
+        0% 10px, 4% 0%, 8% 10px, 12% 0%, 16% 10px, 20% 0%, 24% 10px, 28% 0%, 32% 10px, 36% 0%, 40% 10px, 44% 0%, 48% 10px, 52% 0%, 56% 10px, 60% 0%, 64% 10px, 68% 0%, 72% 10px, 76% 0%, 80% 10px, 84% 0%, 88% 10px, 92% 0%, 96% 10px, 100% 0%,
+        100% calc(100% - 10px), 96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%, 76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px), 56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%, 36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px), 16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0% 100%
+      );
+    }
+
+    .menu-sheet h2 {
+      margin: 0 0 32px;
+      font-size: var(--size-title);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .menu-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .menu-table th[colspan] {
+      text-align: left;
+      padding: 28px 0 12px;
+      font-size: var(--size-lead);
+      font-weight: 600;
+      color: var(--jade);
+    }
+
+    .menu-table tbody:first-of-type th[colspan] {
+      padding-top: 4px;
+    }
+
+    .menu-table td {
+      vertical-align: baseline;
+      padding: 12px 0;
+      border-bottom: 2px dotted rgba(21, 45, 41, 0.22);
+    }
+
+    .menu-name {
+      display: block;
+      font-size: var(--size-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .menu-desc {
+      display: block;
+      margin-top: 4px;
+      font-size: var(--size-body);
+      color: var(--muted);
+      max-width: 34ch;
+    }
+
+    .menu-val {
+      text-align: right;
+      white-space: nowrap;
+      font-size: var(--size-body);
+      font-weight: 600;
+      color: var(--ink);
+      padding-left: 16px;
+    }
+
+    .menu-gallery {
+      display: grid;
+      gap: 28px;
+    }
+
+    .shot-block {
+      margin: 0;
+      background: var(--paper);
+      padding: 16px;
+    }
+
+    .shot-block figcaption {
+      margin-top: 12px;
+      font-size: var(--size-note);
+      color: var(--muted);
+    }
+
+    /* Section 3: how-it-works — Call and response column */
+    .exchange-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .exchange-list {
+      display: grid;
+      gap: 64px;
+    }
+
+    .exchange-item {
+      display: grid;
+      gap: 16px;
+    }
+
+    .exchange-lead {
+      margin: 0;
+      font-size: var(--size-lead);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .call-box {
+      background: var(--mist);
+      padding: 20px;
+      font-size: var(--size-body);
+      color: var(--ink);
+    }
+
+    .response-box {
+      margin-left: 44px;
+      background: var(--sheet);
+      padding: 20px;
+      font-size: var(--size-body);
+      color: var(--ink);
+    }
+
+    .response-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--jade);
+    }
+
+    .exchange-photos {
+      display: grid;
+      gap: 28px;
+    }
+
+    .exchange-photos figure {
+      margin: 0;
+      background: var(--mist);
+      padding: 16px;
+    }
+
+    .exchange-photos figcaption {
+      margin-top: 12px;
+      font-size: var(--size-note);
+      color: var(--muted);
+    }
+
+    /* Section 4: pricing — One plan as a sentence */
+    .chapter-pine {
+      background: var(--pine);
+      color: var(--pale);
+      padding: 148px 0;
+    }
+
+    .chapter-pine h2 {
+      margin: 0 0 28px;
+      font-size: var(--size-title);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--pale);
+    }
+
+    .offer-statement {
+      margin: 0;
+      font-size: var(--size-lead);
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: var(--pale);
+      max-width: 44ch;
+    }
+
+    .offer-chip {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--pine);
+      padding: 0 0.22em;
+      margin-inline: 0.08em;
+    }
+
+    .offer-split {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: 6fr 6fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .offer-copy p {
+      margin: 0 0 24px;
+      font-size: var(--size-lead);
+      line-height: 1.58;
+      color: var(--pale);
+      max-width: 36ch;
+    }
+
+    .code-panel {
+      background: var(--deep);
+      padding: 22px;
+      color: var(--pale);
+    }
+
+    .code-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: var(--size-note);
+      color: var(--pale-muted);
+    }
+
+    .copy-code-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border: 0;
+      background: var(--jade);
+      color: var(--paper);
+      font-size: var(--size-note);
+      cursor: pointer;
+      transition: background-color 180ms ease;
+    }
+
+    .copy-code-btn:hover {
+      background: var(--mint);
+      color: var(--pine);
+    }
+
+    .code-panel pre {
+      margin: 0;
+      overflow-x: auto;
+      font-size: var(--size-note);
+      line-height: 1.65;
+      color: var(--pale);
+    }
+
+    /* Section 5: cta — One word is the button */
+    .cta-band {
+      background: var(--jade);
+      color: var(--paper);
+      padding: 0;
+    }
+
+    .cta-band-link {
+      display: block;
+      min-height: 54svh;
+      padding-block: 48px 36px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .cta-band-link:hover,
+    .cta-band-link:focus-visible {
+      background: var(--mint);
+      color: var(--pine);
+    }
+
+    .cta-band-inner {
+      min-height: calc(54svh - 84px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .cta-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .cta-top h2 {
+      margin: 0;
+      font-size: var(--size-title);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .cta-top p {
+      margin: 10px 0 0;
+      font-size: var(--size-lead);
+      max-width: 34ch;
+    }
+
+    .cta-arrow {
+      width: 48px;
+      height: 48px;
+      flex: none;
+      transition: transform 220ms ease;
+    }
+
+    .cta-band-link:hover .cta-arrow {
+      transform: translate(6px, -6px);
+    }
+
+    .cta-giant {
+      display: block;
+      font-size: clamp(56px, 13vw, 184px);
+      font-weight: 600;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+    }
+
+    /* Footer — Name first, places under it */
+    .site-footer {
+      background: var(--deep);
+      color: var(--pale);
+      padding: 72px 0 40px;
+      overflow: hidden;
+    }
+
+    .footer-wordmark {
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 56px;
+    }
+
+    .footer-wordmark svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-bottom: -1.6%;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .footer-places {
+      display: grid;
+      gap: 14px;
+    }
+
+    .footer-places a {
+      font-size: var(--size-lead);
+      font-weight: 600;
+      color: var(--mint);
+      text-decoration: none;
+      transition: opacity 180ms ease;
+    }
+
+    .footer-places a:hover {
+      opacity: 0.78;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .footer-cols ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      font-size: var(--size-body);
+    }
+
+    .footer-cols li:first-child {
+      font-weight: 600;
+      color: var(--pale);
+      margin-bottom: 4px;
+    }
+
+    .footer-cols a {
+      color: var(--pale-muted);
+      text-decoration: none;
+    }
+
+    .footer-cols a:hover {
+      color: var(--pale);
+    }
+
+    .footer-legal {
+      margin-top: 72px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: var(--size-note);
+      color: var(--pale-muted);
+    }
+
+    /* Entrance motion layer */
+    .js-motion .reveal {
+      opacity: 0.001;
+      transform: translateY(22px);
+      transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-motion .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .showcase-split,
+      .menu-layout,
+      .exchange-grid,
+      .offer-split,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .response-box {
+        margin-left: 0;
+      }
+
+      .chapter-paper,
+      .chapter-mist,
+      .chapter-pine {
+        padding: 96px 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 104px 0 48px;
+        min-height: auto;
+      }
+
+      .menu-sheet {
+        padding: 40px 20px;
+      }
+
+      .proposal-ui-list li {
+        grid-template-columns: 28px minmax(0, 1fr);
+      }
+
+      .proposal-ui-duty {
+        grid-column: 2;
+      }
+
+      .footer-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cta-arrow {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .chapter-bar,
+      .btn-flat,
+      .preset-btn,
+      .cta-band-link,
+      .cta-arrow,
+      .hero-visual img,
+      .js-motion .reveal {
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="chapter-bar" data-surface="pine">
+    <div class="frame chapter-bar-inner">
+      <a class="brand-link" href="#top">
+        <img src="./assets/app-icon.png" width="56" height="56" alt="本地助手折纸飞鸟应用图标">
+        <span>本地助手</span>
+      </a>
+      <div class="nav-row">
+        <nav class="nav-links" aria-label="页面章节">
+          <a href="#try">试用分工</a>
+          <a href="#capabilities">能力单</a>
+          <a href="#workflow">工作流</a>
+          <a href="#open-source">开源构建</a>
+        </nav>
+        <a class="btn-flat" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">下载 Mac 版</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-chapter="pine">
+      <div class="frame hero-grid">
+        <div class="hero-copy">
+          <h1 class="reveal">
+            <span class="hero-line-pale">本地助手</span>
+            <span class="hero-line-mint">先分工再办。</span>
+          </h1>
+          <div class="hero-aside reveal">
+            <p>面向 Apple 芯片 Mac 的本机智能工作台。用日常话交代多件事，应用先在暖纸分工单列出职责与顺序，确认后分步执行并核对算式与出处。</p>
+            <div class="hero-actions">
+              <a class="btn-flat" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">下载 DMG 安装包</a>
+              <a class="link-plain" href="https://github.com/liubaobao992-ai/local-assistant">查看 GitHub 源码</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual reveal">
+          <img id="hero-shot" src="./assets/workspace-paper.png" width="1440" height="900" alt="本地助手在暖纸工作区中的项目导航与任务输入框界面">
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="chapter-paper" data-chapter="paper">
+      <div class="frame">
+        <h2 class="section-head reveal">输入一句话试分工</h2>
+        <div class="type-stage reveal" data-ui>
+          <label class="live-input-wrap" aria-label="输入任务实时预览本机分工">
+            <input id="task-input" class="live-input" type="text" value="小说32本、科普18本、漫画10本，每格15本，排书架写标签" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="preset-row" role="group" aria-label="切换任务示例">
+            <button type="button" class="preset-btn" data-preset="books" aria-pressed="true">书架核算与标签</button>
+            <button type="button" class="preset-btn" data-preset="event" aria-pressed="false">亲子活动排期算账</button>
+            <button type="button" class="preset-btn" data-preset="quote" aria-pressed="false">对比两份报价写邮件</button>
+          </div>
+        </div>
+
+        <div class="showcase-split">
+          <div class="proposal-ui reveal" data-ui id="proposal-preview" aria-live="polite">
+            <div class="proposal-ui-head">
+              <h3 id="plan-title">预计交付：最少格数核算、分格清单与四张书架标签</h3>
+              <span class="proposal-ui-mode" id="plan-badge">本机即时规则 · 零模型消耗</span>
+            </div>
+            <ol class="proposal-ui-list" id="plan-steps">
+              <li>
+                <span class="proposal-ui-num">1</span>
+                <span class="proposal-ui-role">数量核算员</span>
+                <span class="proposal-ui-duty">核对三类共 60 本图书，按每格上限 15 本计算最少需 4 格。</span>
+              </li>
+              <li>
+                <span class="proposal-ui-num">2</span>
+                <span class="proposal-ui-role">空间整理员</span>
+                <span class="proposal-ui-duty">按原顺序排满 4 格，标明每格混放的具体类别与册数。</span>
+              </li>
+              <li>
+                <span class="proposal-ui-num">3</span>
+                <span class="proposal-ui-role">标签汇总员</span>
+                <span class="proposal-ui-duty">复核总数无遗漏，生成可直接选段复制的四张书架标签。</span>
+              </li>
+            </ol>
+            <div class="proposal-ui-proof" id="plan-proof">程序校验：32 + 18 + 10 = 60 本，上限 15 本，最少 4 格。未读取外部文件。</div>
+            <div class="proposal-ui-bar">
+              <button type="button" class="proposal-ui-primary" id="plan-flip">切换深浅界面预览</button>
+              <button type="button" class="proposal-ui-ghost" id="plan-reset">恢复默认示例</button>
+            </div>
+          </div>
+
+          <figure class="showcase-photo reveal">
+            <img id="preview-shot" src="./assets/workspace-night.png" width="1260" height="814" alt="本地助手深色主题下的松绿顶栏与项目对话工作台">
+            <figcaption id="preview-caption">深色主题与浅色暖纸共享同一套松绿顶栏、项目路径与按需分工入口。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="chapter-mist" data-chapter="mist">
+      <div class="frame menu-layout">
+        <div class="menu-sheet reveal">
+          <h2>本机能力单</h2>
+          <table class="menu-table">
+            <tbody>
+              <tr><th colspan="2">日常对话与核算</th></tr>
+              <tr>
+                <td>
+                  <span class="menu-name">零延迟分工预判</span>
+                  <span class="menu-desc">打字停顿即由本机规则拆分步骤，不偷跑模型也不读隐私文件。</span>
+                </td>
+                <td class="menu-val">离线可用</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="menu-name">本机内存自动调节</span>
+                  <span class="menu-desc">自动探测 Sushi、Ollama、LM Studio，按内存压力启停临时服务。</span>
+                </td>
+                <td class="menu-val">自动巡检</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="menu-name">金额时段发前复核</span>
+                  <span class="menu-desc">对照原记录定位错价、超期时段与无依据承诺，改完只复制所需段落。</span>
+                </td>
+                <td class="menu-val">逐行溯源</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr><th colspan="2">项目工作区与多智能体</th></tr>
+              <tr>
+                <td>
+                  <span class="menu-name">独立 Git 工作树协作</span>
+                  <span class="menu-desc">多位助手在各自工作树并行改代码，支持行级批注与多方案竞技合入。</span>
+                </td>
+                <td class="menu-val">隔离分支</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="menu-name">Hermes 记忆与技能底座</span>
+                  <span class="menu-desc">两段式上下文压缩、静态安全扫描技能管理与本地 SQLite 全文检索。</span>
+                </td>
+                <td class="menu-val">本机存档</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="menu-name">iPhone 与手表伴侣端</span>
+                  <span class="menu-desc">局域网配对查看任务进度、继续对话或远程审批本机工具调用。</span>
+                </td>
+                <td class="menu-val">端到端配对</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="menu-gallery">
+          <figure class="shot-block reveal">
+            <img src="./assets/workspace-find.png" width="1280" height="800" alt="按用途搜索工作区功能与已打开页面的查找面板">
+            <figcaption>记不住菜单位置时，点顶栏查找功能即可按日常用途直达 45 项工具与已打开页面。</figcaption>
+          </figure>
+          <figure class="shot-block reveal">
+            <img src="./mission-control.png" width="1440" height="900" loading="lazy" alt="四列全局任务看板与隔离分支验收界面">
+            <figcaption>全局任务看板集中追踪待办、隔离分支进度、测试门禁回执与人工签收状态。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="chapter-paper" data-chapter="paper">
+      <div class="frame">
+        <h2 class="section-head reveal">三步从原话到成稿</h2>
+        <div class="exchange-grid">
+          <div class="exchange-list">
+            <article class="exchange-item reveal">
+              <p class="exchange-lead">先用日常话说出目标，或直接引用已保存的文件。</p>
+              <div class="call-box">输入：用 @ 选中两份供应商报价，写「对比两份报价，再给供应商甲写询价邮件核实交期」。</div>
+              <div class="response-box">
+                <strong>本机响应 · 先列分工并单独确认读取</strong>
+                应用不越权打开磁盘文件，先展示报价核对与邮件起草两步分工，经你点击允许后才读取当轮选中的文本。
+              </div>
+            </article>
+
+            <article class="exchange-item reveal">
+              <p class="exchange-lead">再按顺序逐步执行，随时回看每一步的过程原稿。</p>
+              <div class="call-box">操作：调整角色职责顺序，点击「按此分工开始」，完成后打开「查看步数记录」。</div>
+              <div class="response-box">
+                <strong>本机响应 · 保留算式与中间依据</strong>
+                同一本机模型按确认职责依次交付，最后一步汇总全部要求；常用的分工职责可另存为模板或固定团队。
+              </div>
+            </article>
+
+            <article class="exchange-item reveal">
+              <p class="exchange-lead">最后在表格与待发稿里核对出处，只拿走需要的段落。</p>
+              <div class="call-box">操作：点击供应商名称查看原价与附加费出处，点「选段编辑」单独复制邮件正文。</div>
+              <div class="response-box">
+                <strong>本机响应 · 原答复完整保留且不替你外发</strong>
+                所有核对修改只作用于面板副本，确认金额、收件人和时间无误后再自行粘贴发送。
+              </div>
+            </article>
+          </div>
+
+          <div class="exchange-photos">
+            <figure class="reveal">
+              <img src="./assets/workspace-editor.png" width="600" height="400" loading="lazy" alt="在项目编辑器中打开活动流程文本并一键带入新对话提问">
+              <figcaption>浏览本机文件时点顶栏「用文件提问」，即可带着引用打开新对话，原文件与分屏保持不变。</figcaption>
+            </figure>
+            <figure class="reveal">
+              <img src="./assets/workspace-settings.png" width="1310" height="824" loading="lazy" alt="本地助手集成设置与 MCP 服务器管理界面">
+              <figcaption>完整工作区内置 MCP 服务器、计算机辅助控制、技能与自动化排程管理。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="open-source" class="chapter-pine" data-chapter="pine">
+      <div class="frame">
+        <h2 class="reveal">开源免费本机运行</h2>
+        <p class="offer-statement reveal">整套桌面工作台、Swift 辅助引擎与伴侣端源码均以 <span class="offer-chip">MIT 开源</span> 发布，零订阅费，对话存档只留在你的 Mac。</p>
+
+        <div class="offer-split">
+          <div class="offer-copy reveal">
+            <p>支持 macOS 14 Sonoma 及以上 Apple Silicon 机型。既可直接下载签名 DMG 拖入应用程序目录即开即用，也可拉取源码在离线环境复现构建。</p>
+            <div class="hero-actions">
+              <a class="btn-flat" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">获取最新 Release</a>
+              <a class="link-plain" href="./orca-studio.md">阅读完整使用指南</a>
+            </div>
+          </div>
+
+          <div class="code-panel reveal">
+            <div class="code-panel-bar">
+              <span>从源码校验并构建 macOS 应用包</span>
+              <button type="button" class="copy-code-btn" id="copy-build-btn">复制命令</button>
+            </div>
+            <pre><code id="build-cmd">git clone https://github.com/liubaobao992-ai/local-assistant.git
+cd local-assistant
+bash scripts/fetch-upstream.sh
+bash desktop/orca/compile.sh
+bash desktop/build.sh --install</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" data-chapter="jade">
+      <a class="cta-band-link" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">
+        <div class="frame cta-band-inner">
+          <div class="cta-top">
+            <div>
+              <h2>立即装入你的苹果电脑</h2>
+              <p>下载 macOS arm64 磁盘映像，拖入 Applications 即可连接本机模型开始对话。</p>
+            </div>
+            <svg class="cta-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M12 36L36 12M16 12h20v20"/>
+            </svg>
+          </div>
+          <span class="cta-giant">下载安装包</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-chapter="deep">
+    <div class="frame">
+      <div class="footer-wordmark reveal" aria-hidden="true">
+        <svg viewBox="0 0 880 185" fill="currentColor">
+          <text x="0" y="158" font-size="198" font-weight="600" letter-spacing="-8" font-family="PingFang SC, Hiragino Sans GB, -apple-system, sans-serif">本地助手</text>
+        </svg>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-places reveal">
+          <a href="https://github.com/liubaobao992-ai/local-assistant">GitHub 开源仓库</a>
+          <a href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">macOS 安装包下载</a>
+          <a href="https://github.com/liubaobao992-ai/local-assistant/issues">问题反馈与路线图</a>
+        </div>
+
+        <div class="footer-cols reveal">
+          <ul>
+            <li>产品文档</li>
+            <li><a href="./orca-studio.md">Mac 版使用指南</a></li>
+            <li><a href="./local-assistant-workspace-20261220.md">工作区实测记录</a></li>
+            <li><a href="./dialogue-runtime.md">多轮推理与工具执行</a></li>
+          </ul>
+          <ul>
+            <li>协作与底座</li>
+            <li><a href="./grok-collaboration.md">团队协作与圆桌验证</a></li>
+            <li><a href="./mcp-departments.md">MCP 部门与权限</a></li>
+            <li><a href="./hermes-stage-a-验收.md">Hermes 底座验收</a></li>
+          </ul>
+          <ul>
+            <li>开源信息</li>
+            <li><a href="https://github.com/liubaobao992-ai/local-assistant/blob/main/LICENSE">MIT 开源许可</a></li>
+            <li><a href="https://github.com/liubaobao992-ai/local-assistant/tree/main/desktop/orca">Orca Studio 客户端</a></li>
+            <li><a href="https://github.com/liubaobao992-ai/local-assistant/tree/main/companion">iOS 与 Watch 伴侣端</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <span>本地助手 © 2026 · MIT License · 工作区壳层基于 Lovecast Inc. Orca 1.4.310 (MIT) 离线构建</span>
+        <a href="#top">回到顶部</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var presets = {
+        books: {
+          input: '小说32本、科普18本、漫画10本，每格15本，排书架写标签',
+          title: '预计交付：最少格数核算、分格清单与四张书架标签',
+          badge: '本机即时规则 · 零模型消耗',
+          steps: [
+            ['数量核算员', '核对三类共 60 本图书，按每格上限 15 本计算最少需 4 格。'],
+            ['空间整理员', '按原顺序排满 4 格，标明每格混放的具体类别与册数。'],
+            ['标签汇总员', '复核总数无遗漏，生成可直接选段复制的四张书架标签。']
+          ],
+          proof: '程序校验：32 + 18 + 10 = 60 本，上限 15 本，最少 4 格。未读取外部文件。'
+        },
+        event: {
+          input: '周六给30人办亲子活动，预算3000元，排半天流程、算费用再写群邀请',
+          title: '预计交付：半天活动时间表、3000 元预算明细与家长群邀请语',
+          badge: '三步顺序协作 · 末步统一汇总',
+          steps: [
+            ['活动排期员', '按半天时段编排签到、互动与收尾环节，留出衔接余量。'],
+            ['费用核算员', '按 30 人规模拆分场地、物料与备用金，严控 3000 元上限。'],
+            ['文案汇总员', '核对时段与人均预算一致，汇总流程表并撰写不夸大承诺的群邀请。']
+          ],
+          proof: '发前核对提示：人均预算 100 元仅作内部上限，招募语不自动承诺免费或额外赠品。'
+        },
+        quote: {
+          input: '对比两份供应商报价单，核实运费交期，给供应商甲写一封询价邮件',
+          title: '预计交付：双供应商费用对照表、差异核查点与待发询价邮件草稿',
+          badge: '需确认读取文件 · 邮件仅存草稿',
+          steps: [
+            ['报价核对员', '在确认读取后提取单价、起订量、运费与交期，对齐明细来源行。'],
+            ['风险审校员', '标出未写明税率或交期模糊的条款，生成待核实问题清单。'],
+            ['商务起草员', '汇总对照表格并起草致供应商甲的询价邮件，保留草稿供人工审阅。']
+          ],
+          proof: '权限边界：点击「按此分工开始」后才会弹出本轮文件读取确认，不会自动外发邮件。'
+        }
+      };
+
+      var inputEl = document.getElementById('task-input');
+      var titleEl = document.getElementById('plan-title');
+      var badgeEl = document.getElementById('plan-badge');
+      var stepsEl = document.getElementById('plan-steps');
+      var proofEl = document.getElementById('plan-proof');
+      var presetBtns = document.querySelectorAll('[data-preset]');
+
+      function renderSteps(rows) {
+        stepsEl.innerHTML = '';
+        rows.forEach(function (row, idx) {
+          var li = document.createElement('li');
+          var num = document.createElement('span');
+          num.className = 'proposal-ui-num';
+          num.textContent = String(idx + 1);
+          var role = document.createElement('span');
+          role.className = 'proposal-ui-role';
+          role.textContent = row[0];
+          var duty = document.createElement('span');
+          duty.className = 'proposal-ui-duty';
+          duty.textContent = row[1];
+          li.appendChild(num);
+          li.appendChild(role);
+          li.appendChild(duty);
+          stepsEl.appendChild(li);
+        });
+      }
+
+      function applyPreset(key) {
+        var item = presets[key];
+        if (!item) return;
+        inputEl.value = item.input;
+        titleEl.textContent = item.title;
+        badgeEl.textContent = item.badge;
+        renderSteps(item.steps);
+        proofEl.textContent = item.proof;
+        presetBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-preset') === key ? 'true' : 'false');
+        });
+      }
+
+      function analyzeCustomText(raw) {
+        var text = (raw || '').trim();
+        presetBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        if (!text) {
+          titleEl.textContent = '等待输入：写下一句你想交代的事';
+          badgeEl.textContent = '空白不触发请求';
+          renderSteps([
+            ['输入建议', '可以直接提问，或把两三件有关联的事写在一句话里。']
+          ]);
+          proofEl.textContent = '在输入框写完前，本地助手不会调用模型或读取任何剪贴板与文件。';
+          return;
+        }
+        var clauses = text.split(/[，,。；;、]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var nums = text.match(/\d+/g) || [];
+        if (clauses.length <= 1 && text.length < 16) {
+          titleEl.textContent = '预计处理：简单问题直接作答，无需拆步打断';
+          badgeEl.textContent = '单步直答模式';
+          renderSteps([
+            ['本机助手', '针对「' + text.slice(0, 24) + '」直接给出清晰结论；若缺少原件只追问一个问题。']
+          ]);
+          proofEl.textContent = '本机预判：未检测到多项并列交付，发送后直接由当前本机模型回答。';
+          return;
+        }
+        var parts = clauses.slice(0, 3);
+        var steps = parts.map(function (part, i) {
+          var roleName = i === 0 ? '资料梳理员' : (i === parts.length - 1 ? '复核汇总员' : '方案执行员');
+          return [roleName, '负责「' + part.slice(0, 28) + '」，交付可核查的本步依据。'];
+        });
+        if (steps.length < 2) {
+          steps.push(['复核汇总员', '核对前后数字与限制条件一致，整理成可分段复制的终稿。']);
+        }
+        titleEl.textContent = '预计交付：按你的原话拆为 ' + steps.length + ' 步依次完成并汇总';
+        badgeEl.textContent = '本机即时分工 · 可增删顺序';
+        renderSteps(steps);
+        proofEl.textContent = nums.length
+          ? '检测到 ' + nums.length + ' 处数字（' + nums.slice(0, 4).join('、') + '），汇总时将保留原算式供发前复核。'
+          : '即时预览仅在浏览器本地分析字面结构，正式执行前可随时改为「直接回答」。';
+      }
+
+      if (inputEl) {
+        inputEl.addEventListener('input', function () {
+          analyzeCustomText(inputEl.value);
+        });
+      }
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyPreset(btn.getAttribute('data-preset'));
+        });
+      });
+
+      var darkPreview = true;
+      var flipBtn = document.getElementById('plan-flip');
+      var resetBtn = document.getElementById('plan-reset');
+      var previewShot = document.getElementById('preview-shot');
+      var previewCaption = document.getElementById('preview-caption');
+      if (flipBtn && previewShot) {
+        flipBtn.addEventListener('click', function () {
+          darkPreview = !darkPreview;
+          previewShot.src = darkPreview ? './assets/workspace-night.png' : './assets/workspace-paper.png';
+          previewCaption.textContent = darkPreview
+            ? '深色主题与浅色暖纸共享同一套松绿顶栏、项目路径与按需分工入口。'
+            : '浅色暖纸桌面将墨色正文靠左对齐，把视觉重心留给当前对话与分工单。';
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          applyPreset('books');
+        });
+      }
+
+      var copyBtn = document.getElementById('copy-build-btn');
+      var buildCmd = document.getElementById('build-cmd');
+      if (copyBtn && buildCmd) {
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(buildCmd.textContent).then(function () {
+              copyBtn.textContent = '已复制';
+              setTimeout(function () { copyBtn.textContent = '复制命令'; }, 1800);
+            });
+          }
+        });
+      }
+
+      /* Chapter-synced top bar colour switch */
+      var bar = document.querySelector('.chapter-bar');
+      var chapters = Array.prototype.slice.call(document.querySelectorAll('[data-chapter]'));
+      var heroShot = document.getElementById('hero-shot');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function syncChapter() {
+        var probeY = 36;
+        for (var i = 0; i < chapters.length; i++) {
+          var rect = chapters[i].getBoundingClientRect();
+          if (rect.top <= probeY && rect.bottom > probeY) {
+            var surface = chapters[i].getAttribute('data-chapter');
+            if (bar.getAttribute('data-surface') !== surface) {
+              bar.setAttribute('data-surface', surface);
+            }
+            break;
+          }
+        }
+        if (!reduced && heroShot) {
+          var sc = Math.min(480, Math.max(0, window.scrollY));
+          var shift = (sc * 0.045).toFixed(1);
+          var scale = (1 + Math.min(0.035, sc * 0.00007)).toFixed(4);
+          heroShot.style.transform = 'translate3d(0,' + shift + 'px,0) scale(' + scale + ')';
+        }
+      }
+
+      window.addEventListener('scroll', syncChapter, { passive: true });
+      syncChapter();
+
+      /* Staggered section entrances */
+      if (!reduced && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-motion');
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+        document.querySelectorAll('[data-chapter]').forEach(function (sec) {
+          var items = sec.querySelectorAll('.reveal');
+          items.forEach(function (el, idx) {
+            el.style.transitionDelay = Math.min(idx * 70, 280) + 'ms';
+            io.observe(el);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
