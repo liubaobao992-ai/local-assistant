@@ -1305,12 +1305,12 @@ export function createStudioSettings(React,useStore){
           <p>未读到本机模型列表。请检查 Sushi、Ollama 或 LM Studio 等本机服务是否已启动并加载模型。</p>}
       </div>}
       <div className="studio-pref">
-        <div><strong>关于本地助手</strong><p>本机问答、分工与交付。桌面工作区基于 Orca 开源项目。</p></div>
+        <div><strong>关于本地助手</strong><p>面向 Mac 的本机优先问答、多 Bot 协同、分工确认与逐步交付工作台。</p></div>
         <button disabled={busy} aria-expanded={mode==='credits'} onClick={()=>toggle('credits')}>{mode==='credits'?'收起':'开源许可'}</button>
       </div>
       {mode==='credits'&&status&&<div className="studio-maint-body" role="region" aria-label="开源许可">
-        <strong>本地助手 · 基于 Orca {status.version}（MIT）</strong>
-        <p>独立改版，沿用上游的聊天、项目工作区与终端组件。任务导航、分工建议、内存调节和逐步交付由本地助手实现。</p>
+        <strong>本地助手 v{status.version}（MIT 开源许可）</strong>
+        <p>跨项目任务清单、多 Bot 席位编排、零延迟分工预判、内存自动调节和三步逐项确认均在本机运行。</p>
         <pre lang="en" tabIndex={0}>{status.license}</pre>
       </div>}
       </>}

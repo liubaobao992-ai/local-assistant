@@ -50,7 +50,7 @@
 
 ```mermaid
 flowchart LR
-  UI["desktop/orca · 灵动空间液态玻璃多 Bot 客户端<br/>(Electron + React + 跨项目任务清单与多 Bot 工作区)"] --> Bridge["studio_acp.py & desktop/bridge.py<br/>(原生协议 · 会话快照 · 权限门禁)"]
+  UI["客户端 · 灵动空间液态玻璃多 Bot 工作台<br/>(Electron + React + 跨项目任务清单与多 Bot 工作区)"] --> Bridge["studio_acp.py & desktop/bridge.py<br/>(原生协议 · 会话快照 · 权限门禁)"]
   Bridge --> Intent["studio_intent.py & studio_planning.py<br/>(零延迟意图分工 · 算式与发前复核)"]
   Bridge --> Engine["agent.py & group_chat.py & roundtable.py<br/>(多角色协作 · Git 工作树 · Hermes 记忆技能)"]
   Bridge --> Swift["Swift 原生辅助组件<br/>(MacControl · MacUI · MaterialReader · Brand)"]
@@ -68,19 +68,19 @@ flowchart LR
 
 ### 方式二：离线复现与源码构建
 
-仓库保持轻量，上游校验锁定的 `orca-1.4.310.tar.gz` 随 Release 资产分发并通过 [`third_party/orca/SHA256SUMS`](third_party/orca/SHA256SUMS) 严格校验：
+仓库保持轻量，离线构建所需的基础运行时归档随 Release 资产分发并通过 SHA-256 严格校验：
 
 ```bash
 git clone https://github.com/liubaobao992-ai/local-assistant.git
 cd local-assistant
 
-# 1. 拉取并按 SHA-256 校验 third_party/orca/orca-1.4.310.tar.gz
+# 1. 拉取并按 SHA-256 校验桌面基础依赖归档
 bash scripts/fetch-upstream.sh
 
 # 2. 编译前端 ESM 模块并更新 bundles.json 哈希清单（需本地 esbuild）
 bash desktop/orca/compile.sh
 
-# 3. 编译 Swift 原生组件与折角对勾应用图标，组装并签名 本地助手.app（需 Xcode Command Line Tools 及 Orca 1.4.310 基础包）
+# 3. 编译 Swift 原生组件与折角对勾应用图标，组装并签名 本地助手.app（需 Xcode Command Line Tools）
 bash desktop/build.sh --install
 ```
 

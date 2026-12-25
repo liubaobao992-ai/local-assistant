@@ -238,9 +238,9 @@
 
 ```mermaid
 flowchart TD
-  A[Orca 项目聊天] --> C[当前会话]
+  A[项目聊天] --> C[当前会话]
   B[助手主聊天] --> C
-  C <--> D[Orca 原生消息记录]
+  C <--> D[本机原生消息记录]
   C <--> E[当前会话的记忆、待办与工作流]
   C --> F[本地助手]
   F --> M{本次需求}
@@ -330,14 +330,14 @@ flowchart TD
 
 - 点「更多 → 协作与流程 → 请教助手」可请一位助手回答一次。在「自定义团队」里可以从已有助手中选人。团队可包含 2 至 6 人，每人可以选择本机模型。第一位负责主持。保存修改后，正在使用该团队的聊天从下一轮起应用更改。「其他模型服务…」打开原有的服务选择器。
 - 关联成员按助手标识读取其 SOUL.md 的公开职责描述。私聊历史、账号、命令权限和个人记忆不会随角色进入其他聊天。已暂停或删除的助手需重新选择。
-- 在成员旁点「新建助手」会打开 Orca 的原生创建对话框，带入名称、职责和本机模型。确认后在助手列表进入它的主聊天。
+- 在成员旁点「新建助手」会打开原生创建对话框，带入名称、职责和本机模型。确认后在助手列表进入它的主聊天。
 - 输入 `/请教 ` 后用原生 `@` 选择一个或多个本机助手，再写问题。临时借用其职责在本聊天答复，回答后保留原团队。不向其私聊或外部服务发送消息。
 - 在单聊输入 `/会诊 任务` 启用原有专家小组、同事咨询和任务委派工具。模型按需调用，实际调用以消息中出现的工具记录为准。
 - 新团队默认「全员讨论」，成员按列出的顺序参与，主持人汇总。可在「协作方式」里选择自动分工、自由圆桌、仅点名、独立作答、辩论共识或团队自治。模型按需发言时未必每位都会回答。直接修改项目或操作 Mac 时先切回单聊。导出 Word 或 Excel 要单独确认。
 - 「更多 → 协作与流程 → 工作流」可增加、删除、编辑和移动步骤，最多 8 步。点击「保存」用于当前聊天，填写名称并「另存为模板」可跨聊天使用步骤。模板不保存对话或记忆。发送 `/工作流 目标`，在原生计划中查看进度。任务中加入「生成 Excel」或「生成 Word」可预览后交付。点步骤旁的「重跑」可以补充新要求，使用当前保存的步骤与本聊天最近一次工作流目标，只在聊天里回答。重新读取附件要再次引用和授权。
 - 「更多 → 项目与电脑 → Git 多方案」从同一 Git 提交依次创建独立候选。使用当前团队，单聊默认两份。候选可编辑自己的工作树，不能运行终端命令。评审比较改动，不会代替测试。先查看差异，再决定是否提交并合入。工作树和分支保留在本机。切换批次前可用 `/方案` 查看原有路径。
 - 「更多 → 对话设置 → 窗口与快捷键」可让现有窗口置顶。全局键需手动开启，切换聊天会停用。⌃⌥⌘J 唤起当前聊天，⌃⌥⌘S 取选中文字，⌃⌥⌘O 截图取字，⌃⌥⌘P 取当前 Safari 网页正文。取字只放入空白草稿，不会自动发送。按 macOS 提示自行决定系统权限。
-- 「更多 → 对话设置 → 回复偏好」保存本聊天的补充指令、输出上限及验收命令。任务仍使用 Orca 原生输入框、权限提示和停止按钮。
+- 「更多 → 对话设置 → 回复偏好」保存本聊天的补充指令、输出上限及验收命令。任务仍使用原生输入框、权限提示和停止按钮。
 
 ## 需要精确指定操作时可用以下命令
 
@@ -362,7 +362,7 @@ flowchart TD
 
 ## 会话、设备和迁移
 
-Orca 的 `agent-session-domain.db` 是新聊天消息的唯一持久化来源。引擎使用 Orca 的会话 ID 只读当前日志快照，剔除撤回、清空边界之前、非当前版本、后台子任务和未完成的回合。引擎从最近 300 条符合条件的日志项和最多 30 条开头日志项中提取问答。保留最近至多 10 轮，约 18,000 字符，较早内容整理为至多 4,800 字符的摘要。长会话的中段或细节可能省略，关键约束请保存在「记忆」里。Orca 继续保存原始历史、工具事件和草稿。切换单聊与团队不会复制历史。
+本机 `agent-session-domain.db` 是新聊天消息的唯一持久化来源。引擎使用会话 ID 只读当前日志快照，剔除撤回、清空边界之前、非当前版本、后台子任务和未完成的回合。引擎从最近 300 条符合条件的日志项和最多 30 条开头日志项中提取问答。保留最近至多 10 轮，约 18,000 字符，较早内容整理为至多 4,800 字符的摘要。长会话的中段或细节可能省略，关键约束请保存在「记忆」里。客户端宿主继续保存原始历史、工具事件和草稿。切换单聊与团队不会复制历史。
 
 沿用应用标识 `local.mac.LocalAgentStudio` 和原有 `~/Library/Application Support/本地助手 Studio` 目录。LocalAssistant 下按配置隔离聊天偏好、角色、模板、模型选项、检查点引用与配对授权。旧版本记录只读保留。用「设置 → 数据与关于 → 旧记录迁移」预览可迁移的普通记录。从聊天打开设置时可选「放入原聊天草稿」。从应用设置单独进入时可复制导入指令，粘贴到目标聊天。确认内容后发送。单次最多最近 24 轮、约 2.4 万字符。旧助手会话不会自动写进项目或助手私聊。私密会话、未发送草稿、工具权限和密钥不会被导入。
 
@@ -396,9 +396,9 @@ Orca 的 `agent-session-domain.db` 是新聊天消息的唯一持久化来源。
 | [native.py](../desktop/orca/native.py)、[source.py](../desktop/orca/source.py) 和 [build.py](../desktop/orca/build.py) | 注册本地助手、导出完整可编辑源码、离线打包 |
 | [install.py](../desktop/orca/install.py) | 校验签名和应用标识，归档旧包后原位替换 |
 
-集成基于已校验的 [Orca 1.4.310 源码和许可](../third_party/orca/) 与 macOS arm64 官方发行组件。可通过 `python3 -B desktop/orca/source.py build/LocalAssistant-source` 导出完整可编辑工程。运行包复用上游编译组件和本机编译的 Swift 工具，未对上游全部依赖重新安装并执行 pnpm 全量构建。本地临时签名未公证，已停用上游自动更新。升级后 macOS 可能重新询问钥匙串或网络权限。请在系统弹窗中自行选择。
+集成基于已校验的 [桌面底座源码和 MIT 许可](../third_party/orca/) 与 macOS arm64 离线构建底座。可通过 `python3 -B desktop/orca/source.py build/LocalAssistant-source` 导出完整可编辑工程。运行包复用预编译宿主组件和本机编译的 Swift 工具，未对全部依赖重新安装并执行 pnpm 全量构建。本地临时签名未公证，已停用自动更新。升级后 macOS 可能重新询问钥匙串或网络权限。请在系统弹窗中自行选择。
 
-在项目根目录执行以下命令。修改 JSX 后先运行编译脚本，同时重建四个前端入口和校验清单。若 esbuild 未加入 PATH，可为该命令指定 `ESBUILD_BINARY_PATH`。构建依赖本机的 Xcode 命令行工具及已固定版本的 Orca 发行包。运行组件测试还需让 Node 能找到 `esbuild`、`react`、`react-dom` 和 `jsdom`。复用已有依赖时，可仅为测试命令将 `NODE_PATH` 指向对应的 `node_modules`。安装前退出已有实例，安装程序将验证过的程序包从 `build/release` 移动到个人应用程序目录。再次导出可编辑源码时选择一个不存在的新目录。
+在项目根目录执行以下命令。修改 JSX 后先运行编译脚本，同时重建四个前端入口和校验清单。若 esbuild 未加入 PATH，可为该命令指定 `ESBUILD_BINARY_PATH`。构建依赖本机的 Xcode 命令行工具及已固定版本的离线构建底座。运行组件测试还需让 Node 能找到 `esbuild`、`react`、`react-dom` 和 `jsdom`。复用已有依赖时，可仅为测试命令将 `NODE_PATH` 指向对应的 `node_modules`。安装前退出已有实例，安装程序将验证过的程序包从 `build/release` 移动到个人应用程序目录。再次导出可编辑源码时选择一个不存在的新目录。
 
 这台 Mac 的离线验收目录保留了本轮用到的编译器及测试依赖。在原工作区复测时，可以在一个临时子进程中使用以下路径。这些路径只供本机复验使用，不需要改动系统环境。
 
@@ -430,7 +430,7 @@ node --test desktop/orca/tests/*.cjs
 
 「看看例子」借鉴 [T3 Code 的预填草稿](https://t3.codes/docs/prompt-links)，让用户先看内容、编辑后再手动发送。参考 [T3 Code 的答复引用与后续提示](https://t3.codes/docs/composer)，这里可以直接用本轮答复或选中的文字复核、提取待办。操作建议由本机规则判断，不为推荐按钮额外请求模型。
 
-本地会话、项目、权限和多窗口沿用 [Orca](https://github.com/stablyai/orca) 的实现。参考 [T3 Code 的输入框与草稿](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md)、[侧边对话](https://t3.codes/docs/thread-sidebar#side-chats)、[活动记录](https://t3.codes/docs/activity-log) 和 [工作流](https://t3.codes/docs/workflows)，本版将临时提问限制为本机纯文字，并把任务进度、附件再授权与导出校验留在原聊天。键盘焦点与窄窗操作参考 [Vercel 的界面指南](https://vercel.com/design/guidelines)。这些交互由本项目实现。
+本地会话、项目、权限和多窗口采用 Electron + SQLite WAL 原生桌面实现。参考 [T3 Code 的输入框与草稿](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md)、[侧边对话](https://t3.codes/docs/thread-sidebar#side-chats)、[活动记录](https://t3.codes/docs/activity-log) 和 [工作流](https://t3.codes/docs/workflows)，本版将临时提问限制为本机纯文字，并把任务进度、附件再授权与导出校验留在原聊天。键盘焦点与窄窗操作参考 [Vercel 的界面指南](https://vercel.com/design/guidelines)。这些交互由本项目实现。
 
 让用户在真实输入框里试一次，把分工说明放在需要选择时，参考了 [Apple 的引导设计](https://developer.apple.com/design/human-interface-guidelines/onboarding)。允许先填入一份可修改的示例，参考了 [Apple 快捷指令中心](https://support.apple.com/en-lamr/guide/shortcuts-mac/apdd018638ca/mac) 和 [Raycast 的片段与变量](https://manual.raycast.com/snippets)。固定常用模板、回到未完成的聊天分别借鉴 [Linear 收藏](https://linear.app/docs/favorites) 和 [Slack 稍后处理](https://slack.com/help/articles/360042650274-Save-messages-and-files-for-later)。
 

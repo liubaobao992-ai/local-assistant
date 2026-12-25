@@ -165,12 +165,27 @@ def asar(resources):
         if not (unpacked/asset).is_file() or not entry(asset).get('unpacked'):
             raise ValueError(f"应用图标资源不匹配 {asset}")
         put(asset,native.icon_png(chunk))
-    put(RUNTIME,once(read(RUNTIME),'Rt=`Orca`,zt=`com.stablyai.orca`',f'Rt=`{NAME}`,zt=`{IDENTITY}`'))
+    rt=once(read(RUNTIME),'Rt=`Orca`,zt=`com.stablyai.orca`',f'Rt=`{NAME}`,zt=`{IDENTITY}`')
+    rt=once(rt,'new t.Notification({title:`Orca`,body:r.t_(`tray.minimizeNotice.body`,`Orca is still running in the system tray`)})',
+               f'new t.Notification({{title:`{NAME}`,body:r.t_(`tray.minimizeNotice.body`,`{NAME}仍在菜单栏中运行`)}})')
+    rt=once(rt,'minWidth:600,minHeight:400,title:i?.title??`Orca`,show:!1',
+               f'minWidth:600,minHeight:400,title:i?.title??`{NAME}`,show:!1')
+    rt=once(rt,"let r=`Orca's installation is incomplete:", f"let r=`{NAME}安装不完整:")
+    put(RUNTIME,rt)
     put(UPDATER,updates(read(UPDATER)))
     icons='out/main/chunks/main-startup-DGFRPnFI.js'
     startup=once(read(icons),'function qt(e){let t=Rt(e);','function qt(e,initial=!1){let t=Rt(e);')
-    put(icons,once(startup,'e.isDestroyed()||e.setIcon(t);ree(e)}}',
-        'e.isDestroyed()||e.setIcon(t);if(!initial||(e!=="classic"&&e!=="custom"))ree(e)}}'))
+    startup=once(startup,'e.isDestroyed()||e.setIcon(t);ree(e)}}',
+        'e.isDestroyed()||e.setIcon(t);if(!initial||(e!=="classic"&&e!=="custom"))ree(e)}}')
+    startup=once(startup,'function lr(){return sr?sr.label?`Orca DEV (${sr.label})`:`Orca DEV`:`Orca`}',
+        f'function lr(){{return sr?sr.label?`{NAME} (${{sr.label}})`:`{NAME}`:`{NAME}`}}')
+    startup=once(startup,'sQ=(e,t)=>e===`main`||!t||t===e?`Orca`:P(`menu.windowTitleFormat`,`{{title}} \\u2014 Orca`,{title:t})',
+        f'sQ=(e,t)=>e===`main`||!t||t===e?`{NAME}`:P(`menu.windowTitleFormat`,`{{{{title}}}} \\u2014 {NAME}`,{{title:t}})')
+    startup=once(startup,'getAllBaseTitles:()=>{let t=new Map([[o.IVt,`Orca`]]);',
+        f'getAllBaseTitles:()=>{{let t=new Map([[o.IVt,`{NAME}`]]);')
+    startup=startup.replace("`Orca's graphics process has crashed repeatedly.`", f"`{NAME}图形进程多次异常重启。`")
+    startup=startup.replace("`Orca's server isn't installed in ", "`远程服务未安装于 ")
+    put(icons,startup)
     put('out/main/index.js',once(read('out/main/index.js'),"module.exports = require('./main-runtime.js')",
         "require('./studio/bridge.cjs')\nmodule.exports = require('./main-runtime.js')"))
     for file in MAIN_MODULES:put('out/main/studio/'+file,(SRC/file).read_text())
@@ -180,9 +195,17 @@ def asar(resources):
         '"data-studio-picker":!0,className:`flex min-w-0 items-center text-chat-foreground-faint`'))
     chat_settings='out/renderer/assets/settings-interface-secondary-section-renderers-DPKaQPKv.js'
     opening='children:[(0,$.jsx)(xi,{...T.default,'
-    put(chat_settings,once(read(chat_settings),opening,
+    cs_src=once(read(chat_settings),opening,
         'children:[(0,$.jsx)(StudioSettings,{settings:n,updateSettings:r,hostScope:f,query:g}),(0,$.jsx)(xi,{...T.default,')
-        +'\nimport {createStudioSettings} from "./assistant.js";\nconst StudioSettings=createStudioSettings(ns,G);\n')
+    cs_src=once(cs_src,'~/orca','~/workspace')
+    cs_src=cs_src.replace('https://orca.dev/plugins?kind=translations','https://github.com/liubaobao992-ai/local-assistant')
+    put(chat_settings,cs_src+'\nimport {createStudioSettings} from "./assistant.js";\nconst StudioSettings=createStudioSettings(ns,G);\n')
+    proj_parent='out/renderer/assets/runtime-create-project-parent-9kzLpDCa.js'
+    put(proj_parent,once(read(proj_parent),'`~/orca/projects`','`~/Projects`'))
+    help_items='out/renderer/assets/HelpMenuItems-C4qHUwBc.js'
+    put(help_items,once(read(help_items),
+        'me=`https://orca.dev/docs`,he=`https://orca.dev/changelog`,ge=`https://github.com/stablyai/orca`',
+        'me=`https://github.com/liubaobao992-ai/local-assistant`,he=`https://github.com/liubaobao992-ai/local-assistant/releases`,ge=`https://github.com/liubaobao992-ai/local-assistant`'))
     navigation='out/renderer/assets/useSettingsNavigationMetadata-4NHyYahd.js'
     put(navigation,once(read(navigation),'...p?Bt(f):[],lo(i),',
         '...p?[{title:"本地助手维护",targetSectionId:"studio-maintenance",keywords:["开源许可","关于","本机诊断","旧记录迁移","历史导入","侧栏"]},...Bt(f)]:[],lo(i),'))
@@ -190,6 +213,15 @@ def asar(resources):
     locale='out/renderer/assets/zh-GOEdiHsT.json'
     put(mac_catalog,native.local_mac_menu(read(mac_catalog),json.loads(read(locale))))
     put(locale,native.simplify_chinese(read(locale)))
+    put('out/main/chunks/en-B2fUm8O9.json',native.rebrand_json_catalog(read('out/main/chunks/en-B2fUm8O9.json')))
+    for extra_main in ('zh-Hant-Cxme50W_.js','de-Jq-JyhOV.js','es-2z_J9YOt.js','fr-hc0QAWk6.js',
+                       'ja-BJ8M9fo6.js','ko-B_ChlIzv.js','pt-ZVoeLoAe.js','ru-BaPcPPbv.js','tr-BWP4Rizd.js'):
+        p_main='out/main/chunks/'+extra_main
+        put(p_main,native.rebrand_js_catalog(read(p_main)))
+    for extra_web in ('zh-Hant-JYe5H8Ua.json','de-4oyx0rCv.json','es-o0XATpeD.json','fr-CyZZkqbe.json',
+                      'ja-D8Opk3M0.json','ko-B1CA9t3m.json','pt-DYbDIPZH.json','ru-C44wav4F.json','tr-COOg8S10.json'):
+        p_web='out/renderer/assets/'+extra_web
+        put(p_web,native.rebrand_json_catalog(read(p_web)))
     put('out/preload/index.js',read('out/preload/index.js')+'\n'+(SRC/'preload.cjs').read_text())
     put(RENDERER,renderer(read(RENDERER)))
     for layer in ('out/main/chunks/node-cli-startup-C9ZP0LED.js','out/renderer/assets/client-CbSR-CuJ.js'):
@@ -202,6 +234,9 @@ def asar(resources):
                        'agentYoloDefaultsMigrated:!0,agentPermissionDefault:`ask`'))
     put('out/renderer/index.html',once(read('out/renderer/index.html'),'<title>Orca</title>',
         f'<title>{NAME}</title>\n    <link rel="stylesheet" href="./assets/assistant.css">'))
+    put('out/renderer/popout.html',once(read('out/renderer/popout.html'),'<title>Orca Agent Dashboard</title>',f'<title>{NAME}面板</title>'))
+    put('out/renderer/space.html',once(read('out/renderer/space.html'),'<title>Orca Space Beta</title>',f'<title>{NAME}空间</title>'))
+    put('out/renderer/web-index.html',once(read('out/renderer/web-index.html'),'<title>Orca Web</title>',f'<title>{NAME}网页端</title>'))
     for file in ('assistant.js','assistant.css'):put('out/renderer/assets/'+file,(SRC/file).read_text(),True)
     for file in native.PATHS:put(file,native.patch(file,read(file)))
     put('out/renderer/assets/assistant.css','\n'.join((SRC/f).read_text() for f in STUDIO_CSS),True)
@@ -260,7 +295,10 @@ def assemble(original):
         info=contents/'Info.plist'
         config=plistlib.loads(info.read_bytes())
         config.update(CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundleIdentifier=IDENTITY,CFBundleExecutable=NAME,
-                      LSMinimumSystemVersion='14.0', NSHumanReadableCopyright='本地助手 · Orca © 2026 Lovecast Inc. (MIT)')
+                      LSMinimumSystemVersion='14.0', NSHumanReadableCopyright='本地助手 © 2026 Local Assistant (MIT)')
+        for pkey, pval in list(config.items()):
+            if isinstance(pval, str) and 'Orca' in pval:
+                config[pkey] = pval.replace('Orca allows', f'{NAME} allows').replace('Orca', NAME)
         (contents/'MacOS/Orca').rename(contents/'MacOS'/NAME)
         for helper in list((contents/'Frameworks').glob('Orca Helper*.app')):
             hinfo=helper/'Contents/Info.plist'
@@ -270,8 +308,13 @@ def assemble(original):
             binary=helper/'Contents/MacOS'/old
             binary.rename(binary.with_name(new))
             props['CFBundleExecutable']=new
+            props['CFBundleName']=new
             props['CFBundleIdentifier']=props['CFBundleIdentifier'].replace('com.stablyai.orca',IDENTITY)
             props['CFBundleDisplayName']=new
+            props['NSHumanReadableCopyright']='本地助手 © 2026 Local Assistant (MIT)'
+            for hk, hv in list(props.items()):
+                if isinstance(hv, str) and 'Orca' in hv:
+                    props[hk] = hv.replace('Orca', NAME)
             hinfo.write_bytes(plistlib.dumps(props))
             destination=helper.with_name(new+'.app')
             helper.rename(destination)
@@ -288,7 +331,7 @@ def assemble(original):
         cli.write_text(cli_launcher(cli.read_text()))
         run('/bin/bash','-n',cli)
         shutil.copyfile(local/'Fold.icns',resources/'icon.icns')
-        shutil.copyfile(UPSTREAM/'LICENSE',resources/'ORCA-LICENSE.txt')
+        shutil.copyfile(PROJECT/'LICENSE',resources/'LICENSE.txt')
         install_engine(resources/'engine')
         shutil.copyfile(SRC/'studio_acp.py',resources/'bin/studio-local')
         (resources/'bin/studio-local').chmod(0o755)

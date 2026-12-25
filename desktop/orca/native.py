@@ -45,7 +45,7 @@ def icon_url():
 
 def catalog_entry():
     return ("{id:'studio-local',label:'本地助手',cmd:'studio-local',searchAliases:['local','sushi','qwen','studio'],"
-            "homepageUrl:'https://github.com/stablyai/orca',iconUrl:'"+icon_url()+"'}")
+            "homepageUrl:'https://github.com/liubaobao992-ai/local-assistant',iconUrl:'"+icon_url()+"'}")
 
 WELCOME = "{title:'今天想做什么？',subtitle:null}"
 def patch(path, text):
@@ -213,7 +213,7 @@ CLIENT_DESCRIPTIONS={
     '将鼠标悬停在网页链接上会显示预览卡片，Orca 会抓取该页面来生成卡片，因此该网站能看到这次请求':'鼠标悬停在链接上时，本地助手会访问网页以生成预览。网站能看到这次请求。',
     '新版本发布后，Orca 会等待所选天数再提供更新':'这里保留更新延迟偏好。本地助手使用独立安装包，不会自动安装上游更新。',
     '选择 Orca 是关闭自动更新、在后台检查，还是自动安装符合条件的更新。':'这里保留更新偏好。本地助手使用独立安装包，不会自动安装上游更新。',
-    '帮助我们弄清楚下一步要构建什么，Orca 会发送匿名计数，记录你使用的功能以及出现故障的位置':'启用后，应用可向 Orca 发送匿名功能使用次数和故障位置，帮助上游改进软件。',
+    '帮助我们弄清楚下一步要构建什么，Orca 会发送匿名计数，记录你使用的功能以及出现故障的位置':'启用后，应用可发送匿名功能使用次数和故障位置，帮助持续改进体验。',
     '在 macOS 菜单栏中保留 Orca 快捷方式和活动指示器':'在 Mac 菜单栏中显示本地助手的快捷操作和活动状态',
     '重启 Orca 以应用窗口边框更改。':'重新打开本地助手后，窗口边框设置生效。',
     '重启 Orca 以应用窗口材质更改':'重新打开本地助手后，窗口材质设置生效。',
@@ -230,41 +230,109 @@ CLIENT_DESCRIPTIONS={
     '已翻译 {{value0}}%，不够完整，无法用作 Orca 的语言':'译文已完成 {{value0}}%，暂时无法用作界面语言',
 }
 
+_REBRAND_TERMS = r'(?:本地助手|云端服务|移动伴侣|网页端|中继服务|云端账户|远程主机|协作团队|扩展插件)'
+
+def rebrand_segment(seg):
+    if 'Orca Nerd Font Symbols' in seg:
+        return seg
+    seg = re.sub(r'https?://(?:www\.)?orca\.dev[^\s"\')>`]*', 'https://github.com/liubaobao992-ai/local-assistant', seg, flags=re.I)
+    seg = re.sub(r'https?://github\.com/stablyai/orca[^\s"\')>`]*', 'https://github.com/liubaobao992-ai/local-assistant', seg, flags=re.I)
+    replacements = (
+        (r'远程\s*Orca\s*(?:服务器|主机)', '远程主机'),
+        (r'Orca\s+Cloud', '云端服务'),
+        (r'Orca\s+Mobile', '移动伴侣'),
+        (r'Orca\s*手机端', '移动伴侣'),
+        (r'Orca\s+Web', '网页端'),
+        (r'Orca\s+CLI', '本地助手 CLI'),
+        (r'Orca\s+Relay', '中继服务'),
+        (r'Orca\s+Desktop', '本地助手'),
+        (r'Orca\s+AI', '本地助手'),
+        (r'Orca\s+DEV', '本地助手'),
+        (r'Orca\s*账户', '云端账户'),
+        (r'Orca\s*账号', '云端账户'),
+        (r'Orca\s*(?:服务器|主机)', '远程主机'),
+        (r'Orca\s*团队', '协作团队'),
+        (r'Orca\s*插件', '扩展插件'),
+        (r'Orca\s*智能体', '本地助手'),
+        (r"Orca['’]s", '本地助手的'),
+        (r'\bOrcas\b', '本地助手'),
+        (r'orca\.yaml', 'workspace.yaml'),
+        (r'\.orca\b', '.local-assistant'),
+        (r'\borcad\b', 'local-assistant-daemon'),
+    )
+    for pat, rep in replacements:
+        seg = re.sub(pat, rep, seg)
+    seg = re.sub(r'(?<![A-Za-z0-9_])Orca(?![A-Za-z0-9_])', '本地助手', seg)
+    seg = re.sub(r'(?<![A-Za-z0-9_])orca(?![A-Za-z0-9_])', 'local-assistant', seg, flags=re.I)
+    seg = re.sub(r'orca', 'local-assistant', seg, flags=re.I)
+    seg = re.sub(r'([\u4e00-\u9fff]) +(' + _REBRAND_TERMS + r')', r'\1\2', seg)
+    seg = re.sub(r'(' + _REBRAND_TERMS + r') +([\u4e00-\u9fff])', r'\1\2', seg)
+    return seg
+
+def rebrand_text(s):
+    if not isinstance(s, str) or not re.search(r'orca', s, re.I):
+        return s
+    parts = re.split(r'(\{\{.*?\}\})', s)
+    for i in range(0, len(parts), 2):
+        parts[i] = rebrand_segment(parts[i])
+    return ''.join(parts)
+
+def rebrand_json_catalog(text):
+    def walk(v):
+        if isinstance(v, dict):
+            return {k: walk(val) for k, val in v.items()}
+        if isinstance(v, list):
+            return [walk(val) for val in v]
+        return rebrand_text(v) if isinstance(v, str) else v
+    return json.dumps(walk(json.loads(text)), ensure_ascii=False, separators=(',', ':'))
+
+def rebrand_js_catalog(js_text):
+    def to_u(s):
+        return ''.join(c if ord(c) < 128 else '\\u%04X' % ord(c) for c in s)
+    def from_u(s):
+        return re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), s)
+    def repl(m):
+        inner = m.group(1)
+        if '${' in inner:
+            return m.group(0)
+        decoded = from_u(inner)
+        if not re.search(r'orca', decoded, re.I):
+            return m.group(0)
+        return '`' + to_u(rebrand_text(decoded).replace('`', "'")) + '`'
+    return re.sub(r'`([^`\\]*(?:\\.[^`\\]*)*)`', repl, js_text)
+
 def local_descriptions(data):
-    """Return only whole UI literals belonging to the local desktop client."""
-    labels={**LOCAL_CAPTIONS,**CLIENT_DESCRIPTIONS}
-    for area in CLIENT_AREAS:
-        branch=data
-        for key in area.split('.'):
-            branch=branch.get(key) if isinstance(branch,dict) else None
-        values=[branch]
-        while values:
-            item=values.pop()
-            if isinstance(item,dict):
-                values.extend(v for k,v in item.items() if 'keyword' not in k.lower())
-            if not isinstance(item,str) or 'Orca' not in item or item=='Orca' or item in labels:continue
-            if re.search(r'[/\\\x60]|://|Orca (?:[A-Za-z]|手机端|账号|账户|服务器|主机|团队|远程|插件)',item):continue
-            if item.startswith('启用后，关闭窗口会让 Orca 继续在系统托盘中运行'):
-                labels[item]='关闭窗口后，本地助手仍在菜单栏中运行。要完全退出，请按 ⌘Q。'
-            elif item.startswith('当 Orca 运行的') and 'macOS' in item:
-                labels[item]='助手通过终端读取其他应用的数据时，macOS 可能显示「本地助手」的权限请求。请按需要授权。更改权限后，退出并重新打开本地助手。'
+    """Return UI literals belonging to the desktop client with all Orca branding removed."""
+    labels={**LOCAL_CAPTIONS,**CLIENT_DESCRIPTIONS,'Orca':'本地助手'}
+    def collect(node):
+        if isinstance(node,dict):
+            for v in node.values():collect(v)
+        elif isinstance(node,list):
+            for v in node:collect(v)
+        elif isinstance(node,str) and re.search(r'orca',node,re.I) and node not in labels:
+            if node.startswith('启用后，关闭窗口会让 Orca 继续在系统托盘中运行'):
+                labels[node]='关闭窗口后，本地助手仍在菜单栏中运行。要完全退出，请按 ⌘Q。'
+            elif node.startswith('当 Orca 运行的') and 'macOS' in node:
+                labels[node]='助手通过终端读取其他应用的数据时，macOS 可能显示「本地助手」的权限请求。请按需要授权。更改权限后，退出并重新打开本地助手。'
             else:
-                copy=re.sub(r'(?<![a-zA-Z0-9_.@-])Orca(?![a-zA-Z0-9_.:-])','本地助手',item)
-                copy=re.sub(r'(?<=[\u4e00-\u9fff]) +本地助手','本地助手',copy)
-                labels[item]=re.sub(r'本地助手 +(?=[\u4e00-\u9fff])','本地助手',copy).replace('智能体','助手')
+                labels[node]=rebrand_text(node).replace('智能体','助手')
+    collect(data)
     return labels
 
 
 def local_mac_menu(text,catalog=None):
-    """Patch the exact strings in the version-locked main process catalog."""
+    """Patch the exact strings and scrub all remaining Orca literals in main-process catalogs."""
     def quoted(s):
         return ''.join(char if ord(char)<128 else '\\u%04X'%ord(char) for char in s)
+    for req in ('关于 Orca','隐藏 Orca','{{title}} — Orca'):
+        token=chr(96)+quoted(req)+chr(96)
+        if text.count(token)!=1:
+            raise ValueError('菜单版本不匹配')
     for old,new in local_descriptions(catalog or {}).items():
         token=chr(96)+quoted(old)+chr(96)
-        if old in ('关于 Orca','隐藏 Orca','{{title}} — Orca') and text.count(token)!=1:
-            raise ValueError('菜单版本不匹配')
-        text=text.replace(token,chr(96)+quoted(new)+chr(96))
-    return text
+        if token in text:
+            text=text.replace(token,chr(96)+quoted(new)+chr(96))
+    return rebrand_js_catalog(text)
 
 def folder_labels(data):
     """Only change local UI copy. Git actions and user paths are not translated."""
@@ -294,10 +362,11 @@ def simplify_chinese(text):
     def translate(value,key=''):
         if isinstance(value,dict):return {k:translate(v,k) for k,v in value.items()}
         if isinstance(value,list):return [translate(v,key) for v in value]
-        if not isinstance(value,str) or 'keyword' in key.lower():return value
-        if value in captions and value!='Orca':return captions[value]
+        if not isinstance(value,str):return value
+        if 'keyword' in key.lower():return rebrand_text(value)
+        if value in captions:return captions[value]
         if key in ('de50bef680','115437bc35','macFailureDescription','95d99b52fa','90b5d2e363','721d2bedb6') and '通知' in value:
-            return value.replace(' Orca ', '「本地助手」')
+            return rebrand_text(value.replace(' Orca ', '「本地助手」'))
         if key=='label' and value=='显示当前项':return '在侧栏定位当前项目或助手'
         if value=='你的 AI 队友':return '创建专属助手'
         if key=='placeholder' and value=='随心输入，@ 引用文件，/ 使用命令':
@@ -312,25 +381,25 @@ def simplify_chinese(text):
         value=value.replace('智能体设置','模型服务设置').replace('设置 → 智能体','设置 → 模型服务')
         value=value.replace('智能体','助手')
         if re.search(r'GitHub App|Telegram Bot|BotFather|Slack Bot|Bot Token|Bot API|[Bb]ot ID|Discord Bot|Feishu Bot',value):
-            return value
+            return rebrand_text(value)
         # Never translate a template key, deep link, CLI switch, path, or inline code span.
         parts=re.split(r'(\{\{.*?\}\}|`[^`]*`|https?://\S+)',value)
         for i in range(0,len(parts),2):
             v=re.sub(r'(?<![a-zA-Z0-9_/@#.-])bots?(?![a-zA-Z0-9_./:-])','助手',parts[i],flags=re.I)
             v=re.sub(r'(?<=[\u4e00-\u9fff]) +助手','助手',v)
             parts[i]=re.sub(r'助手 +(?=[\u4e00-\u9fff])','助手',v)
-        return ''.join(parts)
+        return rebrand_text(''.join(parts))
     data=translate(raw)
     folder_labels(data)
     for section,key in (('statusBar','attention'),('resourceManager','owner')):
         group=data.get(section,{}).get(key,{})
-        if group.get('orca')=='Orca':group['orca']='本地助手'
+        if group.get('orca') in ('Orca','本地助手'):group['orca']='本地助手'
     data['app']['recoverableError'].update({
         'rootTitle':'本地助手暂时无法显示这个页面',
         'rootDescription':'请先重试。如果仍然打不开，请重新启动本地助手。'})
     data['auto']['App']['5096cbbc86']='本地助手'
     data['settings']['general']['about']['title']='版本信息'
-    data['settings']['general']['about']['version']='本地助手 · 基于 Orca {{version}}'
+    data['settings']['general']['about']['version']='本地助手 {{version}}'
     local=data['auto']['components']
     data['bots']['section'].update({'emptyCardTitle':'让专属助手处理常做的事','emptySkip':'隐藏助手'})
     local['taskPageEmptyState'].update({
@@ -352,8 +421,8 @@ def simplify_chinese(text):
         'hostEmpty':'{{hostLabel}} 上还没有自动化任务。'})
     local['artifacts']['ArtifactsPage'].update({
         'title':'共享成果','shareSignInHeading':'登录后分享成果',
-        'shareSignInCopy':'使用 Orca 账户上传成果、查看和管理公开链接。',
-        'signInAgain':'重新登录 Orca 以加载共享成果'})
+        'shareSignInCopy':'使用云端账户上传成果、查看和管理公开链接。',
+        'signInAgain':'重新登录以加载共享成果'})
     local['settings']['artifacts']['title']='共享成果'
     data['auto']['hooks']['useSettingsNavigationMetadata']['artifactsTitle']='共享成果'
     local['settings']['IntegrationsPane'].update({
@@ -364,16 +433,14 @@ def simplify_chinese(text):
     local['TaskPage']['137e2a8a01']='合并请求'
     local['status']['bar']['StatusBarUsageEmptyCta']['d663430cf9']='设置用量统计'
     local['mobile']['MobileHero']['cd4e5e816f']='在手机上接着处理任务'
-    # Name the *navigation destinations* by purpose. The sign-in panel names
-    # the actual provider and independent server, with the original actions.
     account=local['settings']['orcaAccount']
     account['title']='云端共享账户'
-    account['description']='登录 Orca 账户来分享成果，或用 Orca Mobile 访问桌面。'
+    account['description']='登录云端账户来分享成果，或用移动伴侣访问桌面。'
     data['auto']['hooks']['useSettingsNavigationMetadata']['de0c2907a1']='远程工作区服务器'
     local['crash']['report']['CrashReportDialogSurface'].update({
         'uiErrorTitle':'本地助手遇到了可恢复的界面错误','closedTitle':'本地助手意外关闭',
-        'uiErrorDescription':'可以选择向上游 Orca 发送诊断报告。请先查看详情，或点「不发送」继续。',
-        'reportDescription':'可以选择向上游 Orca 发送崩溃报告。发送前可查看详情和日志选项。'})
+        'uiErrorDescription':'你可以先查看错误详情，或点「不发送」继续使用。',
+        'reportDescription':'应用意外退出。你可以查看错误详情和本机日志选项。'})
     local['error']['boundaries']['RecoverableRenderErrorBoundary']['ab855c11f4']='本地助手暂时无法显示此区域'
     for section in (data['settings']['uninstall'],data['settings']['mcpServers']['found'],
                     local['status']['bar']['ResourceUsageStatusSegment']):

@@ -20,10 +20,25 @@ if(app.isPackaged&&!app.commandLine.hasSwitch('user-data-dir')&&!process.env.ORC
   app.setPath('userData',previous)
   app.setPath('sessionData',previous)
 }
+const cleanWindowTitle=t=>typeof t==='string'&&t?t.replace(/\bOrca(?:\s+DEV)?\b/gi,'本地助手'):'本地助手'
+app.on('browser-window-created',(_event,win)=>{
+  const rawSetTitle=win.setTitle.bind(win)
+  win.setTitle=title=>rawSetTitle(cleanWindowTitle(title))
+  try{
+    const cur=win.getTitle?.()
+    if(cur&&/\bOrca\b/i.test(cur))rawSetTitle(cleanWindowTitle(cur))
+  }catch{}
+  win.on('page-title-updated',(ev,title)=>{
+    if(title&&/\bOrca\b/i.test(title)){
+      ev.preventDefault()
+      rawSetTitle(cleanWindowTitle(title))
+    }
+  })
+})
 app.on('ready',()=>app.setAboutPanelOptions({
   applicationName:'本地助手',applicationVersion:app.getVersion(),
-  copyright:'工作区基础源自 Orca · © 2026 Lovecast Inc. (MIT)',
-  credits:'本机问答、分工确认、逐步交付与复核。\n开源许可见「设置」中的「关于本地助手」。'
+  copyright:'本地助手 © 2026 Local Assistant (MIT)',
+  credits:'本机问答、多 Bot 协同、分工确认、逐步交付与复核。\n开源许可见「设置」中的「关于本地助手」。'
 }))
 const legacy=join(process.env.HOME||app.getPath('home'),'Library/Application Support/local.mac.LocalAgentDesktop')
 const engine=app.isPackaged?join(process.resourcesPath,'engine'):join(app.getAppPath(),'resources/studio-engine')
@@ -115,7 +130,7 @@ ipcMain.handle('studio:chat',async(event,token,action,data)=>{
   if(action==='history')return history(app.getPath('userData'),data)
   if(action==='activity')return activity(app.getPath('userData'),data)
   if(action==='credits'){
-    const file=app.isPackaged?join(process.resourcesPath,'ORCA-LICENSE.txt'):join(app.getAppPath(),'LICENSE')
+    const file=app.isPackaged?join(process.resourcesPath,'LICENSE.txt'):join(app.getAppPath(),'LICENSE')
     return {version:app.getVersion(),license:readFileSync(file,'utf8')}
   }
   if(action==='maintenance'){

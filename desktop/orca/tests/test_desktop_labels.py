@@ -16,16 +16,20 @@ class DesktopLabels(unittest.TestCase):
                              'browser':{'passwords':{'description':'Orca 会提示保存登录信息'}}},
                  'remote':{'login':'连接到 Orca','account':'你的 Orca 账号'},
                  'notifications':{'test':{'body':'这是一条来自 Orca 的测试通知',
-                          'keywords':'Orca 搜索关键词','site':'https://example.org/Orca',
-                          'command':'用 \u0060Orca --usage\u0060','app':'Orca Mobile','name':'Orca'}}}
+                          'keywords':'Orca 搜索关键词','site':'https://orca.dev/docs',
+                          'command':'用 \u0060orca status\u0060','app':'Orca Mobile','name':'Orca'}}}
         snapshot=json.dumps(catalog)
         labels=native.local_descriptions(catalog)
         self.assertEqual(labels['选择 Orca 界面使用的语言'],'选择界面语言')
         self.assertEqual(labels['Orca 会提示保存登录信息'],'本地助手会提示保存登录信息')
         self.assertEqual(labels['这是一条来自 Orca 的测试通知'],'这是一条来自本地助手的测试通知')
-        for v in ('Orca {{version}}','连接到 Orca','你的 Orca 账号','Orca 搜索关键词',
-                  'https://example.org/Orca','用 \u0060Orca --usage\u0060','Orca Mobile','Orca'):
-            self.assertNotIn(v,labels)
+        self.assertEqual(labels['Orca'],'本地助手')
+        self.assertEqual(labels['Orca {{version}}'],'本地助手 {{version}}')
+        self.assertEqual(labels['连接到 Orca'],'连接到本地助手')
+        self.assertEqual(labels['你的 Orca 账号'],'你的云端账户')
+        self.assertEqual(labels['Orca Mobile'],'移动伴侣')
+        for after in labels.values():
+            self.assertIsNone(re.search(r'orca',after,re.I))
         self.assertEqual(snapshot,json.dumps(catalog))
 
     def test_placeholders_and_menu(self):
@@ -39,8 +43,9 @@ class DesktopLabels(unittest.TestCase):
                       'Orca','Orca CLI','Orca Relay','停止所有终端会话并退出 Orca？']))
         result=native.local_mac_menu(source,{'quitAndStopAllSessions':{'message':'停止所有终端会话并退出 Orca？'}})
         self.assertIn(quoted('停止所有终端会话并退出本地助手？'),result)
-        for label in ('关于本地助手','隐藏本地助手','{{title}} — 本地助手','Orca','Orca CLI','Orca Relay'):
+        for label in ('关于本地助手','隐藏本地助手','{{title}} — 本地助手','本地助手','本地助手 CLI','中继服务'):
             self.assertIn(quoted(label),result)
+        self.assertNotIn('Orca',result)
 
     def test_drop_never_suggests_deletion_or_changes_other_commands(self):
         drop={'ffc769ca29':'删除文件夹以添加项目'}

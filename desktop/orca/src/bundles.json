@@ -1,7 +1,7 @@
 {
   "compile.sh": "e5cb3fa547a7f98c9d3000155ba06da99fa78f6e137b4add04bb906195d02b55",
   "src/Activity.jsx": "e07e32fedef92cd63fbf35015a830d2bea256ed59d4a77cfbc61fe315c6573ed",
-  "src/Assistant.jsx": "c5b23fd678f4df4552f4cd4774be19ac5d4e8178e7a1ca9b4c7fdc680f40afc4",
+  "src/Assistant.jsx": "55927e3ac7c46247ae67b22e076f536d2f6b38d652e1c72c0a8fed87e3f8859d",
   "src/ChatMemory.jsx": "bf98d8b0e4ea21d45d5c024ce9dde2639a59db5254916b96d259caa4694609d6",
   "src/Collaboration.jsx": "8255127a4d622b866355f56f9c2b09785055737963408e4f42252e3bf24bd6b3",
   "src/Companion.jsx": "81b2af5f79008b0796e70c953add348ea5a5d45f67db9f96b7f2fdf44f6bd07c",
@@ -38,7 +38,7 @@
   "src/Theme.jsx": "d99f6e387125f40e00a011e89a75f84d9d57ffc30c56993d60dd91cf6fdacdb8",
   "src/Welcome.jsx": "6a9a6d113229c57babca8cbe502452f2edf125f8bac4d3627f487262887eca70",
   "src/Workspace.js": "b3fc0c32cfbf2d75761e0a103ecea297a6e4ca866ff9a04c8a08557f357629ad",
-  "src/assistant.js": "9fe1e00af2e700d3009b46e0506a55cce782ec52925428af37499f9dc436d089",
+  "src/assistant.js": "ca82f698b81bf0c4baab2f6fdedb7d47bd1874b620eaead23badcd0d12e693df",
   "src/guide.json": "3826581efd5b234bdf2a111a6483c0cda4bb57905e53020bd7d555625b6443ee",
   "src/input-prompts.json": "d586cfed96bc82c6314f613b2aef08490384b14ce74677ebc9d927a5e62c1e52",
   "src/plan-text-rules.json": "f6b52470ec061721a3819d76ec42d81a2003187dd051db299b227eb4ce168969",

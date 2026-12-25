@@ -38,9 +38,6 @@ rm -f "$DMG_PATH"
 (
   cd "$BUILD_DIR"
   /usr/bin/shasum -a 256 "$DMG_NAME" > "$SUMS_PATH"
-  if [[ -f "$ROOT/third_party/orca/orca-1.4.310.tar.gz" ]]; then
-    (cd "$ROOT/third_party/orca" && /usr/bin/shasum -a 256 orca-1.4.310.tar.gz) >> "$SUMS_PATH"
-  fi
 )
 
 echo "Packaged: $DMG_PATH"
