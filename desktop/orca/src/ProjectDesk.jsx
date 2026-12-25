@@ -1,5 +1,6 @@
 import {pageRows,projectLabel,projectBranch,pageDestinations,projectCommands,currentScope,selectPage,
   inspectorKey,showInspector,matchesQuery,supportsChanges,projectReference,currentFileForQuestion,exactNewChat} from './Workspace.js'
+import {syncUiThemeDom,createThemeWidgets} from './Theme.jsx'
 
 const pages=Object.fromEntries(pageDestinations.map(item=>[item[0],item[2]]))
 const revealEvent='orca-scroll-to-current-workspace-reveal-request'
@@ -37,18 +38,28 @@ function subscribeToSearch(update){
 }
 const galleryEntry=['find','search','查找项目或助手','按名称搜索工作区、助手和浏览器标签页','切换 快速跳转 命令面板 搜索对话 历史']
 const botsEntry=['bots','chat','专属助手设置','启用或隐藏助手，管理已有的助手','机器人 聊天 助手恢复 显示助手 隐藏助手 我的助手 bot']
+const newBotEntry=['newbot','chat','新建助手（Bot）','打开「项目与助手」并新建本机机器人助手','新建机器人 新建bot 创建机器人 创建助手 多bot agent 助手']
 const prefsEntry=['settings','prefs','完整设置','外观、快捷键、模型服务和权限','偏好设置 主题 字体 键盘 本机 连接 配置']
 function commands({changes,pathToAsk}){
   return [...(pathToAsk?[referenceCommand,lookupCommand]:[]),...projectCommands.slice(1).filter(([key])=>key!=='changes'||changes)]
 }
 const pageActions=new Set(Object.keys(pages))
-const globalPages=new Set([...pageActions,'bots','settings'])
-function imagePath(){return new URL('./icon-DcVXyfru.png',import.meta.url).href}
+const globalPages=new Set([...pageActions,'bots','newbot','settings'])
 
 // A single source of truth for the open rows and the command palette. Project
 // operations are checked again at dispatch, after any page or focus handoff.
 export function createProjectDesk(React,useStore,tools,nav){
+  function BrandMark(){
+    return <span className="pw-brand-badge" aria-hidden="true">
+      <svg className="pw-brand-mark" viewBox="0 0 36 36" width="20" height="20" aria-hidden="true">
+        <path fill="#9bd0ff" d="M3 7a3 3 0 0 1 3-3h16l-6 6H9v15l-6 6z"/>
+        <path fill="#fff" d="M33 29a3 3 0 0 1-3 3H13l6-6h8V11l6-6z"/>
+        <path fill="#fff" d="m10 18 3.5-3.5 3.3 3.3L29 5.6l3.5 3.5-15.7 15.7Z"/>
+      </svg>
+    </span>
+  }
   const {useState,useMemo,useRef,useEffect,useLayoutEffect}=React
+  const {ThemeQuickButton}=createThemeWidgets(React,useStore)
   const {Glyph,useShellState,startChat,setMode,canFocus,localProject,chatRows,
     workspaceOf,reveal,recentRows,timeLabel}=tools
   const {AddProjectMenu}=nav||{}
@@ -105,6 +116,25 @@ export function createProjectDesk(React,useStore,tools,nav){
       if(key==='bots'){
         if(view!=='settings')state().openSettingsPage()
         state().openSettingsTarget({pane:'bots',repoId:null})
+        return
+      }
+      if(key==='newbot'){
+        nav.leave(()=>{
+          nav.restore(useStore)
+          const next=state()
+          if(compact()&&next.rightSidebarOpen)next.setRightSidebarOpen(false)
+          if(next.sidebarBody==='agents')next.setSidebarBody('workspaces')
+          next.setSidebarOpen(true)
+          const clickLabel=(root,label)=>root&&Array.from(root.querySelectorAll('button,[role="tab"]'))
+            .find(b=>(b.getAttribute('aria-label')||b.textContent||'').trim()===label)
+          setTimeout(()=>{
+            clickLabel(document,'项目与助手')?.click()
+            setTimeout(()=>{
+              const shell=document.querySelector('[data-sidebar-content-shell]')||document
+              clickLabel(shell,'新建助手')?.click()
+            },90)
+          },70)
+        })
         return
       }
       if(key==='workbench'||key==='directory'||key==='find'){
@@ -256,7 +286,7 @@ export function createProjectDesk(React,useStore,tools,nav){
     const groups=allowed?[['all','全部'],['pages','已打开'],['history','对话记录'],['tools','工作区功能']]:[]
     const entries=[
       ...(allowed?[projectCommands[0],galleryEntry,...commands(ctx),vaultEntry]:[projectCommands[0],galleryEntry]),
-      ...pageDestinations,botsEntry,...(view==='settings'?[]:[prefsEntry])
+      ...pageDestinations,newBotEntry,botsEntry,...(view==='settings'?[]:[prefsEntry])
     ]
     const results=records||category==='pages'?[]:matches(all?entries:entries.filter(([key])=>globalPages.has(key)))
     function changeGroup(key,retainQuery=false){
@@ -298,7 +328,7 @@ export function createProjectDesk(React,useStore,tools,nav){
       e.preventDefault()
       e.stopPropagation()
       if(e.key==='Enter'){
-        if(items.length===2)items[1].click()
+        if(items.length===2||(query.trim()&&items.length>=2))items[1].click()
         else items[1]?.focus()
       }else items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()
     }
@@ -307,7 +337,7 @@ export function createProjectDesk(React,useStore,tools,nav){
     const visible=allowed&&(records||category==='pages'||all&&query.trim())&&listed.length>0
     const empty=!visible&&!recent.length&&!results.length&&!problem
     const widen=!all&&!!query.trim()
-    return <dialog ref={node} className="pw-find" aria-label="查找工作区功能" data-paints-over-native-views=""
+    return <dialog ref={node} className="pw-find" aria-label="查找工作区功能" data-query={query.trim()?true:undefined} data-paints-over-native-views=""
       onCancel={close} onKeyDown={keys} onClick={e=>{if(e.target===node.current)close()}}>
       <div className="pw-find-inner">
         <div className="pw-find-title">
@@ -412,16 +442,28 @@ export function createProjectDesk(React,useStore,tools,nav){
       window.addEventListener(recordsEvent,open)
       return ()=>window.removeEventListener(recordsEvent,open)
     },[allowed,ctx.tree,ctx.host,ctx.scope])
-    const verb=back?'返回项目':hasChat?'回到任务视图':'新建本机任务'
+    useEffect(()=>{
+      const shortcut=e=>{
+        if(e.defaultPrevented||e.isComposing||e.keyCode===229)return
+        if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='k'){
+          if(document.querySelector('dialog[open],.tb-root,[data-onboarding-overlay]'))return
+          e.preventDefault();e.stopPropagation();setFinding('all')
+        }
+      }
+      window.addEventListener('keydown',shortcut,true)
+      return ()=>window.removeEventListener('keydown',shortcut,true)
+    },[])
+    useLayoutEffect(()=>{syncUiThemeDom()},[])
+    const verb=back?'返回项目':hasChat?'回到日常对话':'新建本机对话'
     return <header className="pw-band" data-full={fullScreen||undefined} aria-label="本地助手工作区">
       {allowed||back?
         <button type="button" className="pw-brand studio-back-chat" disabled={!!actions.busy}
-          title={back?'回到工作区，保留已打开的项目':hasChat?'回到任务视图，保留项目和标签页':'在任务视图打开一段新的本机对话'}
+          title={back?'回到工作区，保留已打开的项目':hasChat?'回到日常对话，保留项目和标签页':'打开一段新的本机对话'}
           aria-label={verb} onClick={()=>actions.run(back?'workbench':'daily')}>
-          <img src={imagePath()} alt="" draggable="false" width="34" height="34"/>
-          <span>{actions.busy?'正在打开…':back?'返回项目':hasChat?'返回任务':'本机任务'}</span>
+          <BrandMark/>
+          <span>{actions.busy?'正在打开…':back?'返回项目':hasChat?'日常对话':'新建对话'}</span>
         </button>:
-        <div className="pw-brand"><img src={imagePath()} alt="" draggable="false" width="34" height="34"/><span>本地助手</span></div>}
+        <div className="pw-brand"><BrandMark/><span>本地助手</span></div>}
       <div className="pw-deck" onClickCapture={returnFromPanel} data-fly={sideRail&&!!children||undefined}>{children}</div>
       {(sideRail||!children)&&<strong className="pw-page">{pages[view]||({settings:'设置',activity:'活动',space:'空间管理'})[view]||'工作区'}</strong>}
       {sideRail&&!!children&&<button type="button" className="pw-dock"
@@ -429,13 +471,16 @@ export function createProjectDesk(React,useStore,tools,nav){
         <Glyph name="collapse"/><span>固定导航</span>
       </button>}
       <div className="pw-band-actions">
+        <button className="tb-workspace-home" type="button" aria-label="所有任务" title="所有任务 ⇧⌘0"
+          onClick={()=>window.dispatchEvent(new Event('studio-open-board'))}><Glyph name="list"/><span>所有任务</span></button>
         <FileActions ctx={ctx} actions={actions} band/>
         {right&&view==='terminal'&&<button type="button" className="pw-hide-inspector" title="收起右侧面板" aria-label="收起右侧面板" onClick={()=>state().setRightSidebarOpen(false)}><Glyph name="collapse"/><span>收起面板</span></button>}
         {!children&&view!=='settings'&&<button type="button" className="pw-standalone-settings"
           onClick={()=>actions.run('settings')}><Glyph name="prefs"/>设置</button>}
-        <button className="pw-find-button" type="button" title="按用途查找功能或已打开的页面"
-          aria-label="查找功能" aria-haspopup="dialog" onClick={()=>setFinding('all')}>
-          <Glyph name="search"/><span>查找功能</span>
+        <ThemeQuickButton className="pw-band-theme" placement="bottom"/>
+        <button className="pw-find-button" type="button" title="按用途查找功能或已打开的页面 (⌘K)"
+          aria-label="查找功能" aria-keyshortcuts="Meta+K" aria-haspopup="dialog" onClick={()=>setFinding('all')}>
+          <Glyph name="search"/><span>查找功能</span><kbd className="pw-find-kbd" aria-hidden="true">⌘K</kbd>
         </button>
       </div>
       <Message actions={actions}/>

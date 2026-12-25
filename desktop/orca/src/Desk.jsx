@@ -290,58 +290,36 @@ export function createDesk(React) {
       strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={marks[name]||marks.paper}/></svg>
   }
 
-  // A little stationery illustration is the action's target, not decoration
-  // layered over the text. All marks still have a corresponding visible label.
+  // Upright geometric badge aligned with the B+A navy symbol system.
   function Art({name}) {
-    if(name==='weekly')return <svg className="sd-art" data-tone="sky" viewBox="0 0 56 52" fill="none"
-      stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <g className="sd-leaf" transform="rotate(-11 26 23)">
-        <rect x="5" y="7" width="33" height="35" rx="5" fill="currentColor" fillOpacity=".18" strokeOpacity=".65"/>
-      </g>
-      <g transform="rotate(5 31 26)">
-        <rect x="11" y="8" width="36" height="36" rx="5" fill="var(--sd-paper)"/>
-        <path d="M11 18h36M20 5v7M37 5v7" strokeWidth="2.5"/>
-        <path d="M18 25h14M18 31h10M18 37h8"/>
-      </g>
-      <g className="sd-pen">
-        <circle cx="43" cy="36" r="10" fill="var(--sd-paper)"/>
-        <path d="m38 36 3 3 6-7" strokeWidth="2.3"/>
-      </g>
-    </svg>
     const grid=name==='grid'||name==='bars'
     const list=name==='list'
     const proof=name==='proof'
+    const weekly=name==='weekly'
     const tone=list?'honey':grid||proof?'jade':name==='map'||name==='book'?'iris':'sky'
-    return <svg className="sd-art" data-tone={tone} aria-hidden="true" viewBox="0 0 52 52" width="52" height="52">
-      <g className="sd-leaf" transform="rotate(-11 24 26)">
-        <rect x="7" y="8" width="31" height="36" rx="5" fill="currentColor" fillOpacity=".23" stroke="currentColor" strokeOpacity=".52"/>
+    return <svg className="sd-art" data-tone={tone} aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none">
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="currentColor" fillOpacity=".1" stroke="currentColor" strokeOpacity=".26"/>
+      <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {weekly?<>
+          <rect x="13" y="13" width="22" height="22" rx="3.5" fill="var(--sd-paper)"/>
+          <path d="M13 19.5h22M18.5 11v4M29.5 11v4M17.5 25h9M17.5 29.5h6"/>
+          <path d="m28.5 29 2.2 2.2 4.3-4.7" strokeWidth="2"/>
+        </>:list?<>
+          <rect x="13" y="11.5" width="22" height="25" rx="3.5" fill="var(--sd-paper)"/>
+          <path d="m17 18.5 1.8 1.8 3.2-3.6M17 25l1.8 1.8 3.2-3.6"/>
+          <path d="M24.5 18.5h6.5M24.5 25h6.5M17.5 31h13"/>
+        </>:grid?<>
+          <rect x="12.5" y="12.5" width="23" height="23" rx="3.5" fill="var(--sd-paper)"/>
+          <path d="M12.5 19.5h23M12.5 27.5h23M21 19.5v16"/>
+        </>:proof?<>
+          <path d="M14 11.5h13.5l6.5 6.5v18.5H14z" fill="var(--sd-paper)"/>
+          <path d="M27.5 11.5V18H34"/>
+          <path d="m18.5 26 3.5 3.5 7-7.5" strokeWidth="2"/>
+        </>:<>
+          <path d="M14 11.5h13.5l6.5 6.5v18.5H14z" fill="var(--sd-paper)"/>
+          <path d="M27.5 11.5V18H34M18.5 23h11M18.5 28h8.5M18.5 32.5h5.5"/>
+        </>}
       </g>
-      <g transform="rotate(6 27 25)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
-        <rect x="12" y="6" width="32" height="38" rx="5" fill="var(--sd-paper)" stroke="currentColor"/>
-        {list?<g stroke="currentColor" fill="none">
-          <path d="M20 14h16" strokeWidth="2.8"/>
-          <path d="M28 23h9M28 30h7M28 37h5"/>
-          <path d="m17 22.5 2.3 2.3 4-5M17 30l2.3 2.3 4-5" strokeWidth="2"/>
-          <rect x="18" y="35" width="4" height="4" rx="1"/>
-        </g>:grid?<g stroke="currentColor" fill="none">
-          <path d="M12 16h32M12 25h32M12 34h32M24 16v28M34 16v28" strokeOpacity=".66"/>
-          <rect x="12" y="6" width="32" height="10" rx="4" fill="currentColor" fillOpacity=".7"/>
-          <path d="M25 26H33V33H25z" fill="currentColor" fillOpacity=".26"/>
-          <path d="M18 11h8" stroke="var(--sd-paper)" strokeWidth="2"/>
-        </g>:<g stroke="currentColor">
-          <path d="M18 15h17" strokeWidth="2.5"/>
-          <path d="M18 22h20M18 28h12M18 34h7" strokeOpacity=".75"/>
-        </g>}
-      </g>
-      {proof&&<g className="sd-pen" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
-        <path d="m41 36 8 9" strokeWidth="4"/>
-        <circle cx="35" cy="30" r="10" fill="var(--sd-paper)"/>
-        <path d="m30 30 3 3 6-6"/>
-      </g>}
-      {!proof&&!list&&!grid&&<g className="sd-pen" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round">
-        <path d="m26 35 2-7L43 13q3-3 6 1 2 2 0 4L34 34Z" fill="var(--sd-paper)"/>
-        <path d="m29 28 12-12 5 5-12 12z" fill="currentColor"/>
-      </g>}
     </svg>
   }
   // Recipes and collaboration previews can share an id (工作周报 / 一起写周报).

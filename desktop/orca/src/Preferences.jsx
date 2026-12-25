@@ -1,5 +1,7 @@
 // Common settings use the host's own preferences. Keep the complete settings
 // view, the importer and the diagnostics as the single source for those actions.
+import {createThemeWidgets} from './Theme.jsx'
+
 const tabs=[
   ['display','外观','project'],['chat','本次对话','collab'],
   ['access','通知与权限','settings'],['data','数据与关于','library']
@@ -13,6 +15,7 @@ const accessLinks=[
 
 export function createPreferences(React,useStore,Maintenance,Icon){
   const {useLayoutEffect,useState,useRef}=React
+  const {ThemePanel}=createThemeWidgets(React,useStore)
   return function Preferences({close,advanced,loadDraft,openLocal,model,mode,canRoute,locked}){
     const id=React.useId()
     const [section,select]=useState('display')
@@ -47,6 +50,7 @@ export function createPreferences(React,useStore,Maintenance,Icon){
     useLayoutEffect(()=>{
       const el=dialog.current
       el.showModal()
+      el.querySelector('[role=tab][aria-selected=true]')?.focus({preventScroll:true})
       const query=window.matchMedia('(max-width: 714px)')
       const update=()=>setNarrow(query.matches)
       update()
@@ -77,8 +81,9 @@ export function createPreferences(React,useStore,Maintenance,Icon){
         if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close()
       }}>
       <div className="studio-settings-heading">
+        <span className="studio-settings-mark" aria-hidden="true"><Icon name="settings"/></span>
         <h2 id="studio-settings-title">系统设置</h2>
-        <button type="button" aria-label="关闭系统设置" onClick={close} autoFocus>
+        <button type="button" aria-label="关闭系统设置" onClick={close}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
         </button>
       </div>
@@ -89,6 +94,7 @@ export function createPreferences(React,useStore,Maintenance,Icon){
             onClick={()=>select(key)} onKeyDown={e=>move(e,i)}><Icon name={icon}/>{title}</button>)}
         </div>
         <div className="studio-settings-content scrollbar-sleek" {...panel('display')}>
+          <ThemePanel mode={settings?.theme||'system'} onMode={value=>save({theme:value})} disabled={!settings||pending}/>
           <fieldset disabled={!settings||pending}>
             <legend>阅读与布局</legend>
             <label className="studio-pref">应用主题
@@ -98,7 +104,7 @@ export function createPreferences(React,useStore,Maintenance,Icon){
             </label>
             <label className="studio-pref"><span>聊天字号{appearance.matchTerminalInterface&&<small>当前跟随终端外观</small>}</span>
               <select value={font} disabled={!!appearance.matchTerminalInterface} onChange={e=>adjust('fontSize',Number(e.target.value))}>
-                {Array.from({length:17},(_,n)=>n+12).map(n=><option key={n} value={n}>{n}{n===13?' · 默认':''}</option>)}
+                {Array.from({length:17},(_,n)=>n+12).map(n=><option key={n} value={n}>{n}{n===13?' · 默认':n===15?' · 舒适':n===18?' · 大字':''}</option>)}
               </select>
             </label>
             <label className="studio-pref">对话宽度

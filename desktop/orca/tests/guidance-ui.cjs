@@ -82,6 +82,31 @@ test('Guide publishes the current action only when its explicit button is select
     assert.equal(calls.at(-1),id)
   }
 })
+test('Guide search filters lessons with live preview, roving tabIndex, ArrowDown roaming and Escape query clear',async t=>{
+  const calls=[]
+  let closed=false
+  await render(t,h(Guide,{start:id=>calls.push(id),close:()=>{closed=true}}))
+  assert.equal(all('[data-guide][tabindex="0"]').length,1)
+  assert.equal(q('[data-guide][tabindex="0"]').dataset.guide,'plan')
+  const search=q('input[aria-label="查找使用指南"]')
+  assert.ok(search)
+  search.focus()
+  await type(search,'报价')
+  assert.equal(all('[data-guide]').length,2)
+  assert.equal(q('[aria-current=true]').dataset.guide,'compare')
+  assert.equal(q('.sd-detail h3').textContent,'比较几份报价')
+  await act(async()=>search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})))
+  assert.equal(document.activeElement.dataset.guide,'compare')
+  await act(async()=>document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})))
+  assert.equal(document.activeElement.dataset.guide,'review')
+  assert.equal(q('.sd-detail h3').textContent,'请模型分步复核一次')
+  assert.deepEqual(calls,[])
+  search.focus()
+  await act(async()=>search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})))
+  assert.equal(search.value,'')
+  assert.equal(closed,false)
+  assert.equal(all('[data-guide]').length,11)
+})
 test('A team can be previewed without changing a chat. Saving and enabling preserve the host and the original order',async t=>{
   const teams=[],choices=[],drafts=[]
   const Teams=createTeams(React,{useBots:()=>[],Icon:()=>null,errorText:String})

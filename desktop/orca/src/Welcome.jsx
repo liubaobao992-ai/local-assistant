@@ -73,7 +73,7 @@ export function createWelcome(React, useStore, isMainWindow) {
         <button type="button" ref={start} className="studio-welcome-start" disabled={busy || blocked}
           aria-busy={busy} aria-keyshortcuts={modifier === 'Ctrl' ? 'Control+Enter' : 'Meta+Enter'}
           onClick={() => void flow.setUpLater()}>
-          <span aria-live="polite">{busy ? '正在准备…' : terminal ? '使用终端' : '开始对话'}</span>
+          <span aria-live="polite">{busy ? '正在准备…' : terminal ? '使用终端' : '进入任务首页'}</span>
           <kbd aria-hidden="true">{modifier}<svg width="14" height="14" viewBox="0 0 16 16" fill="none"
             stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M13.5 3v5a2 2 0 0 1-2 2h-9m3-3-3 3 3 3"/>

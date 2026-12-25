@@ -75,3 +75,11 @@ test('Model selection may refresh the transport snapshot only within the exact l
   for(const diff of [{sessionId:'a2'},{worktreeId:'folder2'},{runtime:'remote'},{runtimeEnvironmentId:'other'}])
     assert.equal(sameLocalChat(before,{...after,...diff},'a'),false)
 })
+
+test('Multi-bot creation stays searchable under Bot keywords in tools palette',async()=>{
+  const {searchTools}=await import('../src/assistant.js')
+  for(const query of ['新建机器人','新建bot','多bot']){
+    const hit=searchTools(query).find(({row})=>row[0]==='newbot')
+    assert.ok(hit,`Expected query "${query}" to resolve newbot entry`)
+  }
+})

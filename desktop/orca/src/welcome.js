@@ -78,7 +78,7 @@ function createWelcome(React, useStore, isMainWindow) {
         "aria-keyshortcuts": modifier === "Ctrl" ? "Control+Enter" : "Meta+Enter",
         onClick: () => void flow.setUpLater()
       },
-      /* @__PURE__ */ React.createElement("span", { "aria-live": "polite" }, busy ? "正在准备…" : terminal ? "使用终端" : "开始对话"),
+      /* @__PURE__ */ React.createElement("span", { "aria-live": "polite" }, busy ? "正在准备…" : terminal ? "使用终端" : "进入任务首页"),
       /* @__PURE__ */ React.createElement("kbd", { "aria-hidden": "true" }, modifier, /* @__PURE__ */ React.createElement(
         "svg",
         {

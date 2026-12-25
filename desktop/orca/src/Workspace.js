@@ -82,6 +82,14 @@ export function matchesQuery(query,...parts){
   return query.trim().split(/\s+/).every(token=>haystack.includes(normalize(token)))
 }
 
+export function liveLabel(state){
+  switch(state){
+    case 'working':return '进行中'
+    case 'blocked':return '需确认'
+    case 'waiting':return '待回复'
+  }
+}
+
 export function pageRows(tabs,files,worktree,states,query=''){
   const rows=[],names=new Map(),dirty=new Set()
   for(const file of files||[])if(file.worktreeId===worktree&&file.isDirty)dirty.add(file.id)
@@ -93,7 +101,7 @@ export function pageRows(tabs,files,worktree,states,query=''){
     if(!worktree||tab.worktreeId!==worktree||!tab.id)continue
     const title=pageCaption(tab)
     const [icon,kind,tags]=kinds[tab.contentType]||generic
-    const status=({working:'进行中',blocked:'需确认',waiting:'待回复'})[progress.get(tab.id)]||
+    const status=liveLabel(progress.get(tab.id))||
       (tab.contentType==='editor'&&dirty.has(tab.entityId)?'未保存':'')
     const key=kind+' '+title
     const sequence=(names.get(key)||0)+1

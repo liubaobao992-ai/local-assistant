@@ -565,6 +565,8 @@ function createPrefTest(t,narrow){
 test('Preferences keep host values, separate local chat controls from settings links and make no automatic changes',async t=>{
   const {view,calls}=createPrefTest(t,false)
   await render(t,view({model:'自动选模型 · 自动调节'}))
+  assert.equal(document.activeElement,q('[role=tab][aria-selected=true]'))
+  assert.match(all('select')[1].querySelector('option[value="13"]').textContent,/13 · 默认/)
   assert.equal(q('[role=tablist]').getAttribute('aria-orientation'),'vertical')
   assert.deepEqual(all('select').map(el=>el.value),['system','15','comfortable'])
   assert.deepEqual(all('[role=tab]').map(b=>b.innerText||b.textContent),['外观','本次对话','通知与权限','数据与关于'])
@@ -608,6 +610,50 @@ test('Narrow settings tabs follow keyboard focus. A pending plan keeps route con
     font.dispatchEvent(new window.Event('change',{bubbles:true}))
   })
   assert.deepEqual(calls,[{nativeChatAppearance:{width:'comfortable',fontSize:18}}])
+})
+
+test('Appearance preferences allow switching Light/Dark/System mode pills and user-selected UI accent presets or custom colors with WCAG AA contrast',async t=>{
+  const {UI_ACCENTS,deriveCustomPalette,contrastRatio,readUiTheme,setUiAccent}=load('Theme.jsx')
+  t.after(()=>act(async()=>{setUiAccent('cobalt');window.localStorage.removeItem('studio.ui.custom')}))
+  const {view,calls}=createPrefTest(t,false)
+  await render(t,view({}))
+  await click(q('[data-theme-mode=dark]'))
+  await click(q('[data-theme-mode=light]'))
+  assert.deepEqual(calls,[{theme:'dark'},{theme:'light'}])
+  for(const item of UI_ACCENTS){
+    await click(q('[data-accent-choice='+item.id+']'))
+    assert.equal(document.documentElement.dataset.studioAccent,item.id)
+    assert.equal(readUiTheme().accent,item.id)
+    assert.ok(contrastRatio(item.lightPrimary,'#f4f7fc')>=4.5,item.id+' light contrast')
+    assert.ok(contrastRatio(item.darkAccent,'#162235')>=4.5,item.id+' dark contrast')
+  }
+  for(const extreme of ['#fff8b0','#05070d','#22d3ee','#ff3388']){
+    const custom=deriveCustomPalette(extreme)
+    assert.ok(contrastRatio(custom.lightPrimary,'#f4f7fc')>=4.5,extreme+' clamped light')
+    assert.ok(contrastRatio(custom.partner,'#ffffff')>=4.5,extreme+' clamped button gradient')
+    assert.ok(contrastRatio(custom.darkAccent,'#162235')>=4.5,extreme+' clamped dark')
+  }
+  await act(async()=>{
+    const input=q('.studio-swatch-custom input[type=color]')
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,'#10b981')
+    input.dispatchEvent(new window.Event('change',{bubbles:true}))
+  })
+  assert.equal(document.documentElement.dataset.studioAccent,'custom')
+  assert.equal(readUiTheme().custom,'#10b981')
+})
+
+test('Dynamic theme reveal radius, damped spring physics and 1-click Light/Dark quick capsule settle deterministically',async t=>{
+  const {revealRadius,springStep,isEffectiveDark,runThemeReveal}=load('Theme.jsx')
+  assert.ok(Math.abs(revealRadius(0,0,800,600)-1000)<1e-6)
+  assert.ok(Math.abs(revealRadius(700,500,800,600)-Math.hypot(700,500))<1e-6)
+  let s={x:5,v:0}
+  for(let i=0;i<180;i++)s=springStep(s,0,1/60)
+  assert.ok(Math.abs(s.x)<.01&&Math.abs(s.v)<.01)
+  assert.equal(isEffectiveDark('dark'),true)
+  assert.equal(isEffectiveDark('light'),false)
+  let ran=0
+  runThemeReveal({clientX:120,clientY:640},()=>{ran++})
+  assert.equal(ran,1)
 })
 
 test('short corrections separate action and timing without imposing a duration or title',()=>{

@@ -4,21 +4,28 @@
 
 如果出现 **要打开哪一部分？**，只整理手头的资料，就保留默认的「只打开所选文件夹」。需要同一 Git 项目的其他目录和版本记录，再选「打开整个项目」并确认。两个选项都写出实际路径，按 Esc 可取消。这一步决定项目打开位置。文件访问和终端命令的权限仍分别管理。
 
-[查看范围选择画面](../build/verification/issued61/macdesk17-scope.png) · [查看普通文件夹](../build/verification/issued61/macdesk17-ordinary-dialog.png) · [在 600 × 400 的小窗里核对长路径](../build/verification/issued61/macdesk17-small.png)
+[查看范围选择画面](../build/verification/issued61/macdesk19-scope.png) · [查看普通文件夹](../build/verification/issued61/macdesk19-ordinary-dialog.png) · [在 600 × 400 的小窗里核对长路径](../build/verification/issued61/macdesk19-small.png)
 
 [打开完整离线图解](../build/本地助手-完整工作区使用指南.html)　[日常对话使用说明](orca-studio.md)　[直接看文件提问](../build/本地助手-完整工作区使用指南.html#s5)　[直接看分工](../build/本地助手-完整工作区使用指南.html#s9)
 
-![回到当前项目时，左侧能找到项目文件、对话和打开的页面，中间从一句需求开始](../build/verification/issued61/macdesk17-start.png)
+![回到当前项目时，左侧能找到项目文件、对话和打开的页面，中间从一句需求开始](../build/verification/issued61/macdesk19-start.png)
 
 ## 看看输入框下方能直接做什么
 
 | 打开的位置 | 适合的快捷操作 | 可以先试一件事 |
 | --- | --- | --- |
 | 个人目录 | 生成文稿、生成表格、文件清单 | 点「生成表格」，按提示写列名和数据，再发送预览 |
-| [普通文件夹](../build/verification/issued61/macdesk17-folder-tools.png) | 文件清单、复核附件、查看出处 | 点「查看出处」，输入 @ 选文件，再写要查找的关键词 |
-| [Git 项目](../build/verification/issued61/macdesk17-git-tools.png) | 文件清单、审阅代码、对照文件 | 点「审阅代码」，说明想让助手重点看什么 |
+| [普通文件夹](../build/verification/issued61/macdesk19-folder-tools.png) | 文件清单、复核附件、查看出处 | 点「查看出处」，输入 @ 选文件，再写要查找的关键词 |
+| [Git 项目](../build/verification/issued61/macdesk19-git-tools.png) | 文件清单、审阅代码、对照文件 | 点「审阅代码」，说明想让助手重点看什么 |
 
-这些入口只按已有的项目记录切换，不需要扫描目录。点击后可以继续编辑，也能点「移除指令」。[输入框已有文字时](../build/verification/issued61/macdesk17-keep-draft.png)，先看合并或暂存的选项，按 Esc 退出可保留原稿。要找其余操作，点输入框里的「工具」。分工使用单独的确认步骤。
+这些入口只按已有的项目记录切换，不需要扫描目录。点击后可以继续编辑，也能点「移除指令」。[输入框已有文字时](../build/verification/issued61/macdesk19-keep-draft.png)，先看合并或暂存的选项，按 Esc 退出可保留原稿。要找其余操作，点输入框里的「工具」。分工使用单独的确认步骤。
+
+## 查一行原文，还是请助手读完再回答？
+
+打开「项目文件」中的本机文本或 CSV，先保存改动。[左侧有两个按钮](../build/verification/issued61/macdesk21-reference.png)。[小窗口里两个按钮都移到顶栏](../build/verification/issued61/macdesk21-lookup-toolbar.png)。也可以在「查找功能」里搜「查原文」。
+
+- **记得一个词，想核对时间、地点或数字**，就点「查原文」。输入框已经带上这份文件，直接在文件名后输入[「归还时间」](../build/verification/issued61/macdesk21-file-query.png)。发送并允许读取后，[答案显示第 3 行和原句](../build/verification/issued61/macdesk21-file-lines.png)。这是本机按字词查找，没有命中时会明确告诉你。要改成提问，点「移除指令」可以留下文件和输入的文字。
+- **想让助手理解、比较或改写内容**，就点「用这份文件提问」，补充完整问题。两种操作都先打开待发送的草稿。发出请求前，可切回原对话查看其他未发的内容。
 
 ## 第一次做一件事
 
@@ -29,7 +36,7 @@
 5. **中途可以去做别的事。** 从左侧「已打开」切去其他对话，回来点带有「进行中」的那一项。某一步准备较久时会显示提示。有新正文才增加字数，长任务会降低更新频率。已收到部分正文后，如果约 90 秒没有新进度，会显示等待说明。需要中断就点输入区右下角的停止按钮，窄窗显示方形图标。完成后可以回看步骤和保存分工。
 6. **下次沿用分工。** 在已完成的答复旁点「保存分工」。先删去只跟这次任务有关的人名、数量等信息，检查角色和职责再保存。新对话直接点「已保存的分工」，已有对话从「分工协作」进入。填写新需求后仍需确认。
 
-[在小窗口看分工](../build/verification/issued61/macdesk17-measured-1.png)时，顶部会按执行顺序列出角色。点角色名或按 Tab 选中再按回车，可以[直接跳到相应职责](../build/verification/issued61/macdesk17-jump-second.png)。也可以[在宽窗口查看全部步骤](../build/verification/issued61/macdesk17-measured-6.png)。
+[在小窗口看分工](../build/verification/issued61/macdesk19-measured-1.png)时，顶部会按执行顺序列出角色。点角色名或按 Tab 选中再按回车，可以[直接跳到相应职责](../build/verification/issued61/macdesk19-jump-second.png)。也可以[在宽窗口查看全部步骤](../build/verification/issued61/macdesk19-measured-6.png)。
 
 同一台 Mac 上的本机模型按确认的顺序完成各步。分工预览在本机生成。它不会打开材料，也不会启动协作。**日常聊天**默认会自动判断是否需要分工。**项目聊天**保留所选助手的普通发送方式，需要分工时可以主动选择。
 
@@ -51,9 +58,9 @@
 
 ## 本机文件
 
-[应用压缩包](../build/本地助手-20261220-完整工作区-R9-AppleSilicon.zip) · [校验值](../build/本地助手-20261220-完整工作区-R9-AppleSilicon.zip.sha256) · [完整可编辑代码](../build/LocalAssistant-Workspace-20261220-R9/) · [源码包](../build/LocalAssistant-Workspace-20261220-R9-Source.zip) · [源码校验值](../build/LocalAssistant-Workspace-20261220-R9-Source.zip.sha256)
+[Mac 安装镜像](../build/LocalAssistant-v1.0.0-macOS-arm64.dmg) · [应用压缩包](../build/本地助手-20261220-完整工作区-R10-AppleSilicon.zip) · [校验值](../build/本地助手-20261220-完整工作区-R10-AppleSilicon.zip.sha256) · [完整可编辑代码](../build/LocalAssistant-Workspace-20261220-R10/) · [源码包](../build/LocalAssistant-Workspace-20261220-R10-Source.zip) · [源码校验值](../build/LocalAssistant-Workspace-20261220-R10-Source.zip.sha256)
 
-本机安装在 `~/Applications/本地助手.app`。[本轮安装前的备份](../build/.rollback/recovery-20261220-113132-121341.zip)与[工作区改版前的备份](../build/.rollback/recovery-20261220-004521-148042.zip)分开保存。备份是应用程序副本，不包含用户会话。升级时使用原先的资料目录。[查看安装核对记录](../build/verification/projection/install-r9.log)
+本机安装在 `~/Applications/本地助手.app`。项目中已有的 v1.0.0 安装镜像与本次工作区构建 R10 使用不同的版本标记。[只读挂载核对](../build/verification/projection/r10-image-check.log)确认镜像内应用的 5,061 项文件及链接与已安装版一致，签名验证通过，核对后已经推出。[本轮安装前的备份](../build/.rollback/recovery-20261220-115524-245718.zip)与[工作区改版前的备份](../build/.rollback/recovery-20261220-004521-148042.zip)分开保存。备份是应用程序副本，不包含用户会话。升级时使用原先的资料目录。[查看安装核对记录](../build/verification/projection/install-r10.log)
 
 ## 设计和兼容性
 
@@ -65,7 +72,7 @@
 
 ## Mac 实测
 
-以下界面测试使用单独的测试目录、模拟钥匙串和虚构的「春日读书会」资料。截图均为测试窗口。正式资料只核对路径、文件身份和运行状态。前面的记录涵盖本轮各个阶段。下文单列已安装的 R9 版本复测。
+以下界面测试使用单独的测试目录、模拟钥匙串和虚构的「春日读书会」「社区摄影课」等资料。截图均为测试窗口。正式资料只核对路径、文件身份和运行状态。前面的记录涵盖本轮各个阶段。下文单列已安装的 R10 版本复测。
 
 | 实测内容 | 实际观察 |
 | --- | --- |
@@ -78,41 +85,47 @@
 | [冷启动恢复](../build/verification/projection/f17-reopen.log) | 新版启动后原有 6 个标签。连续两次打开同一处差异只增加 1 个预览。回到原会话，草稿逐字一致 |
 | [新版分工](../build/verification/projection/f17-live.log) | 真实窗口从点击发送到可操作预览约 28 毫秒，第二次绘制回调约 33 毫秒。确认后自动选择 18 GB 缓存上限。切换时看到了「进行中」，回到同一任务只发出过一次。前两项是界面测量，生成正文另计 |
 | [字数提醒](../build/verification/projection/f16-alert.log) | 历史样稿要求 120 字，实际计入列表符号后为 153 字。点击「填入精简要求」只生成待审草稿，不自动重发 |
-| [离线图解](../build/verification/projection/guide64-final.log) | 10 种视口宽度从 320 到 1440。15 章、45 个工具、20 张截图、普通文件夹和子目录选择示例、键盘导航、放大、刷新、离线图片、模拟复制成功和拒绝复制均逐项核对 |
+| [离线图解](../build/verification/projection/guide68-final.log) | 10 种视口宽度从 320 到 1440。15 章、45 个工具、23 张截图、普通文件夹和子目录选择示例、键盘导航、放大、刷新、离线图片、模拟复制成功和拒绝复制均逐项核对 |
 
-## R9 安装版的项目选择与启动
+## R10 安装版的项目选择与启动
 
-- [从原项目恢复](../build/verification/issued61/r9-restore-and-file.log)后，同一文件连续打开两次差异只增加一个标签。点「审阅代码」后取消，原稿逐字保留。Git 项目三个快捷操作逐一打开，名称与操作提示吻合。未保存时阻止引用，撤销后磁盘内容不变，文件提问可以拒绝读取。
-- [分屏终端与内置浏览器](../build/verification/issued61/r9-local.log)上，两边终端分别显示 [BOOKS-18 与 LABELS-36](../build/verification/issued61/macdesk17-book-split.png)。[内置浏览器](../build/verification/issued61/macdesk17-book-web.png)向本机临时测试页发出一次请求，页面和标签标题一致。
-- [切换八个入口和修改分工](../build/verification/issued61/r9-nav-edit.log)后，项目、会话和页面数保持一致。摄影任务可增加角色、调整顺序、修改职责和总要求、删除步骤。取消后没有执行，输入原文仍在。切回 12 个页面中的第一份同名草稿，内容与启动时一致。
-
-- [实际窗口记录](../build/verification/issued61/r9-folders.log)中，首次默认将键盘焦点放在所选文件夹。切换到整个项目后按 Esc，项目数量不变。600 × 400 渲染视口下，长路径可以换行，取消仍可点。单独打开「读物捐赠」时只出现这个文件夹。另选「社区互助站」后，两者能并存，整个项目可查看版本更改。
-- [社区摄影课文件提问](../build/verification/issued61/macdesk17-ordinary-question.png)从普通文件夹打开活动资料，点按钮进新对话。编辑区出现一个引用，未发送，未初始化 Git。测试前后 8 个样例文件的内容摘要完全相同。
+- [从原项目恢复](../build/verification/issued61/r10-restore-and-file.log)后，同一文件连续打开两次差异只增加一个标签。点「审阅代码」后取消，原稿逐字保留。Git 项目三个快捷操作逐一打开，名称与操作提示吻合。未保存时阻止引用，撤销后磁盘内容不变，文件提问可以拒绝读取。
+- [分屏终端与内置浏览器](../build/verification/issued61/r10-local.log)上，两边终端分别显示 [BOOKS-18 与 LABELS-36](../build/verification/issued61/macdesk19-book-split.png)。[内置浏览器](../build/verification/issued61/macdesk19-book-web.png)向本机临时测试页发出一次请求，页面和标签标题一致。
+- [切换八个入口和修改分工](../build/verification/issued61/r10-nav-edit.log)后，项目、会话和页面数保持一致。摄影任务可增加角色、调整顺序、修改职责和总要求、删除步骤。取消后没有执行，输入原文仍在。切回 12 个页面中的第一份同名草稿，内容与启动时一致。
+- [实际窗口记录](../build/verification/issued61/r10-folders.log)中，首次默认将键盘焦点放在所选文件夹。切换到整个项目后按 Esc，项目数量不变。600 × 400 渲染视口下，长路径可以换行，取消仍可点。单独打开「读物捐赠」时只出现这个文件夹。另选「社区互助站」后，两者能并存，整个项目可查看版本更改。
+- [社区摄影课文件提问](../build/verification/issued61/macdesk19-ordinary-question.png)从普通文件夹打开活动资料，点按钮进新对话。编辑区出现一个引用，未发送，未初始化 Git。测试前后 8 个样例文件的内容摘要完全相同。
 - [长任务受控实测](../build/verification/issued61/r5-slow.log)使用本机隔离测试端口按计划逐字返回。第 16 字后停顿 104 秒，约 90 秒时出现[等待提示](../build/verification/issued61/desk63-stalled.png)。收到[第 17 字](../build/verification/issued61/desk63-seventeen.png)后提示消失。第 18 字时点击停止，441 毫秒后界面解除运行状态，[端点只接到一次请求](../build/verification/issued61/r5-slow-server.log)。这个测试测进度和停止操作，不代表模型生成速度。
-- 首次窗口的启动任务共用一次就绪通知，保留各自超时和逐项执行逻辑。安装版复测未再出现监听数量警告。代码评审的本地刷新接口已响应。独立后端的通知和迟到响应另用[受控事件](../build/verification/projection/f22-owner.log)检查，未登录托管平台。
+- 首次窗口的启动任务共用一次就绪通知，保留各自超时和逐项执行逻辑。安装版复测未再出现监听数量警告。代码评审的本地刷新接口已响应。独立后端的通知和迟到响应另用[受控事件](../build/verification/projection/f24-owner.log)检查，未登录托管平台。
 
 ### 第一次使用和日常操作
 
-- 从[欢迎页](../build/verification/issued61/macdesk18-welcome.png)点「开始对话」，在[日常聊天](../build/verification/issued61/macdesk18-home.png)左下角点「工作区」。[同一个会话进入个人目录](../build/verification/issued61/macdesk18-first-full.png)，可以直接输入要求。原有 45 个工具在安装版逐一搜索、打开、检查并退出。输入类工具只填入草稿。与原来的工具逐项对照，分类、标识、名称、动作和顺序均一致。[入口实测](../build/verification/issued61/r9-first-and-tools.log) · [对照结果](../build/verification/issued61/r9-exact-tools.log)
-- [首次使用测试](../build/verification/issued61/r9-journey.log)覆盖 16 个有名称的操作控件和 10 组常用搜索词。先后输入活动安排、摄影练习、无障碍出行、社区筹办和消费比较需求，均能在项目里先看建议再取消。[输入指引](../build/verification/issued61/macdesk18-home-hint.png)会说明下一步，例如生成表格要补充表头和数据。
-- [整理书架](../build/verification/issued61/books18-shelf-suggestion.png)时，确认前没有开始。点「按此分工开始」后 1.725 秒看到[分配结果](../build/verification/issued61/books18-shelf-answer.png)。32 本小说、18 本科普和 10 本漫画共 60 本，最少用 4 格，逐格核对不超过 15 本。四张标签与分配吻合，有[三步记录](../build/verification/issued61/books18-shelf-record.png)。本题使用本机算式核算，耗时仅适用于这类明确的分配题。
-- [保存分工](../build/verification/issued61/r9-save.log)时，只保留三项通用职责。新任务的材料和读取权限要重新确认。安装版[退出再打开](../build/verification/issued61/r9-books-cold.log)后，原答复逐字一致，对话记录能查到「书架」，没有重复提交。
+- 从[欢迎页](../build/verification/issued61/macdesk20-welcome.png)点「开始对话」，在[日常聊天](../build/verification/issued61/macdesk20-home.png)左下角点「工作区」。[同一个会话进入个人目录](../build/verification/issued61/macdesk20-first-full.png)，可以直接输入要求。原有 45 个工具在安装版逐一搜索、打开、检查并退出。输入类工具只填入草稿。与原来的工具逐项对照，分类、标识、名称、动作和顺序均一致。[入口实测](../build/verification/issued61/r10-first-and-tools.log) · [对照结果](../build/verification/issued61/r10-exact-tools.log)
+- [首次使用测试](../build/verification/issued61/r10-journey.log)覆盖 16 个有名称的操作控件和 10 组常用搜索词。先后输入活动安排、摄影练习、无障碍出行、社区筹办和消费比较需求，均能在项目里先看建议再取消。[输入指引](../build/verification/issued61/macdesk20-home-hint.png)会说明下一步，例如生成表格要补充表头和数据。
+- [整理书架](../build/verification/issued61/books20-shelf-suggestion.png)时，确认前没有开始。点「按此分工开始」后 1.547 秒看到[分配结果](../build/verification/issued61/books20-shelf-answer.png)。32 本小说、18 本科普和 10 本漫画共 60 本，最少用 4 格，逐格核对不超过 15 本。四张标签与分配吻合，有[三步记录](../build/verification/issued61/books20-shelf-record.png)。本题使用本机算式核算，耗时仅适用于这类明确的分配题。
+- [保存分工](../build/verification/issued61/r10-save.log)时，只保留三项通用职责。新任务的材料和读取权限要重新确认。安装版[退出再打开](../build/verification/issued61/r10-books-cold.log)后，原答复逐字一致，对话记录能查到「书架」，没有重复提交。
+- [复用同一套分工](../build/verification/issued61/r10-reuse.log)时，将书架改成「16 个黄杯、7 个绿杯，每箱最多 6 个」。[新任务的确认页](../build/verification/issued61/macdesk20-reuse-detail.png)只列出通用职责，未夹带书名和旧数量。取消后没有执行。再次进入[保存面板](../build/verification/issued61/macdesk20-save-guide.png)并按 Esc，旧答复和当前输入都没变。
 
 ### 分工预览的实测速度
 
-[15 次真实 Mac 窗口操作](../build/verification/issued61/r9-native-paint.log)中，600 × 400 的窗口做了 10 次，1150 × 740 做了 5 次。自按下回车计时，可操作的分工预览用时 12.1 至 26.1 毫秒，中位数 **14.7 毫秒**。第二次画面刷新回调为 14.7 至 42.9 毫秒，中位数 28.6 毫秒。这里测量的是界面事件，不是实际显示器亮起像素的时间。另测日常对话 5 次和个人目录 5 次，中位数分别是 6.3 和 11.4 毫秒。[分组数据](../build/verification/issued61/r9-exact-tools.log)
+[15 次真实 Mac 窗口操作](../build/verification/issued61/r10-native-paint.log)中，600 × 400 的窗口做了 10 次，1150 × 740 做了 5 次。自按下回车计时，可操作的分工预览用时 14.8 至 28.8 毫秒，中位数 **17.3 毫秒**。第二次画面刷新回调为 17.4 至 45.6 毫秒，中位数 34.3 毫秒。这里测量的是界面事件，不是实际显示器亮起像素的时间。另测日常对话 5 次和个人目录 5 次，中位数分别是 7.6 和 13.4 毫秒。[分组数据](../build/verification/issued61/r10-exact-tools.log)
 
-建议由本机规则生成。点击角色名或按 Tab 和回车，焦点会跟着移动。宽窗直接显示分工详情。[四步编辑测试](../build/verification/issued61/r9-native-roles.log)还核对了重新排序、长中文名换行和跳到最后一个角色。15 次预览都可以取消并保留原文，期间没有运行模型。模型读取文件和写正文的时间另列。
+建议由本机规则生成。点击角色名或按 Tab 和回车，焦点会跟着移动。宽窗直接显示分工详情。[四步编辑测试](../build/verification/issued61/r10-native-roles.log)还核对了重新排序、长中文名换行和跳到最后一个角色。15 次预览都可以取消并保留原文，期间没有运行模型。模型读取文件和写正文的时间另列。
 
 ## 后台运行和安装复测
 
 - [同时打开另一条对话](../build/verification/projection/f17-simultaneous.log)试了旧书交换、摄影练习、无障碍行程、社区工具角和购买咖啡机五项需求。输入框生成可操作的分工用时 13.2 至 19.7 毫秒，中位数 13.5 毫秒。逐个取消后都保留原文。8 个专页或活动入口逐一打开再返回，[原任务仍在同一对话内](../build/verification/projection/f17-multitask-return.log)。
 - [本机核算实测](../build/verification/projection/f17-direct.log)里，另一条任务确认前没有执行。确认后约 1.73 秒交付 33 支笔最少分 5 盒的结果，每盒不超过 8 支，红笔 17 支、蓝笔 11 支、黑笔 5 支，5 张标签和 3 步记录均可回看。此项使用应用内的确定性核算，耗时不代表模型写作速度。[查看答复](../build/verification/projection/pens61-shelf-answer.png)
-- [安装包解包复核](../build/verification/projection/r9-installed-check.log)检查全部文件和链接。[逐版清点](../build/verification/projection/r9-compare.log)核对改版前与八个中间版的恢复副本。应用 5,061 项、ASAR 包 7,526 项，九组比较均无原有条目丢失。此项检查用于确认保留范围，界面操作另测。
+- [安装包解包复核](../build/verification/projection/r10-installed-check.log)检查全部文件和链接。[逐版清点](../build/verification/projection/r10-compare.log)核对改版前与九个中间版的恢复副本。应用 5,061 项、ASAR 包 7,526 项，十组比较均无原有条目丢失。此项检查用于确认保留范围，界面操作另测。
 - [安装版双分屏](../build/verification/issued61/r4-split.log)从 6 个标签启动，先在右侧打开一份差异，再在左侧有意打开同一份。两个视图都保留，再次点击仍是 8 个标签，未发草稿完整。[看两个分屏](../build/verification/issued61/macdesk4-both.png)
-
 - [候选版分屏对话](../build/verification/issued61/f21-two.log)验证左侧保存面板仅属于左侧对话，右侧未发的文字不被覆盖。[重开双分屏](../build/verification/issued61/f21-split-cold.log)后保留 7 个标签、左侧答复和右侧草稿。
 - 本机临时签名缺少终端辅助进程需要的指定签名信息，应用回退到内置方式启动终端。在此方式下两边终端实际执行成功。没有更改系统的签名或安全设置。
+
+## 查原文与模型答复的实测时间
+
+- [安装版文件操作](../build/verification/issued61/r10-direct.log)中，输入「雨具」，允许读取后 665 毫秒显示场地回函的第 3 行。点「拒绝」没有返回文件内容。点「移除指令」后，原引用、文字和光标位置都保留。切换后另一份引用草稿仍在。
+- [文件名带空格和 @](../build/verification/issued61/r10-spaces.log)时，输入「归还时间」，允许读取后 684 毫秒查到三脚架要在 17:30 归还，只返回匹配的一行。换成文件里没有的[「无人机」](../build/verification/issued61/r10-missing.log)，682 毫秒显示「未找到匹配原文」。以上时间均从允许读取开始，含界面轮询间隔。
+- 先前版本的真实模型测试中，读取[活动流程](../build/verification/projection/mac-file.log)和[场地回函](../build/verification/projection/r3-letter.log)分别用时 19.855 秒和 13.785 秒。[一次三步写作](../build/verification/projection/format-team.log)在 49.141 秒交付了符合要求的三行文稿。
+- R9 再测场地回函时，[模型等待超过 75 秒](../build/verification/projection/r9-letter-progress.png)仍未返回答案，测试人员[点停止结束了该次请求](../build/verification/projection/r9-letter-stopped.png)。这次没有计为成功。同一类资料用原有「查看出处」命令查词[只用了 544 毫秒](../build/verification/projection/r9-evidence.log)。R10 将它移到文件旁，保留了需要理解内容时的提问入口。[核对两个安装包](../build/verification/projection/r10-delta.log)，59 个本地引擎文件一致。查原文和分工预览的速度不能用于估计模型生成时间。
 
 ## 系统中断和恢复
 
@@ -122,7 +135,7 @@
 
 ## 小窗口阅读与编辑
 
-在同一段「整理书架」对话里，一次只改变窗口大小。原来输入框外层没有自己的布局尺寸，测量时把它当成高度为零，导致消息区一直让位给输入区。现在由窗口测量实际输入框，窄窗的工具栏仍分两行显示，草稿较长时可以单独滚动。调整大小只在当前输入框中滚动到光标，不改变选区和正在合成的文字。
+在同一段「整理书架」对话里，一次只改变窗口大小。[阅读状态](../build/verification/issued61/macdesk20-native-small-read.png)和[输入多行的状态](../build/verification/issued61/macdesk20-native-small-edit.png)均在 600 × 400 的窗口里复核过。原来输入框外层没有自己的布局尺寸，测量时把它当成高度为零，导致消息区一直让位给输入区。现在由窗口测量实际输入框，窄窗的工具栏仍分两行显示，草稿较长时可以单独滚动。调整大小只在当前输入框中滚动到光标，不改变选区和正在合成的文字。
 
 | 应用渲染区域 | 之前的消息区高度 | 新版消息区高度 |
 | --- | --- | --- |
@@ -131,13 +144,19 @@
 | 800 × 532 | 246 像素 | 321 像素 |
 | 1150 × 740 | 446 像素 | 470 像素 |
 
-[改进前的测量](../build/verification/issued61/r7-baseline.log) · [安装版窗口测试](../build/verification/issued61/r9-native-window.log)。旧版通过调整渲染视口测量。安装版实际缩放 Mac 窗口，并同时核对系统窗口尺寸与应用内容尺寸。
+[改进前的测量](../build/verification/issued61/r7-baseline.log) · [安装版窗口测试](../build/verification/issued61/r10-native-window.log)。旧版通过调整渲染视口测量。安装版实际缩放 Mac 窗口，并同时核对系统窗口尺寸与应用内容尺寸。
+
+## 资料与安装检查
+
+安装版测试窗口正常退出后，[两组共 40 个样例文件已按内容核对并归档](../build/verification/projection/r10-archive.log)。[正式资料检查](../build/verification/projection/final-profiles.log)仅核对路径和文件身份，在临时副本上检查数据库完整性与待执行数量。启动时运行中、待派发和排队数量都是 0。通过系统[正常打开已安装的应用](../build/verification/projection/final-normal.log)，核对原资料位置和窗口，未带测试目录或调试参数。没有在正式资料里发送测试消息。
+
+[产品介绍页的文件操作图](index.html#workflow)也已同步。发现长命令会让手机浏览器缩小页面，已将横向滚动限制在命令区内。[六种宽度复测](../build/verification/projection/r10-site-review.log)从 320 到 1370 像素，图片与小字说明均能完整显示。
 
 ## 代码与打包检查
 
-- [界面及交互](../build/verification/projection/f22-ui.log) 363 项、[桌面适配](../build/verification/projection/f22-py.log) 113 项、[应用引擎](../build/verification/projection/f22-root.log) 722 项通过，共 1,198 项。
-- [UIplus 静态检查](../build/verification/projection/ui-audit22.json)对工作区和分工相关文件没有报出问题。[素材检查](../build/verification/projection/f22-audit.log)没有缺失项。实际界面另在上表列出。
-- [源码核对](../build/verification/projection/f22-source-types.log)覆盖 130 个改动或新增文件，核对模块引用和可编辑源文件。[TypeScript 对照](../build/verification/projection/f22-source-types.log)覆盖上游 77 个文件和改版 87 个文件，上游有 45 条诊断及 34 条依赖缺失提示，改版有 44 条诊断及 34 条依赖缺失提示，新增 0 条。本次使用已有的 macOS 发行包及本机工具离线构建，未执行全量 pnpm 依赖安装和全项目无错误编译。
-- [本机构建](../build/verification/projection/build22.log)和[压缩包解包比对](../build/verification/projection/f22-pack.log)均通过签名、入口、许可证及文件一致性检查。[源码压缩包](../build/verification/projection/f22-source-package.log)逐项核对 46,855 个文件及权限。
+- [界面及交互](../build/verification/projection/f24-ui.log) 367 项、[桌面适配](../build/verification/projection/f24-py.log) 113 项、[应用引擎](../build/verification/projection/f24-root.log) 722 项通过，共 1,202 项。
+- [UIplus 静态检查](../build/verification/projection/ui-audit24.json)对工作区和分工相关文件没有报出问题。[素材检查](../build/verification/projection/f24-audit.log)没有缺失项。实际界面另在上表列出。
+- [源码核对](../build/verification/projection/f24-source-types.log)覆盖 130 个改动或新增文件，核对模块引用和可编辑源文件。[TypeScript 对照](../build/verification/projection/f24-source-types.log)覆盖上游 77 个文件和改版 87 个文件，上游有 45 条诊断及 34 条依赖缺失提示，改版有 44 条诊断及 34 条依赖缺失提示，新增 0 条。本次使用已有的 macOS 发行包及本机工具离线构建，未执行全量 pnpm 依赖安装和全项目无错误编译。
+- [本机构建](../build/verification/projection/build24.log)和[压缩包解包比对](../build/verification/projection/f24-pack.log)均通过签名、入口、许可证及文件一致性检查。[源码压缩包](../build/verification/projection/f24-source-package.log)逐项核对 46,855 个文件及权限。
 
 本地构建适用于 Apple Silicon、macOS 14 及以上版本。使用本机临时签名，未经 Apple 公证。需要外部账号的登录、跨设备配对、服务端分享、对外提交以及真实定时运行未执行。原有功能按入口、模块和所列场景核对，不能据此推断所有外部服务组合均已验过。

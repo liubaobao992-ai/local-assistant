@@ -1,8 +1,9 @@
 .studio-preferences {
-  position:fixed;inset:0;margin:auto;border:1px solid var(--border);
-  width:min(528px,calc(100vw - 32px));max-height:min(710px,calc(100vh - 44px));
-  padding:0;overflow:hidden;border-radius:16px;background:var(--popover,var(--background));
-  color:var(--popover-foreground,var(--foreground));box-shadow:var(--shadow-floating);
+  position:fixed;inset:0;margin:auto;border:1px solid var(--hairline-stroke,var(--border));
+  width:min(548px,calc(100vw - 32px));max-height:min(740px,calc(100vh - 44px));
+  padding:0;overflow:hidden;border-radius:16px;background:var(--glass-popover,var(--popover,var(--background)));
+  backdrop-filter:blur(22px) saturate(150%);
+  color:var(--popover-foreground,var(--foreground));box-shadow:inset 0 1px 0 var(--hairline-bevel,transparent),var(--shadow-floating);
   font-family:inherit;font-size:14px;line-height:1.55;-webkit-app-region:no-drag
 }
 .studio-preferences[open] {display:flex;flex-direction:column}
@@ -26,12 +27,14 @@
 .studio-preferences button,.studio-preferences select {
   min-height:32px;padding:5px 11px;font-weight:500;font-size:13px;border-radius:8px;cursor:pointer;color:inherit
 }
-.studio-preferences select {border:1px solid var(--border);min-width:128px;font-weight:400;background:var(--background)}
+.studio-preferences select {border:1px solid var(--hairline-stroke,var(--border));min-width:128px;font-weight:400;background:var(--glass-surface,var(--background));box-shadow:inset 0 1px 0 var(--hairline-bevel,transparent)}
 .studio-preferences button:enabled:hover {background:var(--accent);color:var(--accent-foreground)}
 .studio-preferences button:disabled,.studio-preferences select:disabled {opacity:.6;cursor:default}
-.studio-preferences :is(input,button,select):focus-visible {outline:2px solid var(--ring);outline-offset:1px}
+.studio-preferences button:focus-visible {outline:3px solid var(--focus-ring,var(--ring));outline-offset:2px}
+.studio-preferences :is(input:not([type=checkbox]),select):focus-visible {outline:none;border-color:var(--jade,var(--ring));box-shadow:0 0 0 3px var(--mint,rgba(20,89,207,.12))}
+.studio-preferences input[type=checkbox]:focus-visible {outline:3px solid var(--focus-ring,var(--ring));outline-offset:2px}
 .studio-settings-heading button {display:grid;place-items:center;width:32px;padding:0}
-.studio-settings-footer {padding:12px 21px;border-top:1px solid var(--border)}
-.studio-settings-footer .studio-done {background:var(--primary);color:var(--primary-foreground);min-width:70px}
-.studio-settings-footer .studio-done:enabled:hover {background:var(--primary);color:var(--primary-foreground);opacity:.9}
+.studio-settings-footer {padding:12px 21px;border-top:1px solid var(--hairline-stroke,var(--border));background:color-mix(in srgb,var(--folio-panel,transparent) 60%,transparent)}
+.studio-settings-footer .studio-done {background:var(--action-gradient,var(--action-primary,var(--primary)));color:var(--action-ink,var(--primary-foreground));min-width:70px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--action-ink,#ffffff) 22%,transparent)}
+.studio-settings-footer .studio-done:enabled:hover {background:var(--action-gradient-hover,var(--action-hover,var(--primary)));color:var(--action-ink,var(--primary-foreground))}
 .studio-preferences [role=alert] {color:var(--destructive)}

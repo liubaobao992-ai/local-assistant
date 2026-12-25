@@ -13,7 +13,7 @@ MENU_BUNDLES = (
     ('AppRailMoreMenuContent-BJvEO-VH.js','v'),
     ('AppRailAccountMenuContent-DuQRRHK_.js','k'),
 )
-NAV_BINDINGS = ('{AddProjectMenu:wQe,open:hB,leave:S9,restore:Unt}')
+NAV_BINDINGS = ('{AddProjectMenu:wQe,open:hB,leave:S9,restore:Unt,rpc:studioBoardRpc}')
 
 
 def patch_diff_previews(read,put,once):
@@ -69,6 +69,7 @@ def install(read,put,once):
     change('rail:'+rail+',list:', 'rail:null,list:')
     change('"data-bot-window":n.botWindowMode?``:void 0,children:[',
         '"data-bot-window":n.botWindowMode?``:void 0,"data-project-view":'+flag+'?n.activeView:void 0,"data-project-desk":'+flag+'?"":void 0,children:['+
+        '!n.workspaceWindowMode&&!n.botWindowMode&&Rf()?(0,$.jsx)(StudioChrome.Board,{fullScreen:n.isFullScreen}):null,'+
         flag+'?(0,$.jsx)(StudioChrome.Band,{fullScreen:n.isFullScreen,children:n.appRailVisible?'+rail+':null}):null,')
     change('0,children:i}),o]}),(0,$.jsxs)(`div`,{className:`flex flex-row flex-1 min-h-0 overflow-hidden`',
         '0,children:i}),o,'+flag+'?(0,$.jsx)(StudioChrome.Way,{}):null]}),(0,$.jsxs)(`div`,{className:`flex flex-row flex-1 min-h-0 overflow-hidden`')
@@ -92,7 +93,7 @@ def install(read,put,once):
     change('let i=Jwt(e.key,r,t.length);', 'let i=Jwt(e.currentTarget.getAttribute("aria-orientation")==="horizontal"?'
            '(e.key==="ArrowRight"?"ArrowDown":e.key==="ArrowLeft"?"ArrowUp":'
            'e.key==="ArrowUp"||e.key==="ArrowDown"?"":e.key):e.key,r,t.length);')
-    put(path,app)
+    put(path,app+'\nimport {ent as studioBoardRpc} from "./client-CbSR-CuJ.js";\n')
     for bundle,ref in MENU_BUNDLES:
         file=WEB+bundle
         put(file,once(read(file),'side:`right`,align:',
@@ -104,19 +105,22 @@ def export(tree,edit):
     folder_scope_patch.export(tree,edit)
     base='src/renderer/src/'
     folder=tree/base/'components/studio'
-    for name in ('Workspace.js','ProjectDesk.jsx','workspace.css'):
+    for name in ('Workspace.js','ProjectDesk.jsx','workspace.css','TaskFeed.js','TaskBoard.js','TaskRuntime.js',
+                 'TaskInspector.jsx','TaskList.jsx','TaskWindow.jsx','TaskSymbols.jsx','task-board.css'):
         (folder/name).write_bytes((SRC/name).read_bytes())
     edit(base+'components/studio/Shell.d.ts',
         ('bots:unknown)', 'bots:unknown,nav:unknown)'),
-        ('  useMode:', '  Way:ComponentType, Band:ComponentType<{children:ReactNode,fullScreen:boolean}>, useMode:'))
+        ('  useMode:', '  Board:ComponentType<{fullScreen:boolean}>, Way:ComponentType, Band:ComponentType<{children:ReactNode,fullScreen:boolean}>, useMode:'))
     edit(base+'components/studio/chrome.ts',
-        ("import './shell.css'", """import {AddProjectMenu} from '@/components/sidebar/project-admission/menu/AddProjectMenu'
+        ("import './shell.css'", """import {callRuntimeRpc} from '@/runtime/rpc/calls/runtime-rpc-call'
+import {AddProjectMenu} from '@/components/sidebar/project-admission/menu/AddProjectMenu'
 import {activateRailDestination} from '@/components/app-rail/app-rail-destinations'
 import {navigateFromRail,returnToTerminalView} from '@/components/app-rail/app-rail-navigation'
 import './shell.css'
-import './workspace.css'"""),
+import './workspace.css'
+import './task-board.css'"""),
         ('activateAiVaultStructuredSession,useBots)',"""activateAiVaultStructuredSession,useBots,{
-  AddProjectMenu, open:activateRailDestination, leave:navigateFromRail, restore:returnToTerminalView
+  AddProjectMenu, rpc:callRuntimeRpc, open:activateRailDestination, leave:navigateFromRail, restore:returnToTerminalView
 })"""))
     target='app-shell/AppWorkspaceShell.tsx'
     old="""              rail={
@@ -134,7 +138,10 @@ import { memo, Suspense, useCallback, useRef }"""),
         ('              {titlebarMainStrip}\n            </div>',
          '              {titlebarMainStrip}\n              {projectDesk ? <StudioChrome.Way /> : null}\n            </div>'),
         ('        data-studio-focus=', '        data-project-view={projectDesk ? layout.activeView : undefined}\n        data-project-desk={projectDesk ? "" : undefined}\n        data-studio-focus='),
-        ('        {/* Keep the non-workspace titlebar',"""        {projectDesk ? (
+        ('        {/* Keep the non-workspace titlebar',"""        {!layout.workspaceWindowMode && !layout.botWindowMode && studioMain() ? (
+          <StudioChrome.Board fullScreen={layout.isFullScreen} />
+        ) : null}
+        {projectDesk ? (
           <StudioChrome.Band fullScreen={layout.isFullScreen}>
             {layout.appRailVisible ? (
               <AppRail

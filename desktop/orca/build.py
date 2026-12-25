@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 import bundles, native, startup_patch, shell_patch, draft_patch, results_patch, welcome_patch, submission_patch
+import portrait_patch
 
 BASE = Path(__file__).resolve().parent
 PROJECT = BASE.parents[1]
@@ -25,8 +26,8 @@ ASAR_SHA = "5441c6dbce0dbf631f0ea043f696468c44fe553e49d2c79ff221d23cbb4aed95"
 RENDERER = 'out/renderer/assets/App-B9wldr1J.js'
 RUNTIME = 'out/main/main-runtime.js'
 UPDATER = 'out/main/chunks/main-lazy-misc-CQF_Bs76.js'
-MAIN_MODULES = ('bridge.cjs','library.cjs','remote.cjs','session.cjs','quick.cjs','drafts.cjs','planning.cjs','plan-text-rules.json','history.cjs','model-probe.cjs','chat-memory.cjs','chat-title.cjs','template-shelf.cjs')
-STUDIO_CSS = ('assistant.css','shell.css','drafts.css','preferences.css','welcome.css','desk.css','activity.css','proposal.css','folio.css','workspace.css')
+MAIN_MODULES = ('bridge.cjs','library.cjs','remote.cjs','session.cjs','quick.cjs','drafts.cjs','planning.cjs','plan-text-rules.json','history.cjs','task-journal.cjs','model-probe.cjs','chat-memory.cjs','chat-title.cjs','template-shelf.cjs')
+STUDIO_CSS = ('assistant.css','shell.css','drafts.css','preferences.css','welcome.css','desk.css','activity.css','proposal.css','folio.css','workspace.css','task-board.css')
 DOCK='out/renderer/assets/NativeChatView-DEjWY8A6.js'
 
 def sha(data):
@@ -210,6 +211,7 @@ def asar(resources):
     draft_patch.install(read,put)
     submission_patch.install(read,put,once)
     results_patch.install(read,put)
+    portrait_patch.install(read,put,once)
     buf=bytearray()
     def write(node,prefix=''):
         for key,meta in node['files'].items():

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "01",
+    "name": "折光",
+    "role": "统筹",
+    "sha256": "bf25674fc47c4ccb3c385f33218053bca70cdcff8ec6a1126c27c217b8597a23"
+  },
+  {
+    "id": "02",
+    "name": "观澜",
+    "role": "调研",
+    "sha256": "63dad128183d30d874e9875e2bb377e6b4ffbdf5eee6f03b59011f808adbaac6"
+  },
+  {
+    "id": "03",
+    "name": "墨羽",
+    "role": "撰写",
+    "sha256": "fc1cd9cf7f15072450ddf1df77dbf343341f56815a816f39d42ee9391fc64c7e"
+  },
+  {
+    "id": "04",
+    "name": "明鉴",
+    "role": "审校",
+    "sha256": "40e49fdfa9fa90ef2658ceb9570a715dc7522eed9a20325487e1e6098b0427f7"
+  },
+  {
+    "id": "05",
+    "name": "方栈",
+    "role": "编程",
+    "sha256": "9309342441ee57c43f7ef273081a00b77ce00096e920b11cbf558aafd09bee8e"
+  },
+  {
+    "id": "06",
+    "name": "焰音",
+    "role": "创意",
+    "sha256": "a75c0804a9f2f8c62ef0d2982b8b45fc0e8cb4658b64dd3c7ab19786cd2f299c"
+  }
+]

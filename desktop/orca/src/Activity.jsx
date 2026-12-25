@@ -1,4 +1,5 @@
 import {sceneTitle} from './SceneText.js'
+import {liveLabel} from './Workspace.js'
 // One entry per conversation. We never infer whether a worker is alive from
 // its journal. Clicking a row only reveals its own tab and opens a panel.
 export function activityRows(sessions,tabs,status) {
@@ -8,12 +9,12 @@ export function activityRows(sessions,tabs,status) {
     const tab=live.get(row.sessionId)
     const run=row.run?.status==='completed'?null:row.run
     if(!row.tasks&&!row.drafts&&!run)return []
-    const state=status[tab?.id]
-    const working=state==='working'||state==='waiting'||state==='blocked'
+    // A tab can be busy with a different turn after a workflow stopped.
+    const state=tab&&status?.[tab.id]
     const step=run&&(
       run.published?'核对导出':
-      working?'进行中':
-      ({paused:'已暂停',interrupted:'已中断',failed:'未完成'})[run.status]||'进度待确认')
+      ({paused:'已暂停',interrupted:'已中断',failed:'未完成'})[run.status]||
+      liveLabel(state)||'进度待确认')
     return [{...row,run,step,title:tab?.customLabel?.trim()||row.customLabel?.trim()||sceneTitle(row.title)}]
   })
 }
@@ -49,8 +50,20 @@ export function createActivity(React,{Glyph,timeLabel}){
         <button className="sd-icon" title="刷新" aria-label="刷新列表" onClick={refresh} disabled={active||loading}><Glyph name="refresh"/></button>
         <button className="sd-icon" aria-label="关闭接着做" onClick={close}><Glyph name="close"/></button>
       </div>
-      <div className="sa-nav" role="group" aria-label="筛选未完成的对话">
-        {sections.map(([key,title])=><button type="button" key={key} aria-pressed={filter===key} disabled={active}
+      <div className="sa-nav" role="group" aria-label="筛选未完成的对话" onKeyDown={e=>{
+        if(active||e.altKey||e.metaKey||e.ctrlKey||e.nativeEvent.isComposing)return
+        const idx=sections.findIndex(([k])=>k===filter)
+        const next=e.key==='Home'?0:e.key==='End'?sections.length-1:
+          e.key==='ArrowLeft'?(idx+sections.length-1)%sections.length:
+          e.key==='ArrowRight'?(idx+1)%sections.length:null
+        if(next===null)return
+        e.preventDefault()
+        setFilter(sections[next][0])
+        if(list.current)list.current.scrollTop=0
+        e.currentTarget.children[next]?.focus()
+      }}>
+        {sections.map(([key,title])=><button type="button" key={key} aria-pressed={filter===key}
+          disabled={active}
           onClick={()=>{setFilter(key);if(list.current)list.current.scrollTop=0}}>
           {title}{key==='all'&&!!rows.length&&<small>{rows.length}</small>}
         </button>)}

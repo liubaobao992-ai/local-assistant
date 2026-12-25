@@ -22,7 +22,7 @@ RENDERERS = ('NativeChatQueuedMessageRowTools-1FHSmNOE.js','BotSettingsView-CmhF
              'markdown-preview-document-engine-Dle8Fx6Q.js')
 PATHS = [CHUNK+x for x in ASSETS]+[WEB+x for x in RENDERERS]
 SPEC = """{agent:'studio-local',command:w.resolve(__dirname,'../../../../bin/studio-local'),
-ignoreAgentCommandSetting:true,args:()=>['--acp'],env:{},dialect:{linksFileMentions:true},loginCommand:[],
+ignoreAgentCommandSetting:true,args:()=>['--acp'],env:{},dialect:{linksFileMentions:true,requestEndsWithPrompt:method=>method==='session/request_permission'},loginCommand:[],
 account:Mw('STUDIO_ACCOUNT_HOME',()=>w.join(n.Hy(),'LocalAssistant','Native')),
 installDirectories:()=>[],modelDiscovery:{kind:'command',args:['--list-models'],parse:Zkr,
 listingNamesConfiguredModel:false},directBridgedMcp:true,modelConfigFiles:()=>[w.join(n.Hy(),'LocalAssistant','teams-revision')],instructions:Ydr,transcriptImport:null,
@@ -137,7 +137,10 @@ import { parseQoderCnModelListing, QODER_CN_LAUNCH_SPEC }"""),
     ignoreAgentCommandSetting: true,
     args: () => ['--acp'],
     env: {},
-    dialect: { linksFileMentions: true },
+    dialect: {
+      linksFileMentions: true,
+      requestEndsWithPrompt: (method: string) => method === 'session/request_permission'
+    },
     loginCommand: [],
     account: directoryAccountBinding('STUDIO_ACCOUNT_HOME', () => join(getProfileUserDataPath(), 'LocalAssistant', 'Native')),
     installDirectories: () => [],
@@ -300,6 +303,8 @@ def simplify_chinese(text):
         if key=='placeholder' and value=='随心输入，@ 引用文件，/ 使用命令':
             return '说说想完成的事，也可以拖入文件或用 @ 选择'
         if value=='选择聊天的外观和行为方式':return '管理本地助手、启动方式与聊天外观'
+        if key in ('stoppedRestart_one','stoppedRestart_other'):
+            value=value.replace('Orca 关闭时有','上次退出时有')
         if value=='新建智能体':return '新建对话'
         if value=='智能体' and key in ('agent','agents','b49abbd2f7','8afa676615','fc0268e4ed','024bd95089'):
             return '模型服务'

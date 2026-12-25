@@ -83,26 +83,44 @@ export function createProposal(React){
     },[active,view?.phase,gate])
     const phase=view?.phase
     useEffect(()=>{
-      if(!active||!simple||!ctx)return
+      if(!active||!ctx)return
       const status=working||phase==='sending'?'进行中':phase==='planning'?'准备分工':
         phase==='ready'?'等你确认':phase==='clarify'?'待补充':''
       if(!status)return
-      const change=label=>window.dispatchEvent(new window.CustomEvent('studio-plan-state',{detail:{id:ctx.id,label}}))
+      const change=label=>window.dispatchEvent(new window.CustomEvent('studio-plan-state',{
+        detail:{id:ctx.id,label,...(label&&view&&label!=='进行中'?{
+          workspaceId:transport.worktreeId,profileKey:ctx.profileKey,title:view.outcome,question:view.question,intent:gate.previewIntent(),
+          steps:view.steps?.map(({name,role})=>({name,role}))
+        }:{})}
+      }))
       const refresh=()=>change(status)
       refresh()
       window.addEventListener('studio-check-plan',refresh)
       return ()=>{window.removeEventListener('studio-check-plan',refresh);change('')}
-    },[active,ctx?.id,phase,simple,working])
+    },[active,ctx?.id,phase,simple,working,view?.steps,view?.question,view?.outcome,ctx?.profileKey,transport?.worktreeId])
     useEffect(()=>{
       if(!active||!view)return
       const key=e=>{
-        if(e.defaultPrevented||e.key!=='Escape'||e.isComposing||e.keyCode===229||
-          document.querySelector('dialog[open]')||e.target.closest?.('.local-pop,[role=listbox],[role=menu]')||
+        if(e.defaultPrevented||e.isComposing||e.keyCode===229||
+          document.querySelector('dialog[open],.tb-root')||e.target.closest?.('.local-pop,[role=listbox],[role=menu]')||
           info.current.composerRef.current?.isComposing?.()||
           e.target.closest?.('[data-native-chat-root]')?.querySelector('[role=listbox],.local-strip [aria-expanded=true]'))return
-        if(view.phase==='sending'||view.submitting)return
+        if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key==='Enter'&&!e.repeat){
+          if(view.phase==='ready'&&!view.editing&&view.steps?.length>1&&view.resolved&&!view.sourceError&&!view.submitting&&
+            view.steps.every(r=>r.name.trim()&&r.role.trim())&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
+            e.preventDefault()
+            e.stopPropagation()
+            gate.submit()
+          }
+          return
+        }
+        if(e.key!=='Escape'||view.phase==='sending'||view.submitting)return
         e.preventDefault()
         e.stopPropagation()
+        if(view.phase==='ready'&&view.editing&&view.steps?.every(r=>r.name.trim()&&r.role.trim())){
+          gate.patch({editing:false,error:''})
+          return
+        }
         gate.cancel()
       }
       // The native editor consumes Escape at the target. Intercept only the
@@ -322,7 +340,7 @@ export function createProposal(React){
         {offline&&!v.sourceError&&<button type="button" disabled={waiting} className="sp-primary" onClick={flow.reconnect}>
           {v.checking?'正在检查…':'重新检查连接'}</button>}
         {offline&&!v.editing&&connection}
-        {ready&&!offline&&!single&&!v.sourceError&&<button type="button" className="sp-primary" disabled={waiting||!usable} onClick={()=>submit()}>
+        {ready&&!offline&&!single&&!v.sourceError&&<button type="button" className="sp-primary" data-shortcut="⌘↵" aria-keyshortcuts="Meta+Enter" title="按此分工开始（⌘↵）" disabled={waiting||!usable} onClick={()=>submit()}>
           {v.submitting?'正在提交…':'按此分工开始'}<SymbolIcon name="go"/></button>}
         {save&&<button type="button" className="sp-primary" disabled={waiting||!usable} onClick={flow.save}>保存分工</button>}
         {ready&&!single&&!v.sourceError&&<button type="button" disabled={waiting||v.editing&&!usable} onClick={()=>patch({editing:!v.editing,error:''})}>

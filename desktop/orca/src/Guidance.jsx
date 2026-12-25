@@ -75,37 +75,79 @@ export function createGuidance(React,{Window,Glyph}){
   function Guide({close,start}){
     const [current,setCurrent]=useState(lessons[0])
     const [detail,setDetail]=useState(false)
-    const menu=useRef(null),head=useRef(null)
+    const [query,setQuery]=useState('')
+    const menu=useRef(null),head=useRef(null),searchRef=useRef(null),listRef=useRef(null)
+    const filter=query.trim().toLowerCase()
+    const visible=filter?lessons.filter(row=>
+      (row.title+' '+row.path+' '+row.intro+' '+row.steps.join(' ')).toLowerCase().includes(filter)):lessons
+    const active=visible.includes(current)?current:(visible[0]||current)
     function show(row){setDetail(true);setCurrent(row)}
     function back(){setDetail(false);requestAnimationFrame(()=>menu.current?.querySelector('[aria-current=true]')?.focus())}
     useLayoutEffect(()=>{
-      if(detail){head.current?.focus({preventScroll:true});if(head.current)head.current.parentElement.scrollTop=0}
-    },[current,detail])
-    return <Window type="guide" title="使用指南" close={close} escape={()=>detail&&!menu.current?.offsetWidth?back():close()}>
+      if(detail&&!menu.current?.offsetWidth)head.current?.focus({preventScroll:true})
+      if(head.current)head.current.parentElement.scrollTop=0
+    },[active,detail])
+    return <Window type="guide" title="使用指南" close={close} escape={()=>{
+      if(query&&document.activeElement===searchRef.current){setQuery('');return}
+      if(detail&&!menu.current?.offsetWidth)back();else close()
+    }}>
       <div className="sd-heading">
         {detail&&<button className="sd-icon sd-small-only" aria-label="返回指南目录" onClick={back}><Glyph name="left"/></button>}
-        <h2>使用指南</h2><span className="sd-gap"/>
-        <button className="sd-icon" aria-label="关闭使用指南" onClick={close}><Glyph name="close" size={19}/></button>
+        <Glyph name="book" size={18}/><h2>使用指南</h2><span className="sd-gap"/>
+        <button className="sd-icon" aria-label="关闭使用指南" onClick={close}><Glyph name="close" size={18}/></button>
       </div>
       <div className="sd-library" data-detail={detail}>
-        <aside ref={menu}>
-          <div className="sd-index scrollbar-sleek">
-            {lessons.map(row=><button key={row.id} type="button" data-guide={row.id} data-autofocus={row===lessons[0]}
-              aria-current={row===current?'true':undefined} onClick={()=>show(row)}>
+        <aside ref={menu} aria-label="指南目录">
+          <label className="sd-search"><Glyph name="search"/>
+            <input ref={searchRef} type="search" aria-label="查找使用指南" placeholder="查找指南或操作" value={query}
+              onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
+                if(e.nativeEvent.isComposing)return
+                if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();setQuery('')}
+                if(e.key==='Enter'&&visible.length){e.preventDefault();show(visible[0])}
+                if(e.key==='ArrowDown'){e.preventDefault();(listRef.current?.querySelector('[aria-current=true]')||listRef.current?.querySelector('[data-guide]'))?.focus()}
+              }}/>
+          </label>
+          <div className="sd-index scrollbar-sleek" ref={listRef} onKeyDown={e=>{
+            if(!['ArrowUp','ArrowDown'].includes(e.key)||e.nativeEvent.isComposing)return
+            const els=[...e.currentTarget.querySelectorAll('[data-guide]')]
+            const idx=els.indexOf(e.target)
+            if(idx<0)return
+            e.preventDefault()
+            if(e.key==='ArrowUp'&&idx===0)searchRef.current?.focus()
+            else{
+              const nextIdx=Math.max(0,Math.min(els.length-1,idx+(e.key==='ArrowDown'?1:-1)))
+              els[nextIdx]?.focus()
+              if(visible[nextIdx])setCurrent(visible[nextIdx])
+            }
+          }}>
+            {!visible.length&&<p>没有匹配的指南。</p>}
+            {filter?visible.map(row=><button key={row.id} type="button" data-guide={row.id} data-autofocus={row===lessons[0]}
+              tabIndex={row===active?0:-1} aria-current={row===active?'true':undefined} onClick={()=>show(row)}>
               <Glyph name={row.icon}/><span>{row.title}</span>
-            </button>)}
+            </button>):[
+              ['分工与协作',['plan','review','crew']],
+              ['核对与整理',['proof','excerpt','notes','drafts']],
+              ['模板与本机模型',['sheet','compare','gallery','teams']]
+            ].map(([groupTitle,ids])=>{
+              const items=ids.map(id=>visible.find(r=>r.id===id)).filter(Boolean)
+              return items.length?<section key={groupTitle}><h3>{groupTitle}</h3>
+                {items.map(row=><button key={row.id} type="button" data-guide={row.id} data-autofocus={row===lessons[0]}
+                  tabIndex={row===active?0:-1} aria-current={row===active?'true':undefined} onClick={()=>show(row)}>
+                  <Glyph name={row.icon}/><span>{row.title}</span>
+                </button>)}</section>:null
+            })}
           </div>
         </aside>
         <div className="sd-detail">
           <div className="sd-flow scrollbar-sleek">
-            <h3 ref={head} tabIndex={-1}>{current.title}</h3>
-            <p className="sd-guide-path">{current.path}</p>
-            <p>{current.intro}</p>
-            <ol>{current.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
-            <p className="sd-guide-note">{current.note}</p>
+            <h3 ref={head} tabIndex={-1}>{active.title}</h3>
+            <p className="sd-guide-path">{active.path}</p>
+            <p>{active.intro}</p>
+            <ol>{active.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
+            <p className="sd-guide-note">{active.note}</p>
           </div>
           <div className="sd-footer"><small>不会自动发送</small><span className="sd-gap"/>
-            <button className="sd-primary" onClick={()=>start(current.id)}>{current.cta}<Glyph name="arrow"/></button>
+            <button className="sd-primary" onClick={()=>start(active.id)}>{active.cta}<Glyph name="arrow"/></button>
           </div>
         </div>
       </div>

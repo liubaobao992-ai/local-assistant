@@ -310,6 +310,14 @@ class NativeAgent(unittest.TestCase):
         p.ask=lambda _:False
         with self.assertRaises(ValueError):p.attachments(block(f))
 
+    def test_invalid_lookup_is_not_a_successful_execution(self):
+        p=self.provider
+        with patch.object(p,'read_context'):
+            p.prompt(38,{'prompt':[{'type':'text','text':'/出处 位置'}]})
+        self.assertEqual(self.out[-1]['id'],38)
+        self.assertIn('请用 @',self.out[-1]['error']['message'])
+        self.assertFalse(p.history)
+
     def test_stop_while_waiting(self):
         p=self.provider
         p.handle({"id":3,"method":"session/prompt","params":{"sessionId":self.session,

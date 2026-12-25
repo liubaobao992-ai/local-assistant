@@ -704,3 +704,44 @@ test('inline prediction previews my current task without inserting an example or
   assert.ok(button('换一句'))
   assert.deepEqual(calls,['mine','edit'])
 })
+
+test('分工详情只在预览有效时显示本轮意图，在任务首页按 Escape 不取消分工',async t=>{
+  const fx=await fixture(t)
+  const events=[]
+  const change=e=>events.push(e.detail)
+  window.addEventListener('studio-plan-state',change)
+  const board=document.createElement('div')
+  board.className='tb-root'
+  t.after(()=>{board.remove();window.removeEventListener('studio-plan-state',change)})
+  await fx.send()
+  document.body.appendChild(board)
+  await act(async()=>board.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})))
+  assert.ok(q('.sp-card'))
+  assert.equal(events.at(-1).intent,demand)
+  assert.equal(events.at(-1).steps.length,3)
+  assert.deepEqual(fx.calls,[])
+  board.remove()
+  await click('取消')
+  assert.equal(events.at(-1).label,'')
+  assert.equal(events.at(-1).intent,undefined)
+})
+
+test('分工确认单支持 ⌘↵ 一键开始并避让输入法，调整分工时按 Escape 先退出步骤编辑态',async t=>{
+  const fx=await fixture(t)
+  await fx.send()
+  assert.equal(button('按此分工开始').getAttribute('data-shortcut'),'⌘↵')
+  await act(async()=>window.dispatchEvent(new window.KeyboardEvent('keydown',
+    {key:'Enter',metaKey:true,isComposing:true,bubbles:true,cancelable:true})))
+  assert.equal(fx.calls.filter(r=>r.action==='confirmPlan').length,0)
+  await click('调整分工')
+  assert.ok(q('.sp-editor'))
+  await act(async()=>window.dispatchEvent(new window.KeyboardEvent('keydown',
+    {key:'Escape',bubbles:true,cancelable:true})))
+  assert.ok(q('.sp-card'))
+  assert.equal(q('.sp-editor'),null)
+  await act(async()=>window.dispatchEvent(new window.KeyboardEvent('keydown',
+    {key:'Enter',metaKey:true,bubbles:true,cancelable:true})))
+  assert.equal(fx.calls.filter(r=>r.action==='confirmPlan').length,1)
+  const receipt=await fx.store.returned
+  await act(async()=>receipt.settled(true))
+})

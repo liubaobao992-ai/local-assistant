@@ -4,25 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>本地助手 — 先分工再办的 Mac 本机工作台</title>
-  <meta name="description" content="在 Apple 芯片 Mac 上用日常话交代任务，先在暖纸分工单上核对职责与顺序，再由本机模型分步完成并查验算式与文件出处。MIT 开源。">
+  <meta name="description" content="面向 Apple 芯片 Mac 的本机优先多 Bot 智能工作台（v2.0 灵动空间液态玻璃版）。跨项目追踪任务进展并按三步确认舱逐项确认，先核对分工与操作范围，再由本机或专属 Bot 模型分步交付。MIT 开源。">
   <link rel="icon" type="image/png" href="./assets/app-icon.png">
   <style>
     :root {
-      --paper: #f3f6f4;
-      --mist: #e5eeea;
+      --paper: #f4f6fa;
+      --mist: #e6ecf5;
       --sheet: #ffffff;
-      --pine: #103d37;
-      --deep: #152d29;
-      --jade: #106c5d;
-      --mint: #a9ecd2;
-      --pale: #d5eae4;
-      --ink: #152d29;
-      --muted: #465854;
-      --pale-muted: #b5cfc8;
+      --observatory: #121b30;
+      --deep: #0b1120;
+      --cerulean: #0f629c;
+      --starlight: #b9deff;
+      --brass: #f3ba63;
+      --pale: #dce6f7;
+      --ink: #141f35;
+      --muted: #4a5d79;
+      --pale-muted: #9eb3d1;
 
       --font-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 
-      --size-display: clamp(44px, 8.2vw, 118px);
+      --size-display: clamp(44px, 6.4vw, 96px);
       --size-title: clamp(24px, 2.8vw, 40px);
       --size-lead: clamp(19px, 1.5vw, 22px);
       --size-body: 17px;
@@ -37,13 +38,44 @@
 
     html {
       scroll-behavior: smooth;
-      background: var(--pine);
+      background: var(--observatory);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 17px;
       line-height: 1.58;
+      scrollbar-color: #4a5d79 #121b30;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--observatory);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #4a5d79;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6881a3;
+    }
+
+    .live-input::-webkit-scrollbar,
+    .code-panel pre::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .live-input::-webkit-scrollbar-track {
+      background: var(--mist);
+    }
+
+    .code-panel pre::-webkit-scrollbar-track {
+      background: var(--deep);
     }
 
     body {
@@ -54,8 +86,8 @@
     }
 
     ::selection {
-      background: var(--mint);
-      color: var(--pine);
+      background: var(--starlight);
+      color: var(--observatory);
     }
 
     img {
@@ -77,29 +109,28 @@
     }
 
     :focus-visible {
-      outline: 2px solid var(--mint);
+      outline: 2px solid var(--starlight);
       outline-offset: 3px;
     }
 
     [data-chapter="paper"] :focus-visible,
     [data-chapter="mist"] :focus-visible {
-      outline-color: var(--jade);
+      outline-color: var(--cerulean);
     }
 
     .frame {
       width: 100%;
       margin: 0 auto;
-      padding-inline: var(--gutter);
     }
 
-    /* Fixed chapter-synced corner bar (Motion: Colour by chapter) */
+    /* Fixed chapter-synced corner bar */
     .chapter-bar {
       position: fixed;
       inset: 0 0 auto 0;
       z-index: 40;
-      padding-block: 16px;
+      padding: 16px var(--gutter);
       color: var(--pale);
-      background: var(--pine);
+      background: var(--observatory);
       transition: color 300ms ease, background-color 300ms ease;
     }
 
@@ -113,8 +144,8 @@
       color: var(--ink);
     }
 
-    .chapter-bar[data-surface="jade"] {
-      background: var(--jade);
+    .chapter-bar[data-surface="cerulean"] {
+      background: var(--cerulean);
       color: var(--paper);
     }
 
@@ -175,8 +206,8 @@
       min-height: 46px;
       padding: 10px 20px;
       border: 0;
-      background: var(--mint);
-      color: var(--pine);
+      background: var(--starlight);
+      color: var(--observatory);
       font-size: var(--size-body);
       font-weight: 600;
       text-decoration: none;
@@ -186,7 +217,7 @@
 
     .chapter-bar[data-surface="paper"] .btn-flat,
     .chapter-bar[data-surface="mist"] .btn-flat {
-      background: var(--jade);
+      background: var(--cerulean);
       color: var(--paper);
     }
 
@@ -198,21 +229,13 @@
       transform: translateY(0);
     }
 
-    .btn-jade {
-      background: var(--jade);
-      color: var(--paper);
-    }
-
-    .btn-jade:hover {
-      background: var(--pine);
-    }
-
-    /* Hero — Colour field, two-ink statement */
+    /* Hero — Night Observatory colour field, two-ink statement */
     .hero {
-      background: var(--pine);
+      background: var(--observatory);
       color: var(--pale);
       min-height: 92svh;
-      padding: 108px 0 56px;
+      padding: 108px 36px 56px;
+      padding-inline: var(--gutter);
       display: flex;
       align-items: center;
     }
@@ -243,9 +266,9 @@
       color: var(--pale);
     }
 
-    .hero-line-mint {
+    .hero-line-star {
       display: block;
-      color: var(--mint);
+      color: var(--starlight);
     }
 
     .hero-visual {
@@ -297,7 +320,7 @@
     .chapter-paper {
       background: var(--paper);
       color: var(--ink);
-      padding: 144px 0;
+      padding: 144px var(--gutter);
     }
 
     .section-head {
@@ -317,6 +340,7 @@
       display: flex;
       align-items: center;
       background: var(--sheet);
+      border-left: 3px solid var(--cerulean);
       padding: 16px 22px;
     }
 
@@ -333,7 +357,7 @@
       margin: 0;
       white-space: nowrap;
       overflow-x: auto;
-      caret-color: var(--jade);
+      caret-color: var(--cerulean);
     }
 
     .live-input:focus {
@@ -341,7 +365,7 @@
     }
 
     .live-input-wrap:focus-within {
-      outline: 2px solid var(--jade);
+      outline: 2px solid var(--cerulean);
       outline-offset: 2px;
     }
 
@@ -358,7 +382,7 @@
       color: var(--ink);
       padding: 26px;
       border-radius: 16px;
-      border: 1px solid rgba(21, 45, 41, 0.14);
+      border: 1px solid rgba(20, 31, 53, 0.14);
     }
 
     .proposal-ui-head {
@@ -379,8 +403,8 @@
 
     .proposal-ui-mode {
       font-size: var(--size-note);
-      color: var(--jade);
-      background: rgba(16, 108, 93, 0.1);
+      color: var(--cerulean);
+      background: rgba(15, 98, 156, 0.1);
       padding: 4px 10px;
       border-radius: 8px;
       white-space: nowrap;
@@ -407,8 +431,8 @@
       place-items: center;
       width: 26px;
       height: 26px;
-      background: rgba(16, 108, 93, 0.12);
-      color: var(--jade);
+      background: rgba(15, 98, 156, 0.11);
+      color: var(--cerulean);
       font-size: var(--size-note);
       font-weight: 600;
       border-radius: 8px;
@@ -441,7 +465,7 @@
     }
 
     .proposal-ui-primary {
-      background: var(--jade);
+      background: var(--cerulean);
       color: var(--paper);
       border: 0;
       border-radius: 8px;
@@ -483,7 +507,7 @@
 
     .preset-btn:hover,
     .preset-btn[aria-pressed="true"] {
-      background: var(--jade);
+      background: var(--cerulean);
       color: var(--paper);
     }
 
@@ -492,6 +516,7 @@
     }
 
     .showcase-photo {
+      margin: 0;
       background: var(--mist);
       padding: 16px;
     }
@@ -502,11 +527,12 @@
       color: var(--muted);
     }
 
-    /* Section 2: features — Capabilities as a menu */
+    /* Section 2: capabilities — Ephemeris almanac table plate */
     .chapter-mist {
       background: var(--mist);
       color: var(--ink);
-      padding: 144px 0;
+      padding: 144px 36px;
+      padding-inline: var(--gutter);
     }
 
     .menu-layout {
@@ -518,11 +544,8 @@
 
     .menu-sheet {
       background: var(--sheet);
-      padding: 52px 40px;
-      clip-path: polygon(
-        0% 10px, 4% 0%, 8% 10px, 12% 0%, 16% 10px, 20% 0%, 24% 10px, 28% 0%, 32% 10px, 36% 0%, 40% 10px, 44% 0%, 48% 10px, 52% 0%, 56% 10px, 60% 0%, 64% 10px, 68% 0%, 72% 10px, 76% 0%, 80% 10px, 84% 0%, 88% 10px, 92% 0%, 96% 10px, 100% 0%,
-        100% calc(100% - 10px), 96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%, 76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px), 56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%, 36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px), 16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0% 100%
-      );
+      border-top: 3px solid var(--cerulean);
+      padding: 48px 40px;
     }
 
     .menu-sheet h2 {
@@ -544,7 +567,7 @@
       padding: 28px 0 12px;
       font-size: var(--size-lead);
       font-weight: 600;
-      color: var(--jade);
+      color: var(--cerulean);
     }
 
     .menu-table tbody:first-of-type th[colspan] {
@@ -554,7 +577,7 @@
     .menu-table td {
       vertical-align: baseline;
       padding: 12px 0;
-      border-bottom: 2px dotted rgba(21, 45, 41, 0.22);
+      border-bottom: 1px dashed rgba(20, 31, 53, 0.22);
     }
 
     .menu-name {
@@ -598,7 +621,7 @@
       color: var(--muted);
     }
 
-    /* Section 3: how-it-works — Call and response column */
+    /* Section 3: workflow — Meridian-indexed call and response column */
     .exchange-grid {
       display: grid;
       grid-template-columns: 7fr 5fr;
@@ -614,6 +637,18 @@
     .exchange-item {
       display: grid;
       gap: 16px;
+      padding-left: 22px;
+      border-left: 2px solid rgba(15, 98, 156, 0.36);
+    }
+
+    .exchange-item:nth-child(2) {
+      border-left-style: double;
+      border-left-width: 4px;
+      border-left-color: var(--cerulean);
+    }
+
+    .exchange-item:nth-child(3) {
+      border-left-style: dashed;
     }
 
     .exchange-lead {
@@ -631,7 +666,7 @@
     }
 
     .response-box {
-      margin-left: 44px;
+      margin-left: 36px;
       background: var(--sheet);
       padding: 20px;
       font-size: var(--size-body);
@@ -641,7 +676,7 @@
     .response-box strong {
       display: block;
       margin-bottom: 6px;
-      color: var(--jade);
+      color: var(--cerulean);
     }
 
     .exchange-photos {
@@ -661,14 +696,15 @@
       color: var(--muted);
     }
 
-    /* Section 4: pricing — One plan as a sentence */
-    .chapter-pine {
-      background: var(--pine);
+    /* Section 4: open-source — One plan as a sentence */
+    .chapter-observatory {
+      background: var(--observatory);
       color: var(--pale);
-      padding: 148px 0;
+      padding: 148px 36px;
+      padding-inline: var(--gutter);
     }
 
-    .chapter-pine h2 {
+    .chapter-observatory h2 {
       margin: 0 0 28px;
       font-size: var(--size-title);
       font-weight: 600;
@@ -688,9 +724,9 @@
 
     .offer-chip {
       display: inline-block;
-      background: var(--mint);
-      color: var(--pine);
-      padding: 0 0.22em;
+      background: var(--brass);
+      color: var(--observatory);
+      padding: 0 0.24em;
       margin-inline: 0.08em;
     }
 
@@ -710,7 +746,35 @@
       max-width: 36ch;
     }
 
+    .ephemeris-specs {
+      margin: 0 0 28px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 24px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ephemeris-specs div {
+      background: var(--deep);
+      padding: 12px 14px;
+    }
+
+    .ephemeris-specs dt {
+      font-size: var(--size-note);
+      color: var(--pale-muted);
+      margin-bottom: 2px;
+    }
+
+    .ephemeris-specs dd {
+      margin: 0;
+      font-size: var(--size-body);
+      font-weight: 600;
+      color: var(--pale);
+    }
+
     .code-panel {
+      min-width: 0;
       background: var(--deep);
       padding: 22px;
       color: var(--pale);
@@ -730,16 +794,16 @@
       min-height: 36px;
       padding: 6px 14px;
       border: 0;
-      background: var(--jade);
+      background: var(--cerulean);
       color: var(--paper);
       font-size: var(--size-note);
       cursor: pointer;
-      transition: background-color 180ms ease;
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     .copy-code-btn:hover {
-      background: var(--mint);
-      color: var(--pine);
+      background: var(--starlight);
+      color: var(--observatory);
     }
 
     .code-panel pre {
@@ -750,30 +814,29 @@
       color: var(--pale);
     }
 
-    /* Section 5: cta — One word is the button */
+    /* Section 5: cta — Full-band meridian launch plate */
     .cta-band {
-      background: var(--jade);
-      color: var(--paper);
       padding: 0;
     }
 
     .cta-band-link {
       display: block;
-      min-height: 54svh;
-      padding-block: 48px 36px;
+      min-height: 64svh;
+      padding: 124px var(--gutter) 72px;
+      background: var(--cerulean);
+      color: var(--paper);
       text-decoration: none;
-      color: inherit;
       transition: background-color 220ms ease, color 220ms ease;
     }
 
     .cta-band-link:hover,
     .cta-band-link:focus-visible {
-      background: var(--mint);
-      color: var(--pine);
+      background: var(--starlight);
+      color: var(--observatory);
     }
 
     .cta-band-inner {
-      min-height: calc(54svh - 84px);
+      min-height: calc(64svh - 196px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -813,17 +876,21 @@
 
     .cta-giant {
       display: block;
-      font-size: clamp(56px, 13vw, 184px);
+      font-size: clamp(44px, 6.2vw, 92px);
       font-weight: 600;
-      line-height: 0.9;
-      letter-spacing: -0.04em;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
     }
 
     /* Footer — Name first, places under it */
     .site-footer {
       background: var(--deep);
       color: var(--pale);
-      padding: 72px 0 40px;
+      min-height: 92svh;
+      padding: 112px var(--gutter) 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       overflow: hidden;
     }
 
@@ -855,7 +922,7 @@
     .footer-places a {
       font-size: var(--size-lead);
       font-weight: 600;
-      color: var(--mint);
+      color: var(--starlight);
       text-decoration: none;
       transition: opacity 180ms ease;
     }
@@ -905,16 +972,9 @@
       color: var(--pale-muted);
     }
 
-    /* Entrance motion layer */
-    .js-motion .reveal {
-      opacity: 0.001;
-      transform: translateY(22px);
-      transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .reveal.is-in {
-      opacity: 1;
-      transform: translateY(0);
+    [data-plate] {
+      will-change: transform;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (max-width: 960px) {
@@ -933,8 +993,9 @@
 
       .chapter-paper,
       .chapter-mist,
-      .chapter-pine {
-        padding: 96px 0;
+      .chapter-observatory {
+        padding: 96px 24px;
+        padding-inline: var(--gutter);
       }
     }
 
@@ -944,7 +1005,8 @@
       }
 
       .hero {
-        padding: 104px 0 48px;
+        padding: 104px 20px 48px;
+        padding-inline: var(--gutter);
         min-height: auto;
       }
 
@@ -960,7 +1022,8 @@
         grid-column: 2;
       }
 
-      .footer-cols {
+      .footer-cols,
+      .ephemeris-specs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
@@ -980,19 +1043,18 @@
       .cta-band-link,
       .cta-arrow,
       .hero-visual img,
-      .js-motion .reveal {
+      [data-plate] {
         transition: none !important;
         transform: none !important;
-        opacity: 1 !important;
       }
     }
   </style>
 </head>
 <body>
-  <header class="chapter-bar" data-surface="pine">
+  <header class="chapter-bar" data-surface="observatory">
     <div class="frame chapter-bar-inner">
       <a class="brand-link" href="#top">
-        <img src="./assets/app-icon.png" width="56" height="56" alt="本地助手折纸飞鸟应用图标">
+        <img src="./assets/app-icon.png" width="56" height="56" alt="本地助手折角对勾应用图标">
         <span>本地助手</span>
       </a>
       <div class="nav-row">
@@ -1008,23 +1070,23 @@
   </header>
 
   <main id="top">
-    <section class="hero" data-chapter="pine">
+    <section class="hero" data-chapter="observatory">
       <div class="frame hero-grid">
         <div class="hero-copy">
           <h1 class="reveal">
             <span class="hero-line-pale">本地助手</span>
-            <span class="hero-line-mint">先分工再办。</span>
+            <span class="hero-line-star">先分工再办。</span>
           </h1>
           <div class="hero-aside reveal">
-            <p>面向 Apple 芯片 Mac 的本机智能工作台。用日常话交代多件事，应用先在暖纸分工单列出职责与顺序，确认后分步执行并核对算式与出处。</p>
+            <p>面向 Apple 芯片 Mac 的本机智能工作台。跨项目观测全部任务进展，先核对职责顺序与文件范围，再由本机模型分步交付并查验算式出处。</p>
             <div class="hero-actions">
               <a class="btn-flat" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">下载 DMG 安装包</a>
               <a class="link-plain" href="https://github.com/liubaobao992-ai/local-assistant">查看 GitHub 源码</a>
             </div>
           </div>
         </div>
-        <div class="hero-visual reveal">
-          <img id="hero-shot" src="./assets/workspace-paper.png" width="1440" height="900" alt="本地助手在暖纸工作区中的项目导航与任务输入框界面">
+        <div class="hero-visual">
+          <img id="hero-shot" data-plate src="./assets/taskboard-light.png" width="1440" height="900" alt="本地助手跨项目任务清单与右侧三步悬浮液态玻璃确认舱">
         </div>
       </div>
     </section>
@@ -1068,14 +1130,14 @@
             </ol>
             <div class="proposal-ui-proof" id="plan-proof">程序校验：32 + 18 + 10 = 60 本，上限 15 本，最少 4 格。未读取外部文件。</div>
             <div class="proposal-ui-bar">
-              <button type="button" class="proposal-ui-primary" id="plan-flip">切换深浅界面预览</button>
+              <button type="button" class="proposal-ui-primary" id="plan-flip">切换深色清单与分工单</button>
               <button type="button" class="proposal-ui-ghost" id="plan-reset">恢复默认示例</button>
             </div>
           </div>
 
-          <figure class="showcase-photo reveal">
-            <img id="preview-shot" src="./assets/workspace-night.png" width="1260" height="814" alt="本地助手深色主题下的松绿顶栏与项目对话工作台">
-            <figcaption id="preview-caption">深色主题与浅色暖纸共享同一套松绿顶栏、项目路径与按需分工入口。</figcaption>
+          <figure class="showcase-photo">
+            <img id="preview-shot" data-plate src="./assets/taskboard-dark.png" width="1440" height="900" alt="本地助手黑曜极光暗色主题下的跨项目任务清单与三步悬浮确认舱">
+            <figcaption id="preview-caption">冰晶晨雾亮色与黑曜极光暗色共享 8 套双色渐变极光主题与右侧三步悬浮确认舱。</figcaption>
           </figure>
         </div>
       </div>
@@ -1087,7 +1149,14 @@
           <h2>本机能力单</h2>
           <table class="menu-table">
             <tbody>
-              <tr><th colspan="2">日常对话与核算</th></tr>
+              <tr><th colspan="2">跨项目观测与日常核算</th></tr>
+              <tr>
+                <td>
+                  <span class="menu-name">跨项目任务清单与逐项确认</span>
+                  <span class="menu-desc">按「等我确认、进行中、需处理、已完成」汇总各目录进展，一次决定只对应当前请求。</span>
+                </td>
+                <td class="menu-val">三步确认舱</td>
+              </tr>
               <tr>
                 <td>
                   <span class="menu-name">零延迟分工预判</span>
@@ -1138,13 +1207,13 @@
         </div>
 
         <div class="menu-gallery">
-          <figure class="shot-block reveal">
-            <img src="./assets/workspace-find.png" width="1280" height="800" alt="按用途搜索工作区功能与已打开页面的查找面板">
-            <figcaption>记不住菜单位置时，点顶栏查找功能即可按日常用途直达 45 项工具与已打开页面。</figcaption>
+          <figure class="shot-block">
+            <img data-plate src="./assets/workspace-paper.png" width="1440" height="900" alt="完整项目工作区的夜空靛蓝顶栏、项目侧栏与按需分工输入框">
+            <figcaption>完整项目工作区保留项目目录、Git 分支、已打开页面与本机分工入口，一键切回日常对话或所有任务。</figcaption>
           </figure>
-          <figure class="shot-block reveal">
-            <img src="./mission-control.png" width="1440" height="900" loading="lazy" alt="四列全局任务看板与隔离分支验收界面">
-            <figcaption>全局任务看板集中追踪待办、隔离分支进度、测试门禁回执与人工签收状态。</figcaption>
+          <figure class="shot-block">
+            <img data-plate src="./assets/workspace-find.png" width="1280" height="800" loading="lazy" alt="按用途搜索工作区功能与已打开页面的查找面板">
+            <figcaption>记不住菜单位置时，点顶栏「查找功能」即可按日常用途直达项目工具、历史记录与已打开页面。</figcaption>
           </figure>
         </div>
       </div>
@@ -1165,8 +1234,8 @@
             </article>
 
             <article class="exchange-item reveal">
-              <p class="exchange-lead">再按顺序逐步执行，随时回看每一步的过程原稿。</p>
-              <div class="call-box">操作：调整角色职责顺序，点击「按此分工开始」，完成后打开「查看步数记录」。</div>
+              <p class="exchange-lead">再在跨项目任务清单中追踪进度，随时回看每一步的过程原稿。</p>
+              <div class="call-box">操作：调整角色职责顺序，点击「按此分工开始」，或在「所有任务」逐项核对读取范围与有效时限。</div>
               <div class="response-box">
                 <strong>本机响应 · 保留算式与中间依据</strong>
                 同一本机模型按确认职责依次交付，最后一步汇总全部要求；常用的分工职责可另存为模板或固定团队。
@@ -1184,20 +1253,20 @@
           </div>
 
           <div class="exchange-photos">
-            <figure class="reveal">
-              <img src="./assets/workspace-editor.png" width="600" height="400" loading="lazy" alt="在项目编辑器中打开活动流程文本并一键带入新对话提问">
-              <figcaption>浏览本机文件时点顶栏「用文件提问」，即可带着引用打开新对话，原文件与分屏保持不变。</figcaption>
+            <figure>
+              <img data-plate src="./assets/workspace-lookup.png" width="760" height="480" loading="lazy" alt="打开场地确认回函后，工作区顶栏并排显示用文件提问和查原文">
+              <figcaption>记得关键词就点「查原文」，允许读取后直接看原句和行号，无需等待模型；需要归纳时点「用文件提问」。</figcaption>
             </figure>
-            <figure class="reveal">
-              <img src="./assets/workspace-settings.png" width="1310" height="824" loading="lazy" alt="本地助手集成设置与 MCP 服务器管理界面">
-              <figcaption>完整工作区内置 MCP 服务器、计算机辅助控制、技能与自动化排程管理。</figcaption>
+            <figure>
+              <img data-plate src="./assets/proposal-light.png" width="1440" height="900" loading="lazy" alt="日常对话视图中的夜空靛蓝侧栏与三步本机分工确认单">
+              <figcaption>日常对话聚焦单列输入与三步分工确认单，左侧保留「所有任务」黄铜待办徽标与工作区切换入口。</figcaption>
             </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="open-source" class="chapter-pine" data-chapter="pine">
+    <section id="open-source" class="chapter-observatory" data-chapter="observatory">
       <div class="frame">
         <h2 class="reveal">开源免费本机运行</h2>
         <p class="offer-statement reveal">整套桌面工作台、Swift 辅助引擎与伴侣端源码均以 <span class="offer-chip">MIT 开源</span> 发布，零订阅费，对话存档只留在你的 Mac。</p>
@@ -1205,6 +1274,24 @@
         <div class="offer-split">
           <div class="offer-copy reveal">
             <p>支持 macOS 14 Sonoma 及以上 Apple Silicon 机型。既可直接下载签名 DMG 拖入应用程序目录即开即用，也可拉取源码在离线环境复现构建。</p>
+            <dl class="ephemeris-specs">
+              <div>
+                <dt>系统与芯片架构</dt>
+                <dd>macOS 14.0+ · arm64</dd>
+              </div>
+              <div>
+                <dt>本机模型回环端口</dt>
+                <dd>127.0.0.1 · 8086 / 11434</dd>
+              </div>
+              <div>
+                <dt>上游包完整性校验</dt>
+                <dd>SHA-256 离线锁定</dd>
+              </div>
+              <div>
+                <dt>会话与记忆位置</dt>
+                <dd>100% 本机 SQLite 存档</dd>
+              </div>
+            </dl>
             <div class="hero-actions">
               <a class="btn-flat" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">获取最新 Release</a>
               <a class="link-plain" href="./orca-studio.md">阅读完整使用指南</a>
@@ -1226,7 +1313,7 @@ bash desktop/build.sh --install</code></pre>
       </div>
     </section>
 
-    <section class="cta-band" data-chapter="jade">
+    <section class="cta-band" data-chapter="cerulean">
       <a class="cta-band-link" href="https://github.com/liubaobao992-ai/local-assistant/releases/latest">
         <div class="frame cta-band-inner">
           <div class="cta-top">
@@ -1425,10 +1512,13 @@ bash desktop/build.sh --install</code></pre>
       if (flipBtn && previewShot) {
         flipBtn.addEventListener('click', function () {
           darkPreview = !darkPreview;
-          previewShot.src = darkPreview ? './assets/workspace-night.png' : './assets/workspace-paper.png';
+          previewShot.src = darkPreview ? './assets/taskboard-dark.png' : './assets/proposal-light.png';
+          previewShot.alt = darkPreview
+            ? '本地助手黑曜极光暗色主题下的跨项目任务清单与三步悬浮确认舱'
+            : '本地助手冰晶晨雾亮色下的多 Bot 液态玻璃工作台';
           previewCaption.textContent = darkPreview
-            ? '深色主题与浅色暖纸共享同一套松绿顶栏、项目路径与按需分工入口。'
-            : '浅色暖纸桌面将墨色正文靠左对齐，把视觉重心留给当前对话与分工单。';
+            ? '冰晶晨雾亮色与黑曜极光暗色共享 8 套双色渐变极光主题与右侧三步悬浮确认舱。'
+            : '日常对话在输入上方即时铺开三步分工单，确认顺序后再由本机模型依次执行。';
         });
       }
       if (resetBtn) {
@@ -1453,52 +1543,47 @@ bash desktop/build.sh --install</code></pre>
       /* Chapter-synced top bar colour switch */
       var bar = document.querySelector('.chapter-bar');
       var chapters = Array.prototype.slice.call(document.querySelectorAll('[data-chapter]'));
-      var heroShot = document.getElementById('hero-shot');
+      var plates = Array.prototype.slice.call(document.querySelectorAll('[data-plate]'));
+      var footerEl = document.querySelector('.site-footer');
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function syncChapter() {
-        var probeY = 36;
-        for (var i = 0; i < chapters.length; i++) {
-          var rect = chapters[i].getBoundingClientRect();
-          if (rect.top <= probeY && rect.bottom > probeY) {
-            var surface = chapters[i].getAttribute('data-chapter');
-            if (bar.getAttribute('data-surface') !== surface) {
-              bar.setAttribute('data-surface', surface);
-            }
-            break;
+        var surface = null;
+        var vh = window.innerHeight || 900;
+        if (footerEl) {
+          var fRect = footerEl.getBoundingClientRect();
+          var nearBottom = (vh + window.scrollY) >= (document.documentElement.scrollHeight - 48);
+          if (nearBottom || fRect.top <= 96) {
+            surface = 'deep';
           }
         }
-        if (!reduced && heroShot) {
-          var sc = Math.min(480, Math.max(0, window.scrollY));
-          var shift = (sc * 0.045).toFixed(1);
-          var scale = (1 + Math.min(0.035, sc * 0.00007)).toFixed(4);
-          heroShot.style.transform = 'translate3d(0,' + shift + 'px,0) scale(' + scale + ')';
+        if (!surface) {
+          var probeY = 44;
+          for (var i = 0; i < chapters.length; i++) {
+            var rect = chapters[i].getBoundingClientRect();
+            if (rect.top <= probeY && rect.bottom > probeY) {
+              surface = chapters[i].getAttribute('data-chapter');
+              break;
+            }
+          }
+        }
+        if (surface && bar.getAttribute('data-surface') !== surface) {
+          bar.setAttribute('data-surface', surface);
+        }
+        if (!reduced) {
+          for (var p = 0; p < plates.length; p++) {
+            var pr = plates[p].getBoundingClientRect();
+            if (pr.bottom > -120 && pr.top < vh + 120) {
+              var progress = ((pr.top + pr.height * 0.5) - vh * 0.5) / vh;
+              var offset = Math.max(-12, Math.min(12, progress * -18)).toFixed(1);
+              plates[p].style.transform = 'translate3d(0,' + offset + 'px,0)';
+            }
+          }
         }
       }
 
       window.addEventListener('scroll', syncChapter, { passive: true });
       syncChapter();
-
-      /* Staggered section entrances */
-      if (!reduced && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('js-motion');
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-in');
-              io.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
-
-        document.querySelectorAll('[data-chapter]').forEach(function (sec) {
-          var items = sec.querySelectorAll('.reveal');
-          items.forEach(function (el, idx) {
-            el.style.transitionDelay = Math.min(idx * 70, 280) + 'ms';
-            io.observe(el);
-          });
-        });
-      }
     })();
   </script>
 </body>

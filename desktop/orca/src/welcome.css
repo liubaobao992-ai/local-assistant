@@ -1,5 +1,5 @@
 [data-onboarding-overlay]:has(> [data-studio-welcome="start"]) {
-  background: color-mix(in srgb, var(--background) 96%, var(--foreground));
+  background: var(--aurora-stage, radial-gradient(ellipse 68% 52% at 50% 42%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 74%)), color-mix(in srgb, var(--background) 96%, var(--foreground));
 }
 [data-onboarding-modal][data-studio-welcome] {
   /* Switching to the full setup should not stretch the welcome panel. */
@@ -10,6 +10,8 @@
   height: auto;
   max-height: calc(100vh - 2rem);
   border-radius: 16px;
+  border: 1px solid var(--hairline-stroke, var(--border));
+  box-shadow: inset 0 1px 0 var(--hairline-bevel, transparent), var(--shadow-floating);
 }
 .studio-welcome {
   --welcome-quiet: color-mix(in srgb, var(--card-foreground) 73%, var(--card));
@@ -64,9 +66,10 @@
 .studio-welcome-actions .studio-welcome-start {
   gap: 10px;
   min-height: 42px;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 550;
+  background: var(--action-gradient, var(--action-primary, var(--primary)));
+  color: var(--action-ink, var(--primary-foreground));
+  font-weight: 560;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--action-ink, #ffffff) 22%, transparent), 0 6px 16px -6px color-mix(in srgb, black 28%, transparent);
 }
 .studio-welcome-start kbd {
   display: inline-flex;
@@ -80,9 +83,9 @@
 }
 .studio-welcome-custom {color: var(--welcome-quiet)}
 .studio-welcome-back {gap: 4px; margin-left: -10px; color: var(--foreground)}
-.studio-welcome-start:enabled:hover {background-color: color-mix(in srgb, var(--primary) 88%, var(--primary-foreground))}
+.studio-welcome-start:enabled:hover {background: var(--action-gradient-hover, color-mix(in srgb, var(--primary) 88%, var(--primary-foreground)))}
 :is(.studio-welcome-custom, .studio-welcome-back):enabled:hover {background-color: var(--accent); color: var(--accent-foreground)}
-:is(.studio-welcome button, .studio-welcome-back):focus-visible {outline: 2px solid var(--foreground); outline-offset: 2px}
+:is(.studio-welcome button, .studio-welcome-back):focus-visible {outline: 3px solid var(--focus-ring, #74aeff); outline-offset: 2px}
 :is(.studio-welcome button, .studio-welcome-back):disabled {opacity: .65; cursor: default}
 @media (max-height: 475px) {
   .studio-welcome {padding-block: 10px}

@@ -3,7 +3,7 @@ const { app, ipcMain, BrowserWindow, globalShortcut } = require('electron')
 const { createQuick } = require('./quick.cjs')
 const { askAside, stopAside } = require('./drafts.cjs')
 const { propose, stopPlan, confirmPlan, admitPlan, detachPlan, clearPlans, revokePlan, planLibrary } = require('./planning.cjs')
-const { history, activity } = require('./history.cjs')
+const { history, activity, taskPage } = require('./history.cjs')
 const { createChatMemory } = require('./chat-memory.cjs')
 const { createModelProbe } = require('./model-probe.cjs')
 const { fileURLToPath } = require('node:url')
@@ -111,6 +111,7 @@ function device(wc,ctx,action,value) {
 }
 ipcMain.handle('studio:chat',async(event,token,action,data)=>{
   const scopes=trusted(event)
+  if(action==='taskPage')return taskPage(app.getPath('userData'),data)
   if(action==='history')return history(app.getPath('userData'),data)
   if(action==='activity')return activity(app.getPath('userData'),data)
   if(action==='credits'){

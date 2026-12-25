@@ -24,7 +24,8 @@
 }
 .local-pop .studio-aside textarea {font-size:14px;line-height:1.55;min-height:4.5em;max-height:28vh}
 .local-pop .studio-aside pre {
-  margin:10px 0 8px;padding:10px 2px 4px;border-top:1px solid var(--border);
+  margin:10px 0 8px;padding:10px 10px 8px;border:1px solid var(--hairline-stroke,var(--border));
+  border-radius:var(--curve-field,10px);background:var(--glass-well,transparent);
   font-size:14px;line-height:1.65;max-height:min(190px,28vh);overflow:auto;
 }
 .local-pop .studio-aside pre:focus-visible {outline:2px solid var(--ring);outline-offset:1px}

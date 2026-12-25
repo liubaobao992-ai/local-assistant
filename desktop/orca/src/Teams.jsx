@@ -220,6 +220,7 @@ export function createTeams(React,{useBots,api,callRuntimeRpc,Icon,errorText}){
     return <section className="studio-view">
       <div className="studio-bar"><h3>固定分工</h3><span className="studio-grow"/>
         <button disabled={waiting} onClick={()=>catalog?setCatalog(null):loadCatalog()}>{catalog?'返回列表':'已有助手'}</button>
+        <button type="button" disabled={waiting} onClick={()=>createBot({name:'',role:'',model:'auto'})} title="创建独立的本机机器人助手（Bot）"><Icon name="plus"/>新建助手</button>
         <button className="studio-solid" onClick={()=>begin(starter)}><Icon name="plus"/>新建团队</button></div>
       <div className="studio-log">
         {problem&&<p role="alert">{problem}</p>}
@@ -230,6 +231,7 @@ export function createTeams(React,{useBots,api,callRuntimeRpc,Icon,errorText}){
             <span>{t.title} · {context.modes[t.mode]}</span><small>{t.members.map(m=>m.name).join('、')}</small>
           </button>)}
           {!catalog.teams.length&&<p>暂无可导入的旧团队。</p>}
+          <button type="button" className="studio-outline" disabled={waiting} onClick={()=>createBot({name:'',role:'',model:'auto'})}><Icon name="plus"/>新建本机助手（Bot）</button>
           {!!catalog.agents.length&&<p className="studio-note">关联的本机助手按最新职责参与当前对话，不会带入私聊记录或工具权限。旧成员也可以创建为助手。</p>}
           {catalog.agents.map((m,i)=><button key={'person'+i} className="studio-item" onClick={()=>m.botId?begin({title:m.name+'小组',mode:'smart',members:[m,context.starter.members.find(x=>x.name!==m.name)]}):createBot(m)}>
             <span>{m.name} · {m.botId?'以此助手组队':'新建助手'}</span><small>{m.role}</small>

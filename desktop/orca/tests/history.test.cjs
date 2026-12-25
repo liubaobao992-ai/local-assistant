@@ -475,12 +475,12 @@ test('History and activity IPC accept the packaged top frame only and need no op
     process:{env:{}},require:name=>name==='electron'?electron:localRequire(name)
   })
   const call=(senderFrame,action)=>handle({sender,senderFrame},null,action,{workspaceId})
-  for(const [action,expected] of [['history',list()],['activity',resume()]]){
+  for(const [action,expected] of [['history',list()],['activity',resume()],['taskPage',taskPage(home,{workspaceId})]]){
     await assert.rejects(call({},action),/仅限本地助手主窗口/)
     assert.deepEqual(await call(sender.mainFrame,action),expected)
   }
   sender.getURL=()=>require('node:url').pathToFileURL(join(home,'other.html')).href
-  for(const action of ['history','activity'])
+  for(const action of ['history','activity','taskPage'])
     await assert.rejects(call(sender.mainFrame,action),/仅限本地助手主窗口/)
   sender.emit('destroyed')
 })
@@ -525,4 +525,208 @@ test('New unsent local tabs bind only on explicit save, before the first ACP han
   fs.renameSync(stamp,stamp+'.original')
   fs.symlinkSync(stamp+'.original',stamp)
   assert.deepEqual(current(b),[])
+})
+
+const {taskPage}=require('../src/history.cjs')
+
+test('Task pages reach older work across busy chats, without copying drafts or unverified owners',t=>{
+  const {home,workspaceId,folderId,add,workflow,write,profileKey,cwd,select}=project(t)
+  const task=add({time:1}),runId=randomUUID(),todo={id:randomUUID(),title:'核对清单',done:true}
+  workflow(task,{id:runId,status:'paused'})
+  write('sessions',task,{tasks:[{...todo,extra:'机密附件'}]})
+  write('drafts',task,{version:1,owner:task.sessionId,profile:profileKey,items:[{id:randomUUID(),text:'机密草稿',time:9}]})
+  for(let i=0;i<261;i++)add({time:300-Math.floor(i/3)})
+  for(const record of [{privateSession:true},{memoryOnly:true},{archived:true},{subagentId:'x'}])
+    workflow(add({time:500,record}))
+  workflow(add({owner:randomUUID()}))
+  workflow(add({workspace:folderId}))
+  const data={workspaceId,profileKey},all=[]
+  let page=taskPage(home,data)
+  for(let i=0;i<5;i++){
+    assert.equal(page.profileKey,profileKey)
+    assert.ok(page.sessions.length<=120)
+    all.push(...page.sessions)
+    if(!page.cursor)break
+    page=taskPage(home,{...data,cursor:page.cursor})
+  }
+  assert.equal(page.cursor,null)
+  assert.equal(all.length,262)
+  assert.equal(new Set(all.map(x=>x.sessionId)).size,262)
+  const last=all.at(-1)
+  assert.equal(last.sessionId,task.sessionId)
+  assert.equal(last.run.id,runId)
+  assert.equal(last.run.done,1)
+  assert.equal(last.run.status,'paused')
+  assert.deepEqual(last.todos,[todo])
+  assert.ok(!JSON.stringify(all).includes(cwd))
+  assert.doesNotMatch(JSON.stringify(all),/机密|drafts|内容不应返回/)
+  const check=()=>taskPage(home,{...data,sessionId:task.sessionId})
+  assert.deepEqual(check().sessions,[last])
+  assert.equal(taskPage(home,{workspaceId,sessionId:task.sessionId}).profileKey,'')
+  assert.equal(taskPage(home,{...data,cursor:['?']}).profileKey,'')
+  select('second')
+  assert.equal(check().profileKey,'')
+})
+
+function journal(db,chat){
+  db.exec('ALTER TABLE journal_items ADD COLUMN item_id TEXT;ALTER TABLE journal_items ADD COLUMN payload_json TEXT;ALTER TABLE journal_items ADD COLUMN turn_item_id TEXT;ALTER TABLE journal_items ADD COLUMN lifecycle_state TEXT;ALTER TABLE journal_items ADD COLUMN ordinal INTEGER')
+  db.prepare('UPDATE journal_chat_state SET last_sequence=40 WHERE session_id=?').run(chat.sessionId)
+  let n=1
+  const insert=(key,parent,body,state=null,hidden=0)=>{
+    n++
+    db.prepare("INSERT INTO journal_items VALUES(?,'current',?,1,?,0,?,?,?,0,?,?,?,?,?)").run(
+      chat.sessionId,n,hidden,body.kind,body.role||null,body.turnId||null,key,JSON.stringify({observedAt:500+n,body}),parent,state,n)
+  }
+  return (name,content,state,approval,hidden=0)=>{
+    const u='orca:'+name,turn='turn-'+name
+    insert(u,null,{kind:'message',role:'user',blocks:[{type:'text',text:content}]},null,hidden)
+    insert(turn,null,{kind:'turn',turnId:name,state,outcome:state==='completed'?'success':undefined,userItemId:u,startedAt:500+n},state,hidden)
+    if(approval)insert('ask-'+name,turn,{kind:'approval',title:'机密命令',resolution:approval},approval.state)
+  }
+}
+
+test('The board tracks separate turns, plain conversation permission requests and confirmed assignments',t=>{
+  const {home,db,add,profileKey,workspaceId}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  turn('a','普通闲聊','completed')
+  turn('b','/出处 机密文件','completed',{state:'resolved',selectedOptionId:'once'})
+  turn('c','/write 机密目录','completed',{state:'resolved',selectedOptionId:'deny'})
+  turn('1797699151191-57ad10c0ffee01234567890123456789','机密分工','completed')
+  turn('e','/write 已移除','completed')
+  turn('f','/write 已隐藏','completed',null,1)
+  turn('g','一条普通对话','running',{state:'pending'})
+  db.prepare("INSERT INTO journal_removed_turns VALUES(?,'current','e')").run(chat.sessionId)
+  const page=taskPage(home,{workspaceId,profileKey})
+  const jobs=page.sessions[0].jobs
+  assert.deepEqual(jobs.map(x=>[x.kind,x.status]),[['permission','pending'],['team','completed'],['write','denied'],['source','completed']])
+  assert.equal(jobs[0].id,'turn-g')
+  assert.equal(jobs[0].userItemId,'orca:g')
+  assert.doesNotMatch(JSON.stringify(page),/机密|对话|已隐藏|闲聊/)
+})
+
+test('The board keeps completed workflows, and a bad project or changed owner fails closed',t=>{
+  const {home,workspaceId,add,workflow,write,profileKey}=project(t)
+  const chat=add(),data={workspaceId,profileKey}
+  workflow(chat,{status:'completed',steps:[{title:'步骤',output:'完成'}]})
+  write('sessions',chat,{privateSession:true,tasks:[{id:randomUUID(),title:'私人待办',done:false}]})
+  const result=taskPage(home,data)
+  assert.equal(result.sessions[0].run.status,'completed')
+  assert.deepEqual(result.sessions[0].todos,[])
+  assert.equal(taskPage(home,{...data,workspaceId:'folder:missing'}).profileKey,'')
+  fs.writeFileSync(chat.file,'{}')
+  assert.deepEqual(taskPage(home,{...data,sessionId:chat.sessionId}).sessions,[])
+})
+
+test('A newly registered empty local project is healthy before account folders exist, and never creates them',t=>{
+  const {home,workspaceId,base,profileKey,register,cwd}=project(t)
+  fs.renameSync(base,base+'.bak')
+  const view=taskPage(home,{workspaceId})
+  assert.deepEqual(view,{sessions:[],profileKey,partial:false,cursor:null})
+  assert.equal(fs.existsSync(base),false)
+  for(const field of [{isArchived:true},{botOwner:{botId:'x'}},{archivedAt:100}]){
+    register('repos',[{id:'repo',path:cwd,...field}])
+    assert.equal(taskPage(home,{workspaceId}).profileKey,'')
+  }
+})
+
+test('A first unsent proposal can check its exact project and profile without listing a draft or creating a binding',t=>{
+  const {home,workspaceId,base,profileKey,pristine,db}=project(t)
+  function make(changes){
+    const chat=pristine({record:{createdAt:200,accountHome:{variable:'STUDIO_ACCOUNT_HOME',path:join(home,'LocalAssistant','Native')},
+      providerHandleChain:[],...changes}})
+    db.prepare('UPDATE agent_session_records SET adopted_native_id=NULL WHERE session_id=?').run(chat.sessionId)
+    db.prepare('UPDATE journal_chat_state SET epoch=? WHERE session_id=?').run(randomUUID(),chat.sessionId)
+    return chat.sessionId
+  }
+  const id=make({}),other=make({memoryOnly:true})
+  const valid=sessionId=>taskPage(home,{workspaceId,sessionId,profileKey,preview:true})
+  assert.equal(valid(id).preview,true)
+  assert.deepEqual(valid(id).sessions,[])
+  assert.ok(!valid(other).preview)
+  assert.equal(fs.existsSync(join(base,'bindings')),false)
+})
+
+test('A completed casual prompt falls back out of the task list. Result IDs are tied to the exact execution',t=>{
+  const {home,workspaceId,profileKey,add,db}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  turn('casual','闲聊','completed',{state:'resolved',selectedOptionId:'once'})
+  turn('task','/出处 关键词','completed',{state:'resolved',selectedOptionId:'once'})
+  const insert=(id,hidden,turn)=>db.prepare("INSERT INTO journal_items VALUES(?,'current',23,1,?,0,'message','assistant',NULL,0,?,?,?,NULL,23)").run(
+    chat.sessionId,hidden,id,JSON.stringify({body:{kind:'message',role:'assistant',blocks:[{type:'text',text:'机密结果'}]}}),turn)
+  insert('own',0,'turn-task')
+  insert('other',0,'turn-casual')
+  insert('hidden',1,'turn-task')
+  const page=taskPage(home,{workspaceId,profileKey})
+  assert.equal(page.sessions[0].jobs.length,1)
+  assert.equal(page.sessions[0].jobs[0].resultItemId,'own')
+  assert.doesNotMatch(JSON.stringify(page),/机密结果/)
+})
+
+
+test('A turn ending is not itself evidence of a successful execution',t=>{
+  const {home,workspaceId,add,db}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  for(const [key,outcome] of [['a','failure'],['b','cancellation'],['c',null],['d','success']]){
+    turn(key,'/出处 测试','completed')
+    db.prepare("UPDATE journal_items SET payload_json=json_set(payload_json,'$.body.outcome',?) WHERE item_id=?").run(outcome,'turn-'+key)
+  }
+  const page=taskPage(home,{workspaceId})
+  assert.deepEqual(page.sessions[0].jobs.map(j=>j.status),['completed','unverified','stopped','failed'])
+})
+
+
+test('The idle project registry is readable after SQLite checkpoints and closes its WAL, without creating files',t=>{
+  const {home,profile,add,workspaceId,profileKey}=project(t)
+  const {sessionId}=add()
+  const path=join(home,'profiles',profile,'profile-state.db')
+  const folder=join(home,'profiles',profile)
+  const temp=join(folder,'checkpoint.db')
+  fs.copyFileSync(path,temp)
+  const db=new DatabaseSync(temp)
+  db.exec('PRAGMA journal_mode=WAL;PRAGMA wal_checkpoint(TRUNCATE)')
+  db.close()
+  fs.renameSync(temp,path)
+  const files=fs.readdirSync(folder)
+  assert.equal(fs.existsSync(path+'-wal'),false)
+  const page=taskPage(home,{workspaceId,profileKey})
+  assert.equal(page.sessions[0]?.sessionId,sessionId)
+  assert.equal(fs.existsSync(path+'-wal'),false)
+  assert.deepEqual(fs.readdirSync(folder),files)
+})
+
+
+test('A host-withdrawn request retains its own deadline instead of inheriting completion time',t=>{
+  const {home,workspaceId,add,db}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  turn('timed','/出处 主题','completed',{state:'withdrawn'})
+  db.prepare("UPDATE journal_items SET payload_json=json_set(payload_json,'$.body.completedAt',300505) WHERE item_id='turn-timed'").run()
+  assert.equal(taskPage(home,{workspaceId}).sessions[0].jobs[0].status,'expired')
+})
+
+
+test('An actual multi-step plan inside a normal team prompt is an execution, hidden plans and casual messages are not',t=>{
+  const {home,db,add,profileKey,workspaceId}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  turn('team','小组请核实反馈','running')
+  turn('chat','普通问答','completed')
+  turn('hidden','旧消息','completed')
+  const plan=(name,hidden=0)=>db.prepare("INSERT INTO journal_items VALUES(?,'current',23,1,?,0,'status',NULL,NULL,0,?,?,?,NULL,23)").run(
+    chat.sessionId,hidden,'plan-'+name,JSON.stringify({body:{kind:'status',presentation:'plan-document',text:'- [x] 机密分工'}}),'turn-'+name)
+  plan('team')
+  plan('hidden',1)
+  const jobs=taskPage(home,{workspaceId,profileKey}).sessions[0].jobs
+  assert.deepEqual(jobs.map(j=>[j.kind,j.id,j.status]),[['team','turn-team','unverified']])
+  assert.doesNotMatch(JSON.stringify(jobs),/机密分工|小组请核实反馈/)
+})
+
+test('A failed task links to the host error without disclosing its content to the task list',t=>{
+  const {home,db,add,profileKey,workspaceId}=project(t)
+  const chat=add(),turn=journal(db,chat)
+  turn('bad','/出处 找数字','completed')
+  db.prepare("UPDATE journal_items SET payload_json=json_set(payload_json,'$.body.outcome','failure') WHERE item_id='turn-bad'").run()
+  db.prepare("INSERT INTO journal_items VALUES(?,'current',23,1,0,0,'status',NULL,NULL,0,?,?,?,NULL,23)").run(
+    chat.sessionId,'reason',JSON.stringify({body:{kind:'status',tone:'error',text:'具体原因'}}),'turn-bad')
+  const page=taskPage(home,{workspaceId,profileKey})
+  assert.equal(page.sessions[0].jobs[0].resultItemId,'reason')
+  assert.doesNotMatch(JSON.stringify(page),/具体原因/)
 })

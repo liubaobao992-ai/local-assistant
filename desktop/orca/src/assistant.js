@@ -1371,6 +1371,7 @@ function createGate(current, render) {
       info2.notice("请等当前输入和材料就绪，再点「帮我分工」。");
     }
   }
+  const previewIntent = () => pending && !pending.handed && matches(pending) ? pending.intent : "";
   return {
     before,
     manual,
@@ -1380,6 +1381,7 @@ function createGate(current, render) {
     patch,
     restore,
     reconnect,
+    previewIntent,
     refine: () => generate(pending),
     retry: () => pending?.preset ? useSaved(pending, true) : generate(pending),
     show: (value) => {
@@ -1475,10 +1477,19 @@ function createProposal(React) {
     }, [active, view2?.phase, gate]);
     const phase = view2?.phase;
     useEffect(() => {
-      if (!active || !simple || !ctx) return;
+      if (!active || !ctx) return;
       const status = working || phase === "sending" ? "进行中" : phase === "planning" ? "准备分工" : phase === "ready" ? "等你确认" : phase === "clarify" ? "待补充" : "";
       if (!status) return;
-      const change = (label2) => window.dispatchEvent(new window.CustomEvent("studio-plan-state", { detail: { id: ctx.id, label: label2 } }));
+      const change = (label2) => window.dispatchEvent(new window.CustomEvent("studio-plan-state", {
+        detail: { id: ctx.id, label: label2, ...label2 && view2 && label2 !== "进行中" ? {
+          workspaceId: transport.worktreeId,
+          profileKey: ctx.profileKey,
+          title: view2.outcome,
+          question: view2.question,
+          intent: gate.previewIntent(),
+          steps: view2.steps?.map(({ name, role }) => ({ name, role }))
+        } : {} }
+      }));
       const refresh = () => change(status);
       refresh();
       window.addEventListener("studio-check-plan", refresh);
@@ -1486,14 +1497,26 @@ function createProposal(React) {
         window.removeEventListener("studio-check-plan", refresh);
         change("");
       };
-    }, [active, ctx?.id, phase, simple, working]);
+    }, [active, ctx?.id, phase, simple, working, view2?.steps, view2?.question, view2?.outcome, ctx?.profileKey, transport?.worktreeId]);
     useEffect(() => {
       if (!active || !view2) return;
       const key3 = (e) => {
-        if (e.defaultPrevented || e.key !== "Escape" || e.isComposing || e.keyCode === 229 || document.querySelector("dialog[open]") || e.target.closest?.(".local-pop,[role=listbox],[role=menu]") || info2.current.composerRef.current?.isComposing?.() || e.target.closest?.("[data-native-chat-root]")?.querySelector("[role=listbox],.local-strip [aria-expanded=true]")) return;
-        if (view2.phase === "sending" || view2.submitting) return;
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector("dialog[open],.tb-root") || e.target.closest?.(".local-pop,[role=listbox],[role=menu]") || info2.current.composerRef.current?.isComposing?.() || e.target.closest?.("[data-native-chat-root]")?.querySelector("[role=listbox],.local-strip [aria-expanded=true]")) return;
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key === "Enter" && !e.repeat) {
+          if (view2.phase === "ready" && !view2.editing && view2.steps?.length > 1 && view2.resolved && !view2.sourceError && !view2.submitting && view2.steps.every((r) => r.name.trim() && r.role.trim()) && !e.target.closest?.("input,textarea,select,[contenteditable=true]")) {
+            e.preventDefault();
+            e.stopPropagation();
+            gate.submit();
+          }
+          return;
+        }
+        if (e.key !== "Escape" || view2.phase === "sending" || view2.submitting) return;
         e.preventDefault();
         e.stopPropagation();
+        if (view2.phase === "ready" && view2.editing && view2.steps?.every((r) => r.name.trim() && r.role.trim())) {
+          gate.patch({ editing: false, error: "" });
+          return;
+        }
         gate.cancel();
       };
       window.addEventListener("keydown", key3, true);
@@ -1743,7 +1766,7 @@ function createProposal(React) {
         cancel(false);
         flow.manual(item);
       } }, /* @__PURE__ */ React.createElement("strong", null, item.title), /* @__PURE__ */ React.createElement("small", null, item.steps.map((x) => x.name).join(" → "))), item.id === v.removing ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { disabled: waiting, type: "button", onClick: () => flow.remove(item.id) }, "确认移除"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => patch({ removing: null }) }, "保留")) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => patch({ removing: item.id }), "aria-label": "移除" + item.title }, "移除"))))),
-      phase !== "sending" && /* @__PURE__ */ React.createElement("div", { className: "sp-actions" }, v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", onClick: () => cancel() }, "返回编辑"), offline && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting, className: "sp-primary", onClick: flow.reconnect }, v.checking ? "正在检查…" : "重新检查连接"), offline && !v.editing && connection, ready && !offline && !single && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", disabled: waiting || !usable, onClick: () => submit() }, v.submitting ? "正在提交…" : "按此分工开始", /* @__PURE__ */ React.createElement(SymbolIcon, { name: "go" })), save && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", disabled: waiting || !usable, onClick: flow.save }, "保存分工"), ready && !single && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting || v.editing && !usable, onClick: () => patch({ editing: !v.editing, error: "" }) }, !v.editing && /* @__PURE__ */ React.createElement(SymbolIcon, { name: "edit" }), v.editing ? "完成调整" : "调整分工"), phase === "error" && /* @__PURE__ */ React.createElement(React.Fragment, null, settingsFirst && connection, /* @__PURE__ */ React.createElement("button", { type: "button", className: settingsFirst ? "" : "sp-primary", onClick: flow.retry }, "重试"), !settingsFirst && connection), ["single", "clarify"].includes(phase) && /* @__PURE__ */ React.createElement("button", { className: phase === "clarify" ? "sp-primary" : "", type: "button", onClick: () => cancel() }, "继续补充"), (v.refining || v.refined && !ready) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: flow.restore }, "用原分工"), !save && !list && !offline && !v.sourceError && /* @__PURE__ */ React.createElement(
+      phase !== "sending" && /* @__PURE__ */ React.createElement("div", { className: "sp-actions" }, v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", onClick: () => cancel() }, "返回编辑"), offline && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting, className: "sp-primary", onClick: flow.reconnect }, v.checking ? "正在检查…" : "重新检查连接"), offline && !v.editing && connection, ready && !offline && !single && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", "data-shortcut": "⌘↵", "aria-keyshortcuts": "Meta+Enter", title: "按此分工开始（⌘↵）", disabled: waiting || !usable, onClick: () => submit() }, v.submitting ? "正在提交…" : "按此分工开始", /* @__PURE__ */ React.createElement(SymbolIcon, { name: "go" })), save && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-primary", disabled: waiting || !usable, onClick: flow.save }, "保存分工"), ready && !single && !v.sourceError && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting || v.editing && !usable, onClick: () => patch({ editing: !v.editing, error: "" }) }, !v.editing && /* @__PURE__ */ React.createElement(SymbolIcon, { name: "edit" }), v.editing ? "完成调整" : "调整分工"), phase === "error" && /* @__PURE__ */ React.createElement(React.Fragment, null, settingsFirst && connection, /* @__PURE__ */ React.createElement("button", { type: "button", className: settingsFirst ? "" : "sp-primary", onClick: flow.retry }, "重试"), !settingsFirst && connection), ["single", "clarify"].includes(phase) && /* @__PURE__ */ React.createElement("button", { className: phase === "clarify" ? "sp-primary" : "", type: "button", onClick: () => cancel() }, "继续补充"), (v.refining || v.refined && !ready) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: flow.restore }, "用原分工"), !save && !list && !offline && !v.sourceError && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2198,7 +2221,7 @@ function createTeams(React, { useBots, api, callRuntimeRpc, Icon, errorText: err
       /* @__PURE__ */ React.createElement("option", { value: "" }, "添加已有成员…"),
       catalog.agents.map((a, i) => /* @__PURE__ */ React.createElement("option", { key: i, value: i, disabled: edit.members.some((m) => m.name === a.name || a.botId && m.botId === a.botId) }, a.botId ? "助手 · " : "", a.name, " · ", a.role.slice(0, 23)))
     ) : /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "没有可导入的助手。"))), /* @__PURE__ */ React.createElement("div", { className: "studio-actions" }, invalid ? /* @__PURE__ */ React.createElement("p", { role: "status" }, invalid) : problem2 && /* @__PURE__ */ React.createElement("p", { role: "alert" }, problem2), /* @__PURE__ */ React.createElement("div", { className: "studio-inline" }, /* @__PURE__ */ React.createElement("small", null, edit.members.length, " / 6 人", !edit.id && blocked ? " · 本轮结束后可启用" : ""), /* @__PURE__ */ React.createElement("span", { className: "studio-grow" }), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting, onClick: () => setEdit(null) }, "取消"), /* @__PURE__ */ React.createElement("button", { className: edit.id ? "studio-solid" : "studio-outline", type: "submit", disabled: waiting || !!invalid }, edit.id ? "保存更改" : "只保存"), !edit.id && /* @__PURE__ */ React.createElement("button", { className: "studio-solid", type: "submit", value: "activate", disabled: waiting || blocked || !!invalid }, "保存并启用"))));
-    return /* @__PURE__ */ React.createElement("section", { className: "studio-view" }, /* @__PURE__ */ React.createElement("div", { className: "studio-bar" }, /* @__PURE__ */ React.createElement("h3", null, "固定分工"), /* @__PURE__ */ React.createElement("span", { className: "studio-grow" }), /* @__PURE__ */ React.createElement("button", { disabled: waiting, onClick: () => catalog ? setCatalog(null) : loadCatalog() }, catalog ? "返回列表" : "已有助手"), /* @__PURE__ */ React.createElement("button", { className: "studio-solid", onClick: () => begin(starter) }, /* @__PURE__ */ React.createElement(Icon, { name: "plus" }), "新建团队")), /* @__PURE__ */ React.createElement("div", { className: "studio-log" }, problem2 && /* @__PURE__ */ React.createElement("p", { role: "alert" }, problem2), savedTitle && /* @__PURE__ */ React.createElement("p", { role: "status", className: "sd-order" }, "已保存「", savedTitle, "」。点「为本聊天启用」后即可发送任务。"), waiting && /* @__PURE__ */ React.createElement("p", { role: "status" }, "正在处理…"), catalog ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "保存后可在本聊天使用团队，不带入原有权限或账号。"), catalog.teams.map((t, i) => /* @__PURE__ */ React.createElement("button", { key: i, className: "studio-item", onClick: () => begin(t) }, /* @__PURE__ */ React.createElement("span", null, t.title, " · ", context2.modes[t.mode]), /* @__PURE__ */ React.createElement("small", null, t.members.map((m) => m.name).join("、")))), !catalog.teams.length && /* @__PURE__ */ React.createElement("p", null, "暂无可导入的旧团队。"), !!catalog.agents.length && /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "关联的本机助手按最新职责参与当前对话，不会带入私聊记录或工具权限。旧成员也可以创建为助手。"), catalog.agents.map((m, i) => /* @__PURE__ */ React.createElement("button", { key: "person" + i, className: "studio-item", onClick: () => m.botId ? begin({ title: m.name + "小组", mode: "smart", members: [m, context2.starter.members.find((x) => x.name !== m.name)] }) : createBot(m) }, /* @__PURE__ */ React.createElement("span", null, m.name, " · ", m.botId ? "以此助手组队" : "新建助手"), /* @__PURE__ */ React.createElement("small", null, m.role)))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !current && !all.length && /* @__PURE__ */ React.createElement("div", { className: "sd-crew-intro" }, /* @__PURE__ */ React.createElement("h3", null, "先试一次，再决定是否固定"), /* @__PURE__ */ React.createElement("p", null, "说一件想做的事，先看建议，确认后才开始。常做的事可以保存分工，或点「新建团队」自己安排。"), suggest2 && /* @__PURE__ */ React.createElement("button", { className: "studio-outline", type: "button", disabled: waiting || blocked, onClick: suggest2 }, "按手头任务建议分工")), templates.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "sd-from-plan", open: !all.length && !current }, /* @__PURE__ */ React.createElement("summary", null, "从已保存的分工创建团队（", templates.length, "）"), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "只带入名称和职责。最后一步汇总，保存后不影响原分工。"), templates.map(({ id, team }) => /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("section", { className: "studio-view" }, /* @__PURE__ */ React.createElement("div", { className: "studio-bar" }, /* @__PURE__ */ React.createElement("h3", null, "固定分工"), /* @__PURE__ */ React.createElement("span", { className: "studio-grow" }), /* @__PURE__ */ React.createElement("button", { disabled: waiting, onClick: () => catalog ? setCatalog(null) : loadCatalog() }, catalog ? "返回列表" : "已有助手"), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: waiting, onClick: () => createBot({ name: "", role: "", model: "auto" }), title: "创建独立的本机机器人助手（Bot）" }, /* @__PURE__ */ React.createElement(Icon, { name: "plus" }), "新建助手"), /* @__PURE__ */ React.createElement("button", { className: "studio-solid", onClick: () => begin(starter) }, /* @__PURE__ */ React.createElement(Icon, { name: "plus" }), "新建团队")), /* @__PURE__ */ React.createElement("div", { className: "studio-log" }, problem2 && /* @__PURE__ */ React.createElement("p", { role: "alert" }, problem2), savedTitle && /* @__PURE__ */ React.createElement("p", { role: "status", className: "sd-order" }, "已保存「", savedTitle, "」。点「为本聊天启用」后即可发送任务。"), waiting && /* @__PURE__ */ React.createElement("p", { role: "status" }, "正在处理…"), catalog ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "保存后可在本聊天使用团队，不带入原有权限或账号。"), catalog.teams.map((t, i) => /* @__PURE__ */ React.createElement("button", { key: i, className: "studio-item", onClick: () => begin(t) }, /* @__PURE__ */ React.createElement("span", null, t.title, " · ", context2.modes[t.mode]), /* @__PURE__ */ React.createElement("small", null, t.members.map((m) => m.name).join("、")))), !catalog.teams.length && /* @__PURE__ */ React.createElement("p", null, "暂无可导入的旧团队。"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "studio-outline", disabled: waiting, onClick: () => createBot({ name: "", role: "", model: "auto" }) }, /* @__PURE__ */ React.createElement(Icon, { name: "plus" }), "新建本机助手（Bot）"), !!catalog.agents.length && /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "关联的本机助手按最新职责参与当前对话，不会带入私聊记录或工具权限。旧成员也可以创建为助手。"), catalog.agents.map((m, i) => /* @__PURE__ */ React.createElement("button", { key: "person" + i, className: "studio-item", onClick: () => m.botId ? begin({ title: m.name + "小组", mode: "smart", members: [m, context2.starter.members.find((x) => x.name !== m.name)] }) : createBot(m) }, /* @__PURE__ */ React.createElement("span", null, m.name, " · ", m.botId ? "以此助手组队" : "新建助手"), /* @__PURE__ */ React.createElement("small", null, m.role)))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !current && !all.length && /* @__PURE__ */ React.createElement("div", { className: "sd-crew-intro" }, /* @__PURE__ */ React.createElement("h3", null, "先试一次，再决定是否固定"), /* @__PURE__ */ React.createElement("p", null, "说一件想做的事，先看建议，确认后才开始。常做的事可以保存分工，或点「新建团队」自己安排。"), suggest2 && /* @__PURE__ */ React.createElement("button", { className: "studio-outline", type: "button", disabled: waiting || blocked, onClick: suggest2 }, "按手头任务建议分工")), templates.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "sd-from-plan", open: !all.length && !current }, /* @__PURE__ */ React.createElement("summary", null, "从已保存的分工创建团队（", templates.length, "）"), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "只带入名称和职责。最后一步汇总，保存后不影响原分工。"), templates.map(({ id, team }) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: id,
@@ -3502,7 +3525,7 @@ function createRecipes(React, { Window, Confirm, Glyph, Art }) {
         else apply();
       }
     };
-    return /* @__PURE__ */ React.createElement(Window, { type: "recipes", title: "常用模板", close: leaveWindow, escape, busy }, /* @__PURE__ */ React.createElement("div", { className: "sd-heading", inert: locked ? true : void 0 }, detail && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-icon sd-small-only", "aria-label": "查看模板列表", onClick: () => editing ? cancelEdit() : focusSearch() }, /* @__PURE__ */ React.createElement(Glyph, { name: "left", size: 20 })), /* @__PURE__ */ React.createElement("h2", null, "常用模板"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), notice && /* @__PURE__ */ React.createElement("small", { role: "status" }, /* @__PURE__ */ React.createElement(Glyph, { name: "check" }), notice), /* @__PURE__ */ React.createElement("button", { className: "sd-icon", "aria-label": "关闭常用模板", onClick: leaveWindow, disabled: busy }, /* @__PURE__ */ React.createElement(Glyph, { name: "close", size: 18 }))), !shelf ? /* @__PURE__ */ React.createElement("p", { className: "sd-loading", role: "status" }, "正在读取模板…") : /* @__PURE__ */ React.createElement("div", { className: "sd-library", "data-detail": detail, inert: locked ? true : void 0, onKeyDown: onKey }, /* @__PURE__ */ React.createElement("aside", { "aria-label": "模板列表" }, /* @__PURE__ */ React.createElement("label", { className: "sd-search" }, /* @__PURE__ */ React.createElement(Glyph, { name: "search" }), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement(Window, { type: "recipes", title: "常用模板", close: leaveWindow, escape, busy }, /* @__PURE__ */ React.createElement("div", { className: "sd-heading", inert: locked ? true : void 0 }, detail && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-icon sd-small-only", "aria-label": "查看模板列表", onClick: () => editing ? cancelEdit() : focusSearch() }, /* @__PURE__ */ React.createElement(Glyph, { name: "left", size: 20 })), /* @__PURE__ */ React.createElement(Glyph, { name: "grid", size: 18 }), /* @__PURE__ */ React.createElement("h2", null, "常用模板"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), notice && /* @__PURE__ */ React.createElement("small", { role: "status" }, /* @__PURE__ */ React.createElement(Glyph, { name: "check" }), notice), /* @__PURE__ */ React.createElement("button", { className: "sd-icon", "aria-label": "关闭常用模板", onClick: leaveWindow, disabled: busy }, /* @__PURE__ */ React.createElement(Glyph, { name: "close", size: 18 }))), !shelf ? /* @__PURE__ */ React.createElement("p", { className: "sd-loading", role: "status" }, "正在读取模板…") : /* @__PURE__ */ React.createElement("div", { className: "sd-library", "data-detail": detail, inert: locked ? true : void 0, onKeyDown: onKey }, /* @__PURE__ */ React.createElement("aside", { "aria-label": "模板列表" }, /* @__PURE__ */ React.createElement("label", { className: "sd-search" }, /* @__PURE__ */ React.createElement(Glyph, { name: "search" }), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "search",
@@ -3527,7 +3550,7 @@ function createRecipes(React, { Window, Confirm, Glyph, Art }) {
           }
           if (e.key === "ArrowDown") {
             e.preventDefault();
-            area.current?.querySelector("[data-recipe]")?.focus();
+            (area.current?.querySelector("[aria-current=true]") || area.current?.querySelector("[data-recipe]"))?.focus();
           }
         }
       }
@@ -3558,6 +3581,7 @@ function createRecipes(React, { Window, Confirm, Glyph, Art }) {
           key: t.id,
           "data-recipe": t.id,
           type: "button",
+          tabIndex: chosen.id === t.id && !editing ? 0 : -1,
           title: t.title + " · " + t.caption,
           "aria-current": chosen.id === t.id && !editing ? "true" : void 0,
           onClick: () => {
@@ -3612,19 +3636,21 @@ function createRecipes(React, { Window, Confirm, Glyph, Art }) {
       },
       /* @__PURE__ */ React.createElement(Glyph, { name: "pin", size: 17 })
     )), /* @__PURE__ */ React.createElement("div", { className: "sd-line sd-recipe-actions" }, chosen.sample && /* @__PURE__ */ React.createElement("button", { className: "sd-link", onClick: tryExample }, example ? "清除示例" : "试填示例"), chosen.mine && /* @__PURE__ */ React.createElement("button", { onClick: () => leave(() => edit(chosen)), disabled: busy }, "编辑"), /* @__PURE__ */ React.createElement("button", { onClick: () => leave(() => edit(chosen, true)), disabled: busy || !writable }, chosen.mine ? "制作副本" : "改为我的模板"), chosen.mine && /* @__PURE__ */ React.createElement("button", { className: "sd-delete", onClick: remove, disabled: busy }, "删除")), fields.map((name, i) => {
+      const missingField = !valueAt(values, name).trim();
       const fieldProps = {
         ref: i === 0 ? first : void 0,
         disabled: busy,
         value: valueAt(values, name),
         placeholder: "填写" + name,
+        "aria-required": "true",
         onChange: (e) => {
           setValues({ ...values, [name]: e.target.value });
           setExample(false);
           setProblem("");
         }
       };
-      return /* @__PURE__ */ React.createElement("label", { key: name, className: "sd-variable" }, name, chosen.mine || large.has(name) || fields.length === 1 || name.length >= 12 ? /* @__PURE__ */ React.createElement("textarea", { ...fieldProps, rows: fields.length === 1 ? 6 : 3 }) : /* @__PURE__ */ React.createElement("input", { ...fieldProps }));
-    }), chosen.format === "compare" && /* @__PURE__ */ React.createElement("p", { className: "sd-hint" }, "填入后，在输入框用 @ 选择报价文件。每份文件对应一家报价。"), prepared?.escaped && /* @__PURE__ */ React.createElement("p", { className: "sd-hint" }, "已将提及、文件和助手引用标记转成普通文字。"), !!fields.length && /* @__PURE__ */ React.createElement("button", { className: "sd-expand", type: "button", "aria-expanded": showPreview, onClick: () => setPreview((v) => !v) }, /* @__PURE__ */ React.createElement(Glyph, { name: "next", size: 14 }), "查看完整内容"), (showPreview || !fields.length) && prepared && /* @__PURE__ */ React.createElement("pre", { tabIndex: 0, ref: !fields.length ? first : null, className: "sd-preview" }, prepared.text))), (problem2 || error && !editing) && /* @__PURE__ */ React.createElement("p", { className: "sd-issue", role: "alert" }, problem2 || error, (interrupted || !writable) && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, className: "sd-link", onClick: () => setLoad((n) => n + 1) }, "刷新")), editing ? /* @__PURE__ */ React.createElement("footer", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", null, "保存到本机当前配置"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: cancelEdit }, "取消"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-primary", disabled: busy || !writable, onClick: save }, "保存模板")) : /* @__PURE__ */ React.createElement("footer", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", null, prepared?.missing.length ? prepared.missing.join("、").length > 18 ? "还有 " + prepared.missing.length + " 项要填" : "还需填写" + prepared.missing.join("、") : chosen.format === "chat" ? "填入后检查文字，再点发送。" : "填入后点发送。先预览，确认后才新建文件。"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-primary", disabled: busy || !prepared?.draft, onClick: apply }, "填入聊天框 ", /* @__PURE__ */ React.createElement("kbd", null, "⌘↵"))))), ask && /* @__PURE__ */ React.createElement(Confirm, { text: ask.text, label: ask.label, cancel: () => setAsk(null), confirm: () => {
+      return /* @__PURE__ */ React.createElement("label", { key: name, className: "sd-variable", "data-missing": missingField ? "true" : void 0 }, name, chosen.mine || large.has(name) || fields.length === 1 || name.length >= 12 ? /* @__PURE__ */ React.createElement("textarea", { ...fieldProps, rows: fields.length === 1 ? 6 : 3 }) : /* @__PURE__ */ React.createElement("input", { ...fieldProps }));
+    }), chosen.format === "compare" && /* @__PURE__ */ React.createElement("p", { className: "sd-hint" }, "填入后，在输入框用 @ 选择报价文件。每份文件对应一家报价。"), prepared?.escaped && /* @__PURE__ */ React.createElement("p", { className: "sd-hint" }, "已将提及、文件和助手引用标记转成普通文字。"), !!fields.length && /* @__PURE__ */ React.createElement("button", { className: "sd-expand", type: "button", "aria-expanded": showPreview, onClick: () => setPreview((v) => !v) }, /* @__PURE__ */ React.createElement(Glyph, { name: "next", size: 14 }), "查看完整内容"), (showPreview || !fields.length) && prepared && /* @__PURE__ */ React.createElement("pre", { tabIndex: 0, ref: !fields.length ? first : null, className: "sd-preview" }, prepared.text))), (problem2 || error && !editing) && /* @__PURE__ */ React.createElement("p", { className: "sd-issue", role: "alert" }, problem2 || error, (interrupted || !writable) && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, className: "sd-link", onClick: () => setLoad((n) => n + 1) }, "刷新")), editing ? /* @__PURE__ */ React.createElement("footer", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", null, "保存到本机当前配置"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: cancelEdit }, "取消"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-primary", disabled: busy || !writable, onClick: save }, "保存模板")) : /* @__PURE__ */ React.createElement("footer", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", { id: id + "-status" }, prepared?.missing.length ? prepared.missing.join("、").length > 18 ? "还有 " + prepared.missing.length + " 项要填" : "还需填写" + prepared.missing.join("、") : chosen.format === "chat" ? "填入后检查文字，再点发送。" : "填入后点发送。先预览，确认后才新建文件。"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-primary", "aria-describedby": id + "-status", disabled: busy || !prepared?.draft, onClick: apply }, "填入聊天框 ", /* @__PURE__ */ React.createElement("kbd", null, "⌘↵"))))), ask && /* @__PURE__ */ React.createElement(Confirm, { text: ask.text, label: ask.label, cancel: () => setAsk(null), confirm: () => {
       setAsk(null);
       ask.resolve();
     } }), insertion && /* @__PURE__ */ React.createElement("div", { className: "sd-footer sd-confirm", role: "alertdialog", "aria-label": "处理已有输入" }, /* @__PURE__ */ React.createElement("p", null, !insertion.canMerge && !insertion.canStash ? "已有附件或引用。请先处理原输入，再填入这份仅对话草稿。" : "聊天输入框中已有内容。"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { type: "button", autoFocus: true, onClick: () => setInsertion(null) }, "返回"), insertion.canStash && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-secondary", onClick: () => insert2(insertion, "save") }, "暂存后切换"), insertion.canMerge && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-primary", onClick: () => insert2(insertion, "merge") }, "保留原文并合并")));
@@ -4490,9 +4516,9 @@ var guide_default = [
     title: "说出需求，让助手建议分工",
     icon: "idea",
     cta: "试试帮我分工",
-    intro: "先说你想得到什么。任务视图会自动判断，简单问题直接答。完整工作区里，点「按我的需求分工」先看安排。",
+    intro: "先说你想得到什么。日常对话会自动判断，简单问题直接答。完整工作区里，点「按我的需求分工」先看安排。",
     steps: [
-      "在任务视图点「帮我分工」，在已有项目对话里点「分工协作」。写下目标，发送后先看建议。",
+      "在日常对话点「帮我分工」，在已有项目对话里点「分工协作」。写下目标，发送后先看建议。",
       "看每一步由谁做、交付什么。也可点「用模型细化」再拟一版，这会多花一些时间。点「调整分工」改职责和顺序，确认后点「按此分工开始」。",
       "想跳过分工就点「直接回答」，想保留原文再改就点「取消」。完成后点「保存分工」，核对名称和职责。下次从新对话的「已保存的分工」选用。"
     ],
@@ -4798,7 +4824,11 @@ function createGuidance(React, { Window, Glyph }) {
   function Guide({ close, start }) {
     const [current, setCurrent] = useState(lessons[0]);
     const [detail, setDetail] = useState(false);
-    const menu = useRef(null), head = useRef(null);
+    const [query, setQuery] = useState("");
+    const menu = useRef(null), head = useRef(null), searchRef = useRef(null), listRef = useRef(null);
+    const filter = query.trim().toLowerCase();
+    const visible = filter ? lessons.filter((row) => (row.title + " " + row.path + " " + row.intro + " " + row.steps.join(" ")).toLowerCase().includes(filter)) : lessons;
+    const active = visible.includes(current) ? current : visible[0] || current;
     function show(row) {
       setDetail(true);
       setCurrent(row);
@@ -4808,24 +4838,88 @@ function createGuidance(React, { Window, Glyph }) {
       requestAnimationFrame(() => menu.current?.querySelector("[aria-current=true]")?.focus());
     }
     useLayoutEffect(() => {
-      if (detail) {
-        head.current?.focus({ preventScroll: true });
-        if (head.current) head.current.parentElement.scrollTop = 0;
+      if (detail && !menu.current?.offsetWidth) head.current?.focus({ preventScroll: true });
+      if (head.current) head.current.parentElement.scrollTop = 0;
+    }, [active, detail]);
+    return /* @__PURE__ */ React.createElement(Window, { type: "guide", title: "使用指南", close, escape: () => {
+      if (query && document.activeElement === searchRef.current) {
+        setQuery("");
+        return;
       }
-    }, [current, detail]);
-    return /* @__PURE__ */ React.createElement(Window, { type: "guide", title: "使用指南", close, escape: () => detail && !menu.current?.offsetWidth ? back() : close() }, /* @__PURE__ */ React.createElement("div", { className: "sd-heading" }, detail && /* @__PURE__ */ React.createElement("button", { className: "sd-icon sd-small-only", "aria-label": "返回指南目录", onClick: back }, /* @__PURE__ */ React.createElement(Glyph, { name: "left" })), /* @__PURE__ */ React.createElement("h2", null, "使用指南"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { className: "sd-icon", "aria-label": "关闭使用指南", onClick: close }, /* @__PURE__ */ React.createElement(Glyph, { name: "close", size: 19 }))), /* @__PURE__ */ React.createElement("div", { className: "sd-library", "data-detail": detail }, /* @__PURE__ */ React.createElement("aside", { ref: menu }, /* @__PURE__ */ React.createElement("div", { className: "sd-index scrollbar-sleek" }, lessons.map((row) => /* @__PURE__ */ React.createElement(
+      if (detail && !menu.current?.offsetWidth) back();
+      else close();
+    } }, /* @__PURE__ */ React.createElement("div", { className: "sd-heading" }, detail && /* @__PURE__ */ React.createElement("button", { className: "sd-icon sd-small-only", "aria-label": "返回指南目录", onClick: back }, /* @__PURE__ */ React.createElement(Glyph, { name: "left" })), /* @__PURE__ */ React.createElement(Glyph, { name: "book", size: 18 }), /* @__PURE__ */ React.createElement("h2", null, "使用指南"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { className: "sd-icon", "aria-label": "关闭使用指南", onClick: close }, /* @__PURE__ */ React.createElement(Glyph, { name: "close", size: 18 }))), /* @__PURE__ */ React.createElement("div", { className: "sd-library", "data-detail": detail }, /* @__PURE__ */ React.createElement("aside", { ref: menu, "aria-label": "指南目录" }, /* @__PURE__ */ React.createElement("label", { className: "sd-search" }, /* @__PURE__ */ React.createElement(Glyph, { name: "search" }), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        ref: searchRef,
+        type: "search",
+        "aria-label": "查找使用指南",
+        placeholder: "查找指南或操作",
+        value: query,
+        onChange: (e) => setQuery(e.target.value),
+        onKeyDown: (e) => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Escape" && query) {
+            e.preventDefault();
+            e.stopPropagation();
+            setQuery("");
+          }
+          if (e.key === "Enter" && visible.length) {
+            e.preventDefault();
+            show(visible[0]);
+          }
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            (listRef.current?.querySelector("[aria-current=true]") || listRef.current?.querySelector("[data-guide]"))?.focus();
+          }
+        }
+      }
+    )), /* @__PURE__ */ React.createElement("div", { className: "sd-index scrollbar-sleek", ref: listRef, onKeyDown: (e) => {
+      if (!["ArrowUp", "ArrowDown"].includes(e.key) || e.nativeEvent.isComposing) return;
+      const els = [...e.currentTarget.querySelectorAll("[data-guide]")];
+      const idx = els.indexOf(e.target);
+      if (idx < 0) return;
+      e.preventDefault();
+      if (e.key === "ArrowUp" && idx === 0) searchRef.current?.focus();
+      else {
+        const nextIdx = Math.max(0, Math.min(els.length - 1, idx + (e.key === "ArrowDown" ? 1 : -1)));
+        els[nextIdx]?.focus();
+        if (visible[nextIdx]) setCurrent(visible[nextIdx]);
+      }
+    } }, !visible.length && /* @__PURE__ */ React.createElement("p", null, "没有匹配的指南。"), filter ? visible.map((row) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: row.id,
         type: "button",
         "data-guide": row.id,
         "data-autofocus": row === lessons[0],
-        "aria-current": row === current ? "true" : void 0,
+        tabIndex: row === active ? 0 : -1,
+        "aria-current": row === active ? "true" : void 0,
         onClick: () => show(row)
       },
       /* @__PURE__ */ React.createElement(Glyph, { name: row.icon }),
       /* @__PURE__ */ React.createElement("span", null, row.title)
-    )))), /* @__PURE__ */ React.createElement("div", { className: "sd-detail" }, /* @__PURE__ */ React.createElement("div", { className: "sd-flow scrollbar-sleek" }, /* @__PURE__ */ React.createElement("h3", { ref: head, tabIndex: -1 }, current.title), /* @__PURE__ */ React.createElement("p", { className: "sd-guide-path" }, current.path), /* @__PURE__ */ React.createElement("p", null, current.intro), /* @__PURE__ */ React.createElement("ol", null, current.steps.map((step, i) => /* @__PURE__ */ React.createElement("li", { key: i }, step))), /* @__PURE__ */ React.createElement("p", { className: "sd-guide-note" }, current.note)), /* @__PURE__ */ React.createElement("div", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", null, "不会自动发送"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { className: "sd-primary", onClick: () => start(current.id) }, current.cta, /* @__PURE__ */ React.createElement(Glyph, { name: "arrow" }))))));
+    )) : [
+      ["分工与协作", ["plan", "review", "crew"]],
+      ["核对与整理", ["proof", "excerpt", "notes", "drafts"]],
+      ["模板与本机模型", ["sheet", "compare", "gallery", "teams"]]
+    ].map(([groupTitle, ids]) => {
+      const items = ids.map((id) => visible.find((r) => r.id === id)).filter(Boolean);
+      return items.length ? /* @__PURE__ */ React.createElement("section", { key: groupTitle }, /* @__PURE__ */ React.createElement("h3", null, groupTitle), items.map((row) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: row.id,
+          type: "button",
+          "data-guide": row.id,
+          "data-autofocus": row === lessons[0],
+          tabIndex: row === active ? 0 : -1,
+          "aria-current": row === active ? "true" : void 0,
+          onClick: () => show(row)
+        },
+        /* @__PURE__ */ React.createElement(Glyph, { name: row.icon }),
+        /* @__PURE__ */ React.createElement("span", null, row.title)
+      ))) : null;
+    }))), /* @__PURE__ */ React.createElement("div", { className: "sd-detail" }, /* @__PURE__ */ React.createElement("div", { className: "sd-flow scrollbar-sleek" }, /* @__PURE__ */ React.createElement("h3", { ref: head, tabIndex: -1 }, active.title), /* @__PURE__ */ React.createElement("p", { className: "sd-guide-path" }, active.path), /* @__PURE__ */ React.createElement("p", null, active.intro), /* @__PURE__ */ React.createElement("ol", null, active.steps.map((step, i) => /* @__PURE__ */ React.createElement("li", { key: i }, step))), /* @__PURE__ */ React.createElement("p", { className: "sd-guide-note" }, active.note)), /* @__PURE__ */ React.createElement("div", { className: "sd-footer" }, /* @__PURE__ */ React.createElement("small", null, "不会自动发送"), /* @__PURE__ */ React.createElement("span", { className: "sd-gap" }), /* @__PURE__ */ React.createElement("button", { className: "sd-primary", onClick: () => start(active.id) }, active.cta, /* @__PURE__ */ React.createElement(Glyph, { name: "arrow" }))))));
   }
   function PromptHint({ composerRef, bar, active, sessionId, team, choose, sample, clearMode, blocked, crew, offline, personalize, direction, mode }) {
     const [current, setCurrent] = useState(null);
@@ -5580,28 +5674,12 @@ function createDesk(React) {
     );
   }
   function Art({ name }) {
-    if (name === "weekly") return /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        className: "sd-art",
-        "data-tone": "sky",
-        viewBox: "0 0 56 52",
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth: "1.7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        "aria-hidden": "true"
-      },
-      /* @__PURE__ */ React.createElement("g", { className: "sd-leaf", transform: "rotate(-11 26 23)" }, /* @__PURE__ */ React.createElement("rect", { x: "5", y: "7", width: "33", height: "35", rx: "5", fill: "currentColor", fillOpacity: ".18", strokeOpacity: ".65" })),
-      /* @__PURE__ */ React.createElement("g", { transform: "rotate(5 31 26)" }, /* @__PURE__ */ React.createElement("rect", { x: "11", y: "8", width: "36", height: "36", rx: "5", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "M11 18h36M20 5v7M37 5v7", strokeWidth: "2.5" }), /* @__PURE__ */ React.createElement("path", { d: "M18 25h14M18 31h10M18 37h8" })),
-      /* @__PURE__ */ React.createElement("g", { className: "sd-pen" }, /* @__PURE__ */ React.createElement("circle", { cx: "43", cy: "36", r: "10", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "m38 36 3 3 6-7", strokeWidth: "2.3" }))
-    );
     const grid = name === "grid" || name === "bars";
     const list = name === "list";
     const proof = name === "proof";
+    const weekly2 = name === "weekly";
     const tone = list ? "honey" : grid || proof ? "jade" : name === "map" || name === "book" ? "iris" : "sky";
-    return /* @__PURE__ */ React.createElement("svg", { className: "sd-art", "data-tone": tone, "aria-hidden": "true", viewBox: "0 0 52 52", width: "52", height: "52" }, /* @__PURE__ */ React.createElement("g", { className: "sd-leaf", transform: "rotate(-11 24 26)" }, /* @__PURE__ */ React.createElement("rect", { x: "7", y: "8", width: "31", height: "36", rx: "5", fill: "currentColor", fillOpacity: ".23", stroke: "currentColor", strokeOpacity: ".52" })), /* @__PURE__ */ React.createElement("g", { transform: "rotate(6 27 25)", strokeWidth: "1.5", strokeLinejoin: "round", strokeLinecap: "round" }, /* @__PURE__ */ React.createElement("rect", { x: "12", y: "6", width: "32", height: "38", rx: "5", fill: "var(--sd-paper)", stroke: "currentColor" }), list ? /* @__PURE__ */ React.createElement("g", { stroke: "currentColor", fill: "none" }, /* @__PURE__ */ React.createElement("path", { d: "M20 14h16", strokeWidth: "2.8" }), /* @__PURE__ */ React.createElement("path", { d: "M28 23h9M28 30h7M28 37h5" }), /* @__PURE__ */ React.createElement("path", { d: "m17 22.5 2.3 2.3 4-5M17 30l2.3 2.3 4-5", strokeWidth: "2" }), /* @__PURE__ */ React.createElement("rect", { x: "18", y: "35", width: "4", height: "4", rx: "1" })) : grid ? /* @__PURE__ */ React.createElement("g", { stroke: "currentColor", fill: "none" }, /* @__PURE__ */ React.createElement("path", { d: "M12 16h32M12 25h32M12 34h32M24 16v28M34 16v28", strokeOpacity: ".66" }), /* @__PURE__ */ React.createElement("rect", { x: "12", y: "6", width: "32", height: "10", rx: "4", fill: "currentColor", fillOpacity: ".7" }), /* @__PURE__ */ React.createElement("path", { d: "M25 26H33V33H25z", fill: "currentColor", fillOpacity: ".26" }), /* @__PURE__ */ React.createElement("path", { d: "M18 11h8", stroke: "var(--sd-paper)", strokeWidth: "2" })) : /* @__PURE__ */ React.createElement("g", { stroke: "currentColor" }, /* @__PURE__ */ React.createElement("path", { d: "M18 15h17", strokeWidth: "2.5" }), /* @__PURE__ */ React.createElement("path", { d: "M18 22h20M18 28h12M18 34h7", strokeOpacity: ".75" }))), proof && /* @__PURE__ */ React.createElement("g", { className: "sd-pen", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", fill: "none" }, /* @__PURE__ */ React.createElement("path", { d: "m41 36 8 9", strokeWidth: "4" }), /* @__PURE__ */ React.createElement("circle", { cx: "35", cy: "30", r: "10", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "m30 30 3 3 6-6" })), !proof && !list && !grid && /* @__PURE__ */ React.createElement("g", { className: "sd-pen", stroke: "currentColor", strokeWidth: "1.55", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "m26 35 2-7L43 13q3-3 6 1 2 2 0 4L34 34Z", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "m29 28 12-12 5 5-12 12z", fill: "currentColor" })));
+    return /* @__PURE__ */ React.createElement("svg", { className: "sd-art", "data-tone": tone, "aria-hidden": "true", viewBox: "0 0 48 48", width: "48", height: "48", fill: "none" }, /* @__PURE__ */ React.createElement("rect", { x: "2", y: "2", width: "44", height: "44", rx: "10", fill: "currentColor", fillOpacity: ".1", stroke: "currentColor", strokeOpacity: ".26" }), /* @__PURE__ */ React.createElement("g", { stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, weekly2 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "13", y: "13", width: "22", height: "22", rx: "3.5", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "M13 19.5h22M18.5 11v4M29.5 11v4M17.5 25h9M17.5 29.5h6" }), /* @__PURE__ */ React.createElement("path", { d: "m28.5 29 2.2 2.2 4.3-4.7", strokeWidth: "2" })) : list ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "13", y: "11.5", width: "22", height: "25", rx: "3.5", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "m17 18.5 1.8 1.8 3.2-3.6M17 25l1.8 1.8 3.2-3.6" }), /* @__PURE__ */ React.createElement("path", { d: "M24.5 18.5h6.5M24.5 25h6.5M17.5 31h13" })) : grid ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "12.5", y: "12.5", width: "23", height: "23", rx: "3.5", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "M12.5 19.5h23M12.5 27.5h23M21 19.5v16" })) : proof ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M14 11.5h13.5l6.5 6.5v18.5H14z", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "M27.5 11.5V18H34" }), /* @__PURE__ */ React.createElement("path", { d: "m18.5 26 3.5 3.5 7-7.5", strokeWidth: "2" })) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M14 11.5h13.5l6.5 6.5v18.5H14z", fill: "var(--sd-paper)" }), /* @__PURE__ */ React.createElement("path", { d: "M27.5 11.5V18H34M18.5 23h11M18.5 28h8.5M18.5 32.5h5.5" }))));
   }
   function shortcut(item, launch) {
     const conflict = item.format && scenes.some((scene) => scene.id === item.id);
@@ -6002,6 +6080,826 @@ function createPanels(React) {
   return { Display, Progress, Changes };
 }
 
+// Theme.jsx
+var ACCENT_KEY = "studio.ui.accent";
+var CUSTOM_KEY = "studio.ui.custom";
+var THEME_EVENT = "studio-ui-theme";
+var DEFAULT_CUSTOM = "#6d3be0";
+var UI_MODES = [
+  ["light", "浅色", "冰晶晨雾亮色液态毛玻璃"],
+  ["dark", "深色", "黑曜极光暗色折射毛玻璃"],
+  ["system", "跟随系统", "自动匹配 macOS 系统明暗外观"]
+];
+var UI_ACCENTS = [
+  {
+    id: "cobalt",
+    name: "星云蓝靛",
+    swatch: "#1459cf",
+    swatchEnd: "#3544bd",
+    lightPrimary: "#1459cf",
+    lightDeep: "#0f449c",
+    lightActive: "#0c387f",
+    partner: "#3544bd",
+    partnerHover: "#273499",
+    darkAccent: "#80b4ff",
+    darkMark: "#b8d6ff",
+    darkPartner: "#96a8ff",
+    lightTint: "#e6f0ff",
+    darkTint: "#1c3661",
+    lightHover: "#eef5ff",
+    darkHover: "#233d69",
+    lightStroke: "#c8dcfa",
+    darkStroke: "#3a5a87"
+  },
+  {
+    id: "teal",
+    name: "冰川青翠",
+    swatch: "#0b7560",
+    swatchEnd: "#0277bd",
+    lightPrimary: "#0b7560",
+    lightDeep: "#085c4b",
+    lightActive: "#06483b",
+    partner: "#0277bd",
+    partnerHover: "#075985",
+    darkAccent: "#34eab0",
+    darkMark: "#8ef5d1",
+    darkPartner: "#5cc8ff",
+    lightTint: "#e2f7f1",
+    darkTint: "#123b36",
+    lightHover: "#ebfbf6",
+    darkHover: "#184741",
+    lightStroke: "#baeae0",
+    darkStroke: "#2b6e63"
+  },
+  {
+    id: "rose",
+    name: "落日粉金",
+    swatch: "#be184b",
+    swatchEnd: "#c2410c",
+    lightPrimary: "#be184b",
+    lightDeep: "#9b113c",
+    lightActive: "#7d0d30",
+    partner: "#c2410c",
+    partnerHover: "#9a3412",
+    darkAccent: "#fb7185",
+    darkMark: "#fecdd3",
+    darkPartner: "#fdba74",
+    lightTint: "#fde8ef",
+    darkTint: "#451b2c",
+    lightHover: "#fef1f5",
+    darkHover: "#522135",
+    lightStroke: "#f9c6d6",
+    darkStroke: "#7d3450"
+  },
+  {
+    id: "cyan",
+    name: "极昼天青",
+    swatch: "#0369a1",
+    swatchEnd: "#0f766e",
+    lightPrimary: "#0369a1",
+    lightDeep: "#075280",
+    lightActive: "#064066",
+    partner: "#0f766e",
+    partnerHover: "#115e59",
+    darkAccent: "#38bdf8",
+    darkMark: "#9be1ff",
+    darkPartner: "#5eead4",
+    lightTint: "#e3f3fc",
+    darkTint: "#133854",
+    lightHover: "#edf7fd",
+    darkHover: "#194363",
+    lightStroke: "#bee3f8",
+    darkStroke: "#2c638a"
+  },
+  {
+    id: "violet",
+    name: "霓虹紫玫",
+    swatch: "#5b37d6",
+    swatchEnd: "#be185d",
+    lightPrimary: "#5b37d6",
+    lightDeep: "#4626b5",
+    lightActive: "#371c96",
+    partner: "#be185d",
+    partnerHover: "#9d174d",
+    darkAccent: "#b79eff",
+    darkMark: "#d8cbff",
+    darkPartner: "#f472b6",
+    lightTint: "#efeaff",
+    darkTint: "#2b2056",
+    lightHover: "#f4f0ff",
+    darkHover: "#342865",
+    lightStroke: "#d8ccff",
+    darkStroke: "#544296"
+  },
+  {
+    id: "amber",
+    name: "琥珀暖阳",
+    swatch: "#9a4706",
+    swatchEnd: "#b91c1c",
+    lightPrimary: "#9a4706",
+    lightDeep: "#7c3704",
+    lightActive: "#632b03",
+    partner: "#b91c1c",
+    partnerHover: "#991b1b",
+    darkAccent: "#fbbf24",
+    darkMark: "#fde68a",
+    darkPartner: "#fca5a5",
+    lightTint: "#fef1e3",
+    darkTint: "#422814",
+    lightHover: "#fff6ed",
+    darkHover: "#4f3018",
+    lightStroke: "#f7d6b5",
+    darkStroke: "#7a4c25"
+  },
+  {
+    id: "indigo",
+    name: "深空靛青",
+    swatch: "#3544bd",
+    swatchEnd: "#0369a1",
+    lightPrimary: "#3544bd",
+    lightDeep: "#273499",
+    lightActive: "#1d2778",
+    partner: "#0369a1",
+    partnerHover: "#075280",
+    darkAccent: "#96a8ff",
+    darkMark: "#c7d2fe",
+    darkPartner: "#67e8f9",
+    lightTint: "#e9ecff",
+    darkTint: "#202959",
+    lightHover: "#f1f3ff",
+    darkHover: "#28336b",
+    lightStroke: "#cbd2fc",
+    darkStroke: "#46549c"
+  },
+  {
+    id: "slate",
+    name: "曜石银光",
+    swatch: "#334155",
+    swatchEnd: "#4338ca",
+    lightPrimary: "#334155",
+    lightDeep: "#1e293b",
+    lightActive: "#0f172a",
+    partner: "#4338ca",
+    partnerHover: "#3730a3",
+    darkAccent: "#cbd5e1",
+    darkMark: "#f1f5f9",
+    darkPartner: "#a5b4fc",
+    lightTint: "#eaf0f6",
+    darkTint: "#222d3d",
+    lightHover: "#f1f5f9",
+    darkHover: "#2a374a",
+    lightStroke: "#cbd5e1",
+    darkStroke: "#475569"
+  }
+];
+var clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+var revealRadius = (x, y, w, h) => Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+function springStep({ x, v }, target, dt, k = 230, damping = 27) {
+  const step = Math.min(dt, 1 / 30);
+  const nextV = v + (k * (target - x) - damping * v) * step;
+  return { x: x + nextV * step, v: nextV };
+}
+function normalizeHex(input) {
+  if (typeof input !== "string") return null;
+  const clean = input.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(clean)) return clean;
+  if (/^#[0-9a-f]{3}$/.test(clean)) return "#" + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
+  return null;
+}
+function hexToRgb(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return [v >> 16 & 255, v >> 8 & 255, v & 255];
+}
+function rgbToHex(r, g, b) {
+  const c = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+  return "#" + c(r) + c(g) + c(b);
+}
+function rgbToHsl(r, g, b) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function hslToHex(h, s, l) {
+  const hue = (h % 360 + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(hue / 60 % 2 - 1));
+  const m = l - c / 2;
+  const [r, g, b] = hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x] : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x];
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+function luminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastRatio(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function clampDarkenForLight(h, s, startL, bgHex, minRatio) {
+  let l = Math.min(0.52, Math.max(0.18, startL));
+  for (let i = 0; i < 36; i++) {
+    const hex = hslToHex(h, s, l);
+    if (contrastRatio(hex, bgHex) >= minRatio) return { hex, l };
+    l = Math.max(0.12, l - 0.018);
+  }
+  return { hex: hslToHex(h, s, l), l };
+}
+function clampLightenForDark(h, s, startL, bgHex, minRatio) {
+  let l = Math.max(0.62, Math.min(0.88, startL));
+  for (let i = 0; i < 36; i++) {
+    const hex = hslToHex(h, s, l);
+    if (contrastRatio(hex, bgHex) >= minRatio) return { hex, l };
+    l = Math.min(0.93, l + 0.018);
+  }
+  return { hex: hslToHex(h, s, l), l };
+}
+function deriveCustomPalette(rawHex) {
+  const base = normalizeHex(rawHex) || DEFAULT_CUSTOM;
+  const [r, g, b] = hexToRgb(base);
+  const [h, rawS, rawL] = rgbToHsl(r, g, b);
+  const s = Math.max(0.38, Math.min(0.88, rawS || 0.62));
+  const primary = clampDarkenForLight(h, s, rawL, "#f4f7fc", 4.8);
+  const deep = clampDarkenForLight(h, Math.min(0.9, s + 0.04), primary.l - 0.07, "#eaf0fa", 6.4);
+  const active = hslToHex(h, Math.min(0.92, s + 0.05), Math.max(0.11, deep.l - 0.06));
+  const partnerH = (h + 28) % 360;
+  const partner = clampDarkenForLight(partnerH, Math.min(0.88, s + 0.03), primary.l + 0.01, "#ffffff", 4.7);
+  const partnerHover = hslToHex(partnerH, Math.min(0.9, s + 0.04), Math.max(0.14, partner.l - 0.06));
+  const darkAcc = clampLightenForDark(h, Math.min(0.92, Math.max(0.55, s)), 0.72, "#162235", 5.4);
+  const darkMark = clampLightenForDark(h, Math.min(0.9, Math.max(0.48, s - 0.06)), Math.min(0.9, darkAcc.l + 0.09), "#1c2b45", 7.2);
+  const darkPartner = clampLightenForDark(partnerH, Math.min(0.9, Math.max(0.5, s)), 0.74, "#162235", 5.2);
+  return {
+    id: "custom",
+    name: "自定义",
+    swatch: base,
+    swatchEnd: partner.hex,
+    lightPrimary: primary.hex,
+    lightDeep: deep.hex,
+    lightActive: active,
+    partner: partner.hex,
+    partnerHover,
+    darkAccent: darkAcc.hex,
+    darkMark: darkMark.hex,
+    darkPartner: darkPartner.hex,
+    lightTint: hslToHex(h, Math.min(0.78, s), 0.95),
+    darkTint: hslToHex(h, Math.min(0.56, s), 0.22),
+    lightHover: hslToHex(h, Math.min(0.74, s), 0.97),
+    darkHover: hslToHex(h, Math.min(0.52, s), 0.26),
+    lightStroke: hslToHex(h, Math.min(0.68, s), 0.87),
+    darkStroke: hslToHex(h, Math.min(0.48, s), 0.38)
+  };
+}
+function resolveUiPalette(accentId, customHex) {
+  if (accentId === "custom") return deriveCustomPalette(customHex);
+  return UI_ACCENTS.find((item) => item.id === accentId) || UI_ACCENTS[0];
+}
+function readStorage(key3) {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage?.getItem(key3) || null;
+  } catch {
+    return null;
+  }
+}
+function writeStorage(key3, value) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage?.setItem(key3, value);
+  } catch {
+  }
+}
+function readUiTheme() {
+  const rawAccent = readStorage(ACCENT_KEY) || "cobalt";
+  const custom = normalizeHex(readStorage(CUSTOM_KEY)) || DEFAULT_CUSTOM;
+  const accent = rawAccent === "custom" || UI_ACCENTS.some((x) => x.id === rawAccent) ? rawAccent : "cobalt";
+  return { accent, custom, palette: resolveUiPalette(accent, custom) };
+}
+var USER_VARS = [
+  "--user-jade",
+  "--user-ivy",
+  "--user-partner",
+  "--user-action-primary",
+  "--user-action-hover",
+  "--user-action-active",
+  "--user-focus-ring",
+  "--user-action-gradient",
+  "--user-action-gradient-hover",
+  "--user-tb-mark",
+  "--user-tb-current",
+  "--user-tb-hover",
+  "--user-tb-stroke"
+];
+function syncUiThemeDom() {
+  if (typeof document === "undefined" || !document.documentElement) return readUiTheme();
+  const current = readUiTheme();
+  const { palette: p } = current;
+  const root = document.documentElement;
+  root.dataset.studioAccent = p.id;
+  root.style.setProperty("--studio-swatch", p.swatch);
+  root.style.setProperty("--studio-swatch-end", p.swatchEnd || p.partner);
+  root.style.setProperty("--user-partner", `light-dark(${p.partner},${p.darkPartner || p.darkAccent})`);
+  if (p.id === "cobalt") {
+    for (const key3 of USER_VARS) {
+      if (key3 !== "--user-partner") root.style.removeProperty(key3);
+    }
+  } else {
+    root.style.setProperty("--user-jade", `light-dark(${p.lightPrimary},${p.darkAccent})`);
+    root.style.setProperty("--user-ivy", `light-dark(${p.lightDeep},${p.darkMark})`);
+    root.style.setProperty("--user-action-primary", p.lightPrimary);
+    root.style.setProperty("--user-action-hover", p.lightDeep);
+    root.style.setProperty("--user-action-active", p.lightActive);
+    root.style.setProperty("--user-focus-ring", p.darkAccent);
+    root.style.setProperty("--user-action-gradient", `linear-gradient(135deg,${p.lightPrimary} 0%,${p.partner} 100%)`);
+    root.style.setProperty("--user-action-gradient-hover", `linear-gradient(135deg,${p.lightDeep} 0%,${p.partnerHover} 100%)`);
+    root.style.setProperty("--user-tb-mark", `light-dark(${p.lightDeep},${p.darkMark})`);
+    root.style.setProperty("--user-tb-current", `light-dark(${p.lightTint},${p.darkTint})`);
+    root.style.setProperty("--user-tb-hover", `light-dark(${p.lightHover},${p.darkHover})`);
+    root.style.setProperty("--user-tb-stroke", `light-dark(${p.lightStroke},${p.darkStroke})`);
+  }
+  return current;
+}
+function prefersReducedMotion() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  try {
+    return !!window.matchMedia("(prefers-reduced-motion: reduce)")?.matches;
+  } catch {
+    return false;
+  }
+}
+function resolveOrigin(event) {
+  if (typeof window === "undefined") return { x: 0, y: 0 };
+  const w = window.innerWidth || 1200, h = window.innerHeight || 800;
+  if (event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY) && (event.clientX !== 0 || event.clientY !== 0)) {
+    return { x: event.clientX, y: event.clientY };
+  }
+  const el = event?.currentTarget || event?.target;
+  if (el?.getBoundingClientRect) {
+    const r = el.getBoundingClientRect();
+    if (r.width || r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  return { x: w / 2, y: h / 2 };
+}
+var activeTransition = null;
+var transitionGeneration = 0;
+function runThemeReveal(event, mutate) {
+  if (typeof document === "undefined" || typeof window === "undefined" || typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
+    return mutate();
+  }
+  const gen = ++transitionGeneration;
+  if (activeTransition) {
+    try {
+      activeTransition.skipTransition();
+    } catch {
+    }
+    activeTransition = null;
+  }
+  const w = window.innerWidth || 1200, h = window.innerHeight || 800;
+  const { x, y } = resolveOrigin(event);
+  const radius = Math.ceil(revealRadius(x, y, w, h) + 8);
+  const root = document.documentElement;
+  root.style.setProperty("--vt-x", `${Math.round(x)}px`);
+  root.style.setProperty("--vt-y", `${Math.round(y)}px`);
+  root.style.setProperty("--vt-r", `${radius}px`);
+  root.dataset.vtReveal = "1";
+  let result;
+  try {
+    const vt = document.startViewTransition(async () => {
+      result = await mutate();
+    });
+    activeTransition = vt;
+    Promise.resolve(vt?.finished).catch(() => {
+    }).finally(() => {
+      if (transitionGeneration === gen) {
+        activeTransition = null;
+        delete root.dataset.vtReveal;
+      }
+    });
+  } catch {
+    delete root.dataset.vtReveal;
+    return mutate();
+  }
+  return result;
+}
+var motionInstalled = false;
+var cardSprings = /* @__PURE__ */ new WeakMap();
+var sliderAnims = /* @__PURE__ */ new WeakMap();
+var SLIDER_GROUPS = ".pw-switch,.studio-mode-grid,.tb-header > nav,.folio-pref-tabs,.folio-live-threads,.sa-nav,[data-tab-group-strip-id]";
+var ACTIVE_ITEM = '[aria-pressed="true"],[aria-current],[aria-selected="true"],[data-active="true"]';
+function ensureStudioMotion() {
+  if (motionInstalled || typeof window === "undefined" || typeof document === "undefined") return;
+  motionInstalled = true;
+  const syncHidden = () => {
+    if (!document.documentElement) return;
+    if (document.hidden) document.documentElement.dataset.docHidden = "1";
+    else delete document.documentElement.dataset.docHidden;
+  };
+  syncHidden();
+  document.addEventListener("visibilitychange", syncHidden);
+  let pendingFlip = null;
+  const captureFlip = (e) => {
+    if (prefersReducedMotion()) return;
+    const group = e.target?.closest?.(SLIDER_GROUPS);
+    if (!group) return;
+    const current = group.querySelector(ACTIVE_ITEM);
+    if (!current || typeof current.animate !== "function") return;
+    const rect = current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pendingFlip = { group, prevEl: current, rect, ts: performance.now() };
+  };
+  const playFlip = () => {
+    const snap = pendingFlip;
+    if (!snap) return;
+    pendingFlip = null;
+    if (performance.now() - snap.ts > 600) return;
+    requestAnimationFrame(() => {
+      const next = snap.group.querySelector(ACTIVE_ITEM);
+      if (!next || next === snap.prevEl || typeof next.animate !== "function") return;
+      const nr = next.getBoundingClientRect();
+      if (!nr.width || !nr.height) return;
+      const dx = snap.rect.left - nr.left;
+      const dy = snap.rect.top - nr.top;
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+      try {
+        sliderAnims.get(next)?.cancel();
+      } catch {
+      }
+      try {
+        const anim = next.animate([
+          { transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${clamp(snap.rect.width / nr.width, 0.86, 1.16).toFixed(3)},${clamp(snap.rect.height / nr.height, 0.88, 1.14).toFixed(3)})` },
+          { transform: "none" }
+        ], { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+        sliderAnims.set(next, anim);
+      } catch {
+      }
+    });
+  };
+  window.addEventListener("pointerdown", captureFlip, true);
+  window.addEventListener("keydown", (e) => {
+    if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) captureFlip(e);
+  }, true);
+  window.addEventListener("click", playFlip, true);
+  window.addEventListener("keyup", (e) => {
+    if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) playFlip();
+  }, true);
+  const selector = ".folio-try-body,.folio-welcome-preview,.studio-bento-card";
+  let activeCard = null;
+  function releaseCard(card) {
+    if (!card) return;
+    const prev = cardSprings.get(card);
+    if (prev?.raf) cancelAnimationFrame(prev.raf);
+    card.style.setProperty("--glare-alpha", "0");
+    if (prefersReducedMotion()) {
+      card.style.removeProperty("--tilt-rx");
+      card.style.removeProperty("--tilt-ry");
+      delete card.dataset.tilting;
+      return;
+    }
+    let rx = { x: prev?.rx ?? 0, v: prev?.vx ?? 0 };
+    let ry = { x: prev?.ry ?? 0, v: prev?.vy ?? 0 };
+    let last = performance.now();
+    const state = { rx: rx.x, ry: ry.x, vx: rx.v, vy: ry.v, raf: 0 };
+    cardSprings.set(card, state);
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1e3, 1 / 30);
+      last = now;
+      rx = springStep(rx, 0, dt);
+      ry = springStep(ry, 0, dt);
+      state.rx = rx.x;
+      state.ry = ry.x;
+      state.vx = rx.v;
+      state.vy = ry.v;
+      if (Math.abs(rx.x) < 0.08 && Math.abs(ry.x) < 0.08 && Math.abs(rx.v) < 0.08 && Math.abs(ry.v) < 0.08) {
+        card.style.removeProperty("--tilt-rx");
+        card.style.removeProperty("--tilt-ry");
+        delete card.dataset.tilting;
+        state.raf = 0;
+        return;
+      }
+      card.style.setProperty("--tilt-rx", `${rx.x.toFixed(2)}deg`);
+      card.style.setProperty("--tilt-ry", `${ry.x.toFixed(2)}deg`);
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+  window.addEventListener("pointermove", (e) => {
+    if (prefersReducedMotion()) return;
+    const card = e.target?.closest?.(selector) || null;
+    if (activeCard && activeCard !== card) releaseCard(activeCard);
+    activeCard = card;
+    if (!card) return;
+    const prev = cardSprings.get(card);
+    if (prev?.raf) {
+      cancelAnimationFrame(prev.raf);
+      prev.raf = 0;
+    }
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const ny = clamp((e.clientY - r.top) / r.height, 0, 1);
+    const targetRx = clamp((0.5 - ny) * 7, -4.5, 4.5);
+    const targetRy = clamp((nx - 0.5) * 7, -4.5, 4.5);
+    card.dataset.tilting = "1";
+    card.style.setProperty("--tilt-rx", `${targetRx.toFixed(2)}deg`);
+    card.style.setProperty("--tilt-ry", `${targetRy.toFixed(2)}deg`);
+    card.style.setProperty("--glare-x", `${(nx * 100).toFixed(1)}%`);
+    card.style.setProperty("--glare-y", `${(ny * 100).toFixed(1)}%`);
+    card.style.setProperty("--glare-alpha", "1");
+    cardSprings.set(card, { rx: targetRx, ry: targetRy, vx: 0, vy: 0, raf: 0 });
+  }, { passive: true });
+  window.addEventListener("pointerout", (e) => {
+    if (!activeCard) return;
+    if (!e.relatedTarget || !activeCard.contains(e.relatedTarget)) {
+      releaseCard(activeCard);
+      activeCard = null;
+    }
+  }, { passive: true });
+  const clearAll = () => {
+    if (activeCard) {
+      releaseCard(activeCard);
+      activeCard = null;
+    }
+  };
+  window.addEventListener("pointercancel", clearAll, { passive: true });
+  window.addEventListener("blur", clearAll);
+}
+function broadcastTheme() {
+  syncUiThemeDom();
+  if (typeof window !== "undefined") {
+    const Ev = window.Event || Event;
+    window.dispatchEvent(new Ev(THEME_EVENT));
+  }
+}
+function setUiAccent(id, event) {
+  const next = id === "custom" || UI_ACCENTS.some((x) => x.id === id) ? id : "cobalt";
+  const apply = () => {
+    writeStorage(ACCENT_KEY, next);
+    broadcastTheme();
+  };
+  if (event) runThemeReveal(event, apply);
+  else apply();
+}
+function setUiCustomColor(hex) {
+  const clean = normalizeHex(hex);
+  if (!clean) return;
+  writeStorage(CUSTOM_KEY, clean);
+  writeStorage(ACCENT_KEY, "custom");
+  broadcastTheme();
+}
+function isEffectiveDark(mode) {
+  if (mode === "dark") return true;
+  if (mode === "light") return false;
+  if (typeof document !== "undefined" && document.documentElement?.classList.contains("dark")) return true;
+  if (typeof document !== "undefined" && document.documentElement?.classList.contains("light")) return false;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    try {
+      return !!window.matchMedia("(prefers-color-scheme: dark)")?.matches;
+    } catch {
+    }
+  }
+  return false;
+}
+function setHostThemeMode(useStore, nextMode, event) {
+  if (!useStore?.getState) return;
+  const state = useStore.getState();
+  if (!state) return;
+  const apply = async () => {
+    if (typeof document !== "undefined" && document.documentElement && (nextMode === "dark" || nextMode === "light")) {
+      document.documentElement.classList.toggle("dark", nextMode === "dark");
+      document.documentElement.classList.toggle("light", nextMode === "light");
+    }
+    if (typeof state.updateSettingsOrThrow === "function") {
+      try {
+        await state.updateSettingsOrThrow({ theme: nextMode });
+      } catch {
+      }
+    } else if (typeof state.updateSettings === "function") {
+      state.updateSettings({ theme: nextMode });
+    }
+  };
+  if (event) return runThemeReveal(event, apply);
+  return void apply();
+}
+var modePaths = {
+  light: "M12 3v2.2M12 18.8V21M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  dark: "M20.4 14.8A8.5 8.5 0 0 1 9.2 3.6a8.5 8.5 0 1 0 11.2 11.2Z",
+  system: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm4 15h8m-4-4v4",
+  palette: "M12 3a9 9 0 0 0 0 18h1.4a2.1 2.1 0 0 0 1.5-3.6 1.7 1.7 0 0 1 1.2-2.9H17a4 4 0 0 0 4-4c0-4.2-4-7.5-9-7.5ZM7.5 11.5a1 1 0 1 0 .1 0Zm2.5-3.5a1 1 0 1 0 .1 0Zm4.5 0a1 1 0 1 0 .1 0Z"
+};
+function useUiTheme(React) {
+  const [snapshot3, setSnapshot] = React.useState(() => readUiTheme());
+  React.useLayoutEffect(() => {
+    ensureStudioMotion();
+    setSnapshot(syncUiThemeDom());
+    const refresh = () => setSnapshot(syncUiThemeDom());
+    window.addEventListener(THEME_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(THEME_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  return snapshot3;
+}
+function createThemeWidgets(React, useStore) {
+  const { useState, useRef, useEffect } = React;
+  function ThemeIcon({ name }) {
+    return /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        width: "16",
+        height: "16",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: "1.75",
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        "aria-hidden": "true"
+      },
+      /* @__PURE__ */ React.createElement("path", { d: modePaths[name] || modePaths.palette })
+    );
+  }
+  function ThemePanel({ mode, onMode, disabled }) {
+    const { accent, custom, palette } = useUiTheme(React);
+    const activeMode = mode || "system";
+    return /* @__PURE__ */ React.createElement("div", { className: "studio-theme-panel", "data-theme-panel": "" }, /* @__PURE__ */ React.createElement("div", { className: "studio-theme-block" }, /* @__PURE__ */ React.createElement("div", { className: "studio-theme-head" }, /* @__PURE__ */ React.createElement("strong", null, "明暗材质"), /* @__PURE__ */ React.createElement("span", null, UI_MODES.find((m) => m[0] === activeMode)?.[1] || "跟随系统")), /* @__PURE__ */ React.createElement("div", { className: "studio-mode-grid", role: "group", "aria-label": "明暗模式" }, UI_MODES.map(([key3, label2, tip]) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: key3,
+        type: "button",
+        className: "studio-mode-pill",
+        "data-theme-mode": key3,
+        "aria-pressed": activeMode === key3,
+        disabled,
+        title: tip,
+        onClick: (e) => runThemeReveal(e, () => {
+          if (typeof document !== "undefined" && typeof document.startViewTransition === "function" && (key3 === "dark" || key3 === "light")) {
+            document.documentElement.classList.toggle("dark", key3 === "dark");
+            document.documentElement.classList.toggle("light", key3 === "light");
+          }
+          return onMode(key3);
+        })
+      },
+      /* @__PURE__ */ React.createElement(ThemeIcon, { name: key3 }),
+      /* @__PURE__ */ React.createElement("span", null, label2)
+    )))), /* @__PURE__ */ React.createElement("div", { className: "studio-theme-block" }, /* @__PURE__ */ React.createElement("div", { className: "studio-theme-head" }, /* @__PURE__ */ React.createElement("strong", null, "双色极光主题"), /* @__PURE__ */ React.createElement("span", null, palette.name, accent === "custom" ? " · " + custom.toUpperCase() : "")), /* @__PURE__ */ React.createElement("div", { className: "studio-swatch-grid", role: "group", "aria-label": "界面主题色" }, UI_ACCENTS.map((item) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: item.id,
+        type: "button",
+        className: "studio-swatch-chip",
+        "data-accent-choice": item.id,
+        "aria-pressed": accent === item.id,
+        title: item.name,
+        onClick: (e) => setUiAccent(item.id, e)
+      },
+      /* @__PURE__ */ React.createElement(
+        "i",
+        {
+          className: "studio-swatch-orb",
+          "aria-hidden": "true",
+          style: { "--orb-a": item.swatch, "--orb-b": item.swatchEnd }
+        }
+      ),
+      /* @__PURE__ */ React.createElement("span", null, item.name)
+    )), /* @__PURE__ */ React.createElement(
+      "label",
+      {
+        className: "studio-swatch-chip studio-swatch-custom",
+        "data-accent-choice": "custom",
+        "data-active": accent === "custom" || void 0,
+        title: "自选任意界面颜色"
+      },
+      /* @__PURE__ */ React.createElement(
+        "i",
+        {
+          className: "studio-swatch-orb studio-swatch-rainbow",
+          "aria-hidden": "true",
+          style: { "--orb-a": custom, "--orb-b": deriveCustomPalette(custom).partner }
+        }
+      ),
+      /* @__PURE__ */ React.createElement("span", null, "自定义"),
+      /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          type: "color",
+          "aria-label": "自定义界面主题色",
+          value: custom,
+          onClick: (e) => {
+            if (accent !== "custom") setUiAccent("custom", e);
+          },
+          onChange: (e) => setUiCustomColor(e.target.value)
+        }
+      )
+    ))));
+  }
+  function ThemeQuickButton({ className, compact, placement = "side" }) {
+    const mode = useStore((s) => s.settings?.theme || "system");
+    const { palette } = useUiTheme(React);
+    const [open, setOpen] = useState(false);
+    const [coords, setCoords] = useState(null);
+    const wrap = useRef(null), btn = useRef(null), pop = useRef(null);
+    React.useLayoutEffect(() => {
+      if (!open) return;
+      const updatePos = () => {
+        const r = wrap.current?.getBoundingClientRect?.();
+        if (!r || typeof window === "undefined") return;
+        const vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+        if (placement === "side") {
+          setCoords({ left: Math.round(r.right + 12) + "px", bottom: Math.max(12, Math.round(vh - r.bottom - 6)) + "px" });
+        } else {
+          setCoords({ top: Math.round(r.bottom + 8) + "px", right: Math.max(12, Math.round(vw - r.right)) + "px" });
+        }
+      };
+      updatePos();
+      try {
+        pop.current?.showPopover?.();
+      } catch {
+      }
+      window.addEventListener("resize", updatePos);
+      return () => {
+        window.removeEventListener("resize", updatePos);
+        try {
+          if (pop.current?.matches?.(":popover-open")) pop.current.hidePopover();
+        } catch {
+        }
+      };
+    }, [open, placement]);
+    useEffect(() => {
+      if (!open) return;
+      const onPointer = (e) => {
+        if (wrap.current?.contains(e.target) || pop.current?.contains(e.target)) return;
+        setOpen(false);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+          btn.current?.focus({ preventScroll: true });
+        }
+      };
+      document.addEventListener("pointerdown", onPointer);
+      window.addEventListener("keydown", onKey, true);
+      return () => {
+        document.removeEventListener("pointerdown", onPointer);
+        window.removeEventListener("keydown", onKey, true);
+      };
+    }, [open]);
+    const darkNow = isEffectiveDark(mode);
+    const nextMode = darkNow ? "light" : "dark";
+    const currentModeText = darkNow ? "深色" : "浅色";
+    const nextModeText = darkNow ? "切换为浅色模式" : "切换为深色模式";
+    return /* @__PURE__ */ React.createElement("div", { className: "studio-theme-anchor " + (className || ""), ref: wrap, "data-placement": placement }, /* @__PURE__ */ React.createElement("div", { className: "studio-theme-capsule", role: "group", "aria-label": "明暗与主题配色" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-mode-quick",
+        "data-quick-mode": nextMode,
+        "aria-label": nextModeText + "（当前" + currentModeText + "）",
+        title: nextModeText + " · 点击触发圆形转场",
+        onClick: (e) => setHostThemeMode(useStore, nextMode, e)
+      },
+      /* @__PURE__ */ React.createElement(ThemeIcon, { name: darkNow ? "dark" : "light" }),
+      !compact && /* @__PURE__ */ React.createElement("span", null, currentModeText)
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        ref: btn,
+        type: "button",
+        className: "studio-theme-trigger",
+        "aria-expanded": open,
+        "aria-haspopup": "dialog",
+        "aria-label": "主题色面板，当前" + palette.name,
+        title: "选择双色极光主题与明暗材质（当前：" + palette.name + "）",
+        onClick: () => setOpen((v) => !v)
+      },
+      /* @__PURE__ */ React.createElement("i", { className: "studio-theme-dot", "aria-hidden": "true" }),
+      !compact && /* @__PURE__ */ React.createElement("span", null, "配色")
+    )), open && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: pop,
+        popover: "manual",
+        className: "studio-theme-popover",
+        style: coords || void 0,
+        role: "dialog",
+        "aria-label": "外观与主题色"
+      },
+      /* @__PURE__ */ React.createElement(ThemePanel, { mode, onMode: (next) => setHostThemeMode(useStore, next) })
+    ));
+  }
+  return { ThemePanel, ThemeQuickButton, ThemeIcon };
+}
+
 // Preferences.jsx
 var tabs = [
   ["display", "外观", "project"],
@@ -6017,6 +6915,7 @@ var accessLinks = [
 ];
 function createPreferences(React, useStore, Maintenance, Icon) {
   const { useLayoutEffect, useState, useRef } = React;
+  const { ThemePanel } = createThemeWidgets(React, useStore);
   return function Preferences({ close, advanced, loadDraft, openLocal, model, mode, canRoute, locked }) {
     const id = React.useId();
     const [section2, select] = useState("display");
@@ -6058,6 +6957,7 @@ function createPreferences(React, useStore, Maintenance, Icon) {
     useLayoutEffect(() => {
       const el = dialog.current;
       el.showModal();
+      el.querySelector("[role=tab][aria-selected=true]")?.focus({ preventScroll: true });
       const query = window.matchMedia("(max-width: 714px)");
       const update = () => setNarrow(query.matches);
       update();
@@ -6105,7 +7005,7 @@ function createPreferences(React, useStore, Maintenance, Icon) {
           if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close();
         }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "studio-settings-heading" }, /* @__PURE__ */ React.createElement("h2", { id: "studio-settings-title" }, "系统设置"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": "关闭系统设置", onClick: close, autoFocus: true }, /* @__PURE__ */ React.createElement("svg", { width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M6 6l12 12M6 18 18 6" })))),
+      /* @__PURE__ */ React.createElement("div", { className: "studio-settings-heading" }, /* @__PURE__ */ React.createElement("span", { className: "studio-settings-mark", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Icon, { name: "settings" })), /* @__PURE__ */ React.createElement("h2", { id: "studio-settings-title" }, "系统设置"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": "关闭系统设置", onClick: close }, /* @__PURE__ */ React.createElement("svg", { width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M6 6l12 12M6 18 18 6" })))),
       /* @__PURE__ */ React.createElement("div", { className: "folio-pref-body" }, /* @__PURE__ */ React.createElement("div", { className: "folio-pref-tabs", role: "tablist", "aria-label": "设置分类", "aria-orientation": narrow ? "horizontal" : "vertical" }, tabs.map(([key3, title, icon], i) => /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -6121,7 +7021,7 @@ function createPreferences(React, useStore, Maintenance, Icon) {
         },
         /* @__PURE__ */ React.createElement(Icon, { name: icon }),
         title
-      ))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("display") }, /* @__PURE__ */ React.createElement("fieldset", { disabled: !settings || pending }, /* @__PURE__ */ React.createElement("legend", null, "阅读与布局"), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, "应用主题", /* @__PURE__ */ React.createElement("select", { value: settings?.theme || "system", onChange: (e) => save({ theme: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "system" }, "跟随系统"), /* @__PURE__ */ React.createElement("option", { value: "light" }, "浅色"), /* @__PURE__ */ React.createElement("option", { value: "dark" }, "深色"))), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, /* @__PURE__ */ React.createElement("span", null, "聊天字号", appearance.matchTerminalInterface && /* @__PURE__ */ React.createElement("small", null, "当前跟随终端外观")), /* @__PURE__ */ React.createElement("select", { value: font, disabled: !!appearance.matchTerminalInterface, onChange: (e) => adjust("fontSize", Number(e.target.value)) }, Array.from({ length: 17 }, (_, n) => n + 12).map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n, n === 13 ? " · 默认" : "")))), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, "对话宽度", /* @__PURE__ */ React.createElement("select", { value: appearance.width || "comfortable", onChange: (e) => adjust("width", e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "comfortable" }, "标准"), /* @__PURE__ */ React.createElement("option", { value: "wide" }, "加宽"), /* @__PURE__ */ React.createElement("option", { value: "full" }, "填满窗口")))), problem2 && /* @__PURE__ */ React.createElement("p", { role: "alert" }, problem2), /* @__PURE__ */ React.createElement(Maintenance, { settings, updateSettings: persist, hostScope, part: "display" }), link(["appearance", "更多外观设置", "界面语言、字体和窗口样式。"], advanced)), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("chat") }, /* @__PURE__ */ React.createElement("h3", null, "仅对当前聊天生效"), profileLinks.map((row) => link(row, openLocal))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("access") }, /* @__PURE__ */ React.createElement("h3", null, "系统提醒与隐私"), accessLinks.map((row) => link(row, advanced))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("data") }, /* @__PURE__ */ React.createElement(Maintenance, { settings, updateSettings: persist, hostScope, part: "data", loadDraft }))),
+      ))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("display") }, /* @__PURE__ */ React.createElement(ThemePanel, { mode: settings?.theme || "system", onMode: (value) => save({ theme: value }), disabled: !settings || pending }), /* @__PURE__ */ React.createElement("fieldset", { disabled: !settings || pending }, /* @__PURE__ */ React.createElement("legend", null, "阅读与布局"), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, "应用主题", /* @__PURE__ */ React.createElement("select", { value: settings?.theme || "system", onChange: (e) => save({ theme: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "system" }, "跟随系统"), /* @__PURE__ */ React.createElement("option", { value: "light" }, "浅色"), /* @__PURE__ */ React.createElement("option", { value: "dark" }, "深色"))), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, /* @__PURE__ */ React.createElement("span", null, "聊天字号", appearance.matchTerminalInterface && /* @__PURE__ */ React.createElement("small", null, "当前跟随终端外观")), /* @__PURE__ */ React.createElement("select", { value: font, disabled: !!appearance.matchTerminalInterface, onChange: (e) => adjust("fontSize", Number(e.target.value)) }, Array.from({ length: 17 }, (_, n) => n + 12).map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n, n === 13 ? " · 默认" : n === 15 ? " · 舒适" : n === 18 ? " · 大字" : "")))), /* @__PURE__ */ React.createElement("label", { className: "studio-pref" }, "对话宽度", /* @__PURE__ */ React.createElement("select", { value: appearance.width || "comfortable", onChange: (e) => adjust("width", e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "comfortable" }, "标准"), /* @__PURE__ */ React.createElement("option", { value: "wide" }, "加宽"), /* @__PURE__ */ React.createElement("option", { value: "full" }, "填满窗口")))), problem2 && /* @__PURE__ */ React.createElement("p", { role: "alert" }, problem2), /* @__PURE__ */ React.createElement(Maintenance, { settings, updateSettings: persist, hostScope, part: "display" }), link(["appearance", "更多外观设置", "界面语言、字体和窗口样式。"], advanced)), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("chat") }, /* @__PURE__ */ React.createElement("h3", null, "仅对当前聊天生效"), profileLinks.map((row) => link(row, openLocal))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("access") }, /* @__PURE__ */ React.createElement("h3", null, "系统提醒与隐私"), accessLinks.map((row) => link(row, advanced))), /* @__PURE__ */ React.createElement("div", { className: "studio-settings-content scrollbar-sleek", ...panel("data") }, /* @__PURE__ */ React.createElement(Maintenance, { settings, updateSettings: persist, hostScope, part: "data", loadDraft }))),
       /* @__PURE__ */ React.createElement("div", { className: "studio-settings-footer" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => advanced() }, "完整设置…"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "studio-done", onClick: close }, "完成"))
     );
   };
@@ -6156,6 +7056,7 @@ var menuGroups = [
     ["请教", "请教助手", "用 @ 指定助手，只在本轮回答", "/请教 ", "bot agent"],
     ["会诊", "专家会诊", "单聊时按需咨询专家，可只读当前项目", "/会诊 "],
     ["steps", "工作流", "编辑步骤、套用模板或重做其中一步", null, "SOP /工作流 /重跑"],
+    ["newbot", "新建助手（Bot）", "创建独立本机机器人助手，用于多角色协作或单独对话", null, "新建机器人 新建bot 创建机器人 创建助手 bot agent 多bot 助手"],
     ["crew", "自定义团队", "反复按固定职责分工时使用，持续到切回单聊", null, "编辑成员 编队 智能体 分工 圆桌 讨论 点名 独立作答 辩论 自治 本机小组"]
   ] },
   { id: "library", title: "资料与检索", note: "查原文、检索资料库、管理索引", rows: [
@@ -6269,11 +7170,12 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
     project: "M3 4h18v13H3zM8 21h8m-4-4v4M7 9l-2 2 2 2m10-4 2 2-2 2",
     changes: "M4 10a8 8 0 1 1 2 8M4 4v6h6m2-3v5l4 2",
     library: "M4 4h4v16H4zM11 4v16M14 5l4-1 4 15-4 1z",
-    tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6m-3-3h6",
+    tools: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 10l2.6 2.2L8 14.5M12.5 15H16",
     routing: "M4 6h8m4 0h4M4 18h4m4 0h8M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
     plus: "M5 12h14M12 5v14",
     close: "m6 6 12 12M6 18 18 6",
     back: "m14 5-7 7 7 7",
+    newbot: "M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M4 20v-2c0-2.5 3-4.5 7-4.5M18 14v6M15 17h6",
     together: "M16 20v-2c0-3-2-5-7-5s-7 2-7 5v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 1 0 0 7M17 4q5 3 0 6M18 14q4 1 4 6",
     teams: "M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5",
     memory: "M5 4h14v16H5zM10 8h5M10 12h5M3 8h3M3 13h3M3 17h3",
@@ -6416,7 +7318,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
       "另存为模板"
     )), kind === "behavior" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, "输出上限", /* @__PURE__ */ React.createElement("select", { value: limit3, onChange: (e) => setLimit(Number(e.target.value)) }, [1024, 2048, 4096, 8192, 16384].map((n) => /* @__PURE__ */ React.createElement("option", { value: n, key: n }, n, " tokens")))), /* @__PURE__ */ React.createElement("label", null, "验收命令", /* @__PURE__ */ React.createElement("input", { value: quality, placeholder: "留空自动检测", maxLength: 320, onChange: (e) => setQuality(e.target.value) }))), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, kind === "steps" ? "直接说“按工作流整理资料”，也可以在上方填入指令。加上“生成 Excel”或“生成 Word”，可在复核后预览并确认保存。" : "仅在当前对话生效，保存后从下一轮开始使用。"), error && /* @__PURE__ */ React.createElement("p", { role: "alert" }, error), /* @__PURE__ */ React.createElement("div", { className: "studio-inline" }, /* @__PURE__ */ React.createElement("span", { className: "studio-grow" }), /* @__PURE__ */ React.createElement("button", { disabled: saving, className: "studio-solid" }, "保存")));
   }
-  function ToolList({ simple, taskCount, page, draft, open, query, setQuery, systemSettings, draftCount, asideBusy, launch }) {
+  function ToolList({ simple, taskCount, page, draft, open, query, setQuery, systemSettings, draftCount, asideBusy, launch, createBot }) {
     const [preview, setPreview] = useState(null);
     const results = page === "tools" ? searchTools(query) : [];
     const searching = page === "tools" && !!query.trim();
@@ -6433,7 +7335,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
     }
     function renderRow(row, group) {
       const [id, name, description, command] = row;
-      const handle = () => command ? draft(command) : id === "system" ? systemSettings() : ["gallery", "notes", "proof", "guide", "together"].includes(id) ? launch(id) : open(id);
+      const handle = () => command ? draft(command) : id === "system" ? systemSettings() : id === "newbot" ? createBot({ name: "", role: "", model: "auto" }) : ["gallery", "notes", "proof", "guide", "together"].includes(id) ? launch(id) : open(id);
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -6464,7 +7366,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
         onChange: (e) => setQuery(e.target.value),
         onKeyDown: (e) => {
           if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-          if (e.key === "Enter" && results.length === 1) {
+          if (e.key === "Enter" && searching && results.length >= 1) {
             e.preventDefault();
             e.currentTarget.closest(".local-library").querySelector("button[data-entry]")?.click();
           }
@@ -6474,9 +7376,11 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
           }
         }
       }
-    )), !searching && /* @__PURE__ */ React.createElement("button", { type: "button", "data-entry": "gallery", onClick: () => launch("gallery") }, /* @__PURE__ */ React.createElement(Icon, { name: "gallery" }), "常用模板")), searching ? /* @__PURE__ */ React.createElement("div", { "aria-live": "polite" }, !results.length && /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "没有匹配的功能。试试「费用」「模型」或「文件」。"), results.map(({ row, group }) => renderRow(row, group))) : /* @__PURE__ */ React.createElement(React.Fragment, null, page === "tools" && simple && /* @__PURE__ */ React.createElement("div", { className: "sp-tool-nav" }, ["teams", "tasks", "settings"].map((id, i) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "data-entry": id, onClick: () => open(id) }, /* @__PURE__ */ React.createElement(Icon, { name: id }), ["模型与权限", taskCount ? "待办 " + taskCount : "待办", "对话设置"][i]))), page === "tools" && /* @__PURE__ */ React.createElement("div", { className: "studio-favorites studio-writing" }, menuById.writing.rows.map((row) => renderRow(row))), /* @__PURE__ */ React.createElement("div", { className: page === "tools" ? "studio-favorites" : "studio-list" }, menuById[page].rows.map((row) => renderRow(row))), page === "tools" && /* @__PURE__ */ React.createElement("nav", { "aria-label": "其他工具", className: "studio-categories" }, ["collab", "library", "project", "changes"].map((id) => /* @__PURE__ */ React.createElement("button", { key: id, "data-group": id, onClick: () => open(id) }, /* @__PURE__ */ React.createElement(Icon, { name: id }), /* @__PURE__ */ React.createElement("strong", null, labels[id]), /* @__PURE__ */ React.createElement("small", null, menuById[id].note), /* @__PURE__ */ React.createElement(Icon, { name: "next" }))))), page === "tools" && /* @__PURE__ */ React.createElement("p", { className: "studio-note studio-caption" }, preview ? preview[2] + (preview[3] ? " · 点击填入，手动发送" : "") : "⌥⌘L 搜索工具　·　⌘S 暂存草稿"));
+    )), !searching && /* @__PURE__ */ React.createElement("button", { type: "button", "data-entry": "gallery", onClick: () => launch("gallery") }, /* @__PURE__ */ React.createElement(Icon, { name: "gallery" }), "常用模板")), searching ? /* @__PURE__ */ React.createElement("div", { "aria-live": "polite" }, !results.length && /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "没有匹配的功能。试试「费用」「模型」或「文件」。"), results.map(({ row, group }) => renderRow(row, group))) : /* @__PURE__ */ React.createElement(React.Fragment, null, page === "tools" && simple && /* @__PURE__ */ React.createElement("div", { className: "sp-tool-nav" }, ["teams", "tasks", "settings"].map((id, i) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "data-entry": id, onClick: () => open(id) }, /* @__PURE__ */ React.createElement(Icon, { name: id }), ["模型与权限", taskCount ? "待办 " + taskCount : "待办", "对话设置"][i]))), page === "tools" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "studio-group-label" }, "输入与核对"), /* @__PURE__ */ React.createElement("div", { className: "studio-favorites studio-writing" }, menuById.writing.rows.map((row) => renderRow(row))), /* @__PURE__ */ React.createElement("p", { className: "studio-group-label" }, "文稿、表格与比价")), /* @__PURE__ */ React.createElement("div", { className: page === "tools" ? "studio-favorites" : "studio-list" }, menuById[page].rows.map((row) => renderRow(row))), page === "tools" && /* @__PURE__ */ React.createElement("nav", { "aria-label": "其他工具", className: "studio-categories" }, ["collab", "library", "project", "changes"].map((id) => /* @__PURE__ */ React.createElement("button", { key: id, "data-group": id, onClick: () => open(id) }, /* @__PURE__ */ React.createElement(Icon, { name: id }), /* @__PURE__ */ React.createElement("strong", null, labels[id]), /* @__PURE__ */ React.createElement("small", null, menuById[id].note), /* @__PURE__ */ React.createElement(Icon, { name: "next" }))))), page === "tools" && /* @__PURE__ */ React.createElement("p", { className: "studio-note studio-caption" }, preview ? preview[2] + (preview[3] ? " · 点击填入，手动发送" : "") : "⌥⌘L 搜索工具　·　⌘S 暂存草稿"));
   }
   function NativeActions({ pane, transport, composerRef, controls, messages, children }) {
+    const rawBots = useBots ? useBots() : [];
+    const localBots = React.useMemo(() => (Array.isArray(rawBots) ? rawBots : []).filter((b) => b?.hostId === "local" && !b.paused), [rawBots]);
     const [query, setQuery] = useState(""), [trail, setTrail] = useState([]);
     const [notice, setNotice] = useState("");
     const [direction, setDirection] = useState(null);
@@ -6491,7 +7395,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
     }, [inCollaboration]);
     useEffect(() => {
       if (!notice) return;
-      const timer = setTimeout(() => setNotice(""), 2200);
+      const timer = setTimeout(() => setNotice(""), 3600);
       return () => clearTimeout(timer);
     }, [notice]);
     const [ctx, setCtx] = useState(null), [error, setError] = useState(""), [page, setPage] = useState(""), [bot, setBot] = useState(null);
@@ -6599,11 +7503,11 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
         panel.style.left = Math.max(10, Math.min(rail.left + (rail.width - panel.offsetWidth) / 2, innerWidth - panel.offsetWidth - 10)) + "px";
         panel.style.top = "calc(50% + 12px)";
         panel.style.bottom = "auto";
-        panel.style.maxHeight = Math.max(80, Math.min(crew ? 696 : 580, innerHeight - 56)) + "px";
+        panel.style.maxHeight = Math.max(80, Math.min(crew ? 696 : 684, innerHeight - 48)) + "px";
         return;
       }
       panel.style.left = x + "px";
-      panel.style.maxHeight = Math.max(130, Math.min(580, Math.max(above, below) - 10)) + "px";
+      panel.style.maxHeight = Math.max(130, Math.min(684, Math.max(above, below) - 10)) + "px";
       panel.style.top = above >= below ? "auto" : box.bottom + 6 + "px";
       panel.style.bottom = above >= below ? innerHeight - box.top + 6 + "px" : "auto";
     }
@@ -6721,8 +7625,24 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
         e.preventDefault();
         systemSettings();
       };
+      const onCreateBot = (e) => {
+        if (e.defaultPrevented || getStore().activeView !== "terminal" || document.querySelector("dialog[open]")) return;
+        e.preventDefault();
+        void createBot(e.detail?.name || "", e.detail?.role || "");
+      };
+      const onOpenCrew = (e) => {
+        if (e.defaultPrevented || getStore().activeView !== "terminal" || document.querySelector("dialog[open]")) return;
+        e.preventDefault();
+        open("crew", bar.current?.querySelector(".local-strip [data-entry=teams]") || bar.current);
+      };
       window.addEventListener("studio-open-preferences", request2);
-      return () => window.removeEventListener("studio-open-preferences", request2);
+      window.addEventListener("studio-create-bot", onCreateBot);
+      window.addEventListener("studio-open-crew", onOpenCrew);
+      return () => {
+        window.removeEventListener("studio-open-preferences", request2);
+        window.removeEventListener("studio-create-bot", onCreateBot);
+        window.removeEventListener("studio-open-crew", onOpenCrew);
+      };
     }, [pane.isVisible, pane.isFocusedGroup, ctx?.token]);
     function moreProviders() {
       const button = bar.current.closest(".studio-composer-scope")?.querySelector("[data-studio-picker] button");
@@ -7080,11 +8000,11 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
         setWaiting(false);
       }
     }
-    async function createBot(member) {
+    async function createBot(member = {}) {
       try {
         const Dialog = await loadBotDialog();
         close();
-        setBot({ Dialog, ...member });
+        setBot({ Dialog, name: "", role: "", model: "auto", ...member });
       } catch (e) {
         issue(e);
       }
@@ -7224,7 +8144,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
       page === "settings" && ctx && /* @__PURE__ */ React.createElement(Display, null),
       page === "changes" && ctx && /* @__PURE__ */ React.createElement(Changes, { items: ctx.continuity?.checkpoints, draft }),
       page === "tasks" && ctx && /* @__PURE__ */ React.createElement(Progress, { work, busy, open, draft }),
-      menuById[page] && ctx && !(page === "changes" && ctx.continuity?.checkpoints?.length) && /* @__PURE__ */ React.createElement(ToolList, { simple: flow.simple, taskCount, launch, draftCount, asideBusy, page, draft, open, query, setQuery, systemSettings }),
+      menuById[page] && ctx && !(page === "changes" && ctx.continuity?.checkpoints?.length) && /* @__PURE__ */ React.createElement(ToolList, { simple: flow.simple, taskCount, launch, createBot, draftCount, asideBusy, page, draft, open, query, setQuery, systemSettings }),
       ctx && page === "snapshot" && /* @__PURE__ */ React.createElement("div", { className: "studio-log" }, /* @__PURE__ */ React.createElement("p", null, "点选要分析的 Mac 窗口。识别出的文字会放入聊天草稿，检查后再发送。"), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "按 Esc 取消。只在本机识别文字，用完即删除临时截图。macOS 可能会请求录屏权限。"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "studio-solid", disabled: scanning, onClick: scan2 }, scanning ? "等待选择或识别…" : "选择窗口…")),
       ctx && page === "quick" && /* @__PURE__ */ React.createElement("div", { className: "studio-log" }, /* @__PURE__ */ React.createElement("button", { className: "studio-outline", onClick: () => quickAction("pin") }, quick.pinned ? "取消窗口置顶" : "将当前窗口置顶"), /* @__PURE__ */ React.createElement("p", null, "全局快捷键只关联当前聊天。切换聊天后自动停用。"), /* @__PURE__ */ React.createElement("div", { className: "local-commands" }, /* @__PURE__ */ React.createElement("span", null, "⌃⌥⌘ J　唤起聊天"), /* @__PURE__ */ React.createElement("span", null, "⌃⌥⌘ S　选中文字"), /* @__PURE__ */ React.createElement("span", null, "⌃⌥⌘ O　截图取字"), /* @__PURE__ */ React.createElement("span", null, "⌃⌥⌘ P　Safari 正文")), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "取字仅填入草稿，已有草稿会保留。系统可能要求辅助功能、录屏或自动化权限。"), /* @__PURE__ */ React.createElement("button", { className: "studio-solid", onClick: () => quickAction(quick.on ? "off" : "on") }, quick.on ? "停用全局快捷键" : "本聊天启用全局快捷键")),
       ctx && page === "arena" && /* @__PURE__ */ React.createElement("div", { className: "studio-log" }, /* @__PURE__ */ React.createElement("p", null, "各成员从同一次 Git 提交出发，分别在独立工作树中实现方案。单聊时默认生成两份。"), /* @__PURE__ */ React.createElement("p", { className: "studio-note" }, "只在项目根目录使用。创建候选和合入分开确认。保留全部分支，不自动测试或推送。"), /* @__PURE__ */ React.createElement("button", { className: "studio-solid", onClick: () => draft("/竞技场 ") }, "创建候选方案"), /* @__PURE__ */ React.createElement("button", { onClick: () => draft("/方案") }, "列出本聊天方案"), /* @__PURE__ */ React.createElement("div", { className: "studio-inline" }, /* @__PURE__ */ React.createElement("button", { onClick: () => draft("/方案 ") }, "按编号查看差异"), /* @__PURE__ */ React.createElement("button", { onClick: () => draft("/采纳 ") }, "采纳已查看的方案"))),
@@ -7365,7 +8285,53 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
           }
         }
       }
-    ), !busy && !messages.length && !presenting && /* @__PURE__ */ React.createElement("div", { className: "studio-intro" }, /* @__PURE__ */ React.createElement("div", null, !flow.simple && /* @__PURE__ */ React.createElement(ProjectPosition, { tree: transport.worktreeId, sessionId: pane.sessionId }), /* @__PURE__ */ React.createElement("h2", null, isTeam ? "交给团队做什么？" : flow.simple ? "你想完成什么？" : workspaceKind === "home" ? "今天想完成什么？" : workspaceKind === "folder" ? "想用这些文件做什么？" : "这个项目需要做什么？"), !flow.simple && flow.allowManual && !flow.view && /* @__PURE__ */ React.createElement("p", null, workspaceKind === "home" ? "可以直接提问，也可以输入 @ 选文件。要添加文件夹，点「切换项目」。" : workspaceKind === "folder" ? "输入 @ 选择文件，或从「项目文件」打开。需要协作时，点「按我的需求分工」。" : "说说你要的结果，用 @ 选择相关文件。需要协作时，点「按我的需求分工」。"), flow.canPlan && !flow.view && /* @__PURE__ */ React.createElement("p", null, flow.mode === "direct" ? "直接回答。有需要时，点「帮我分工」。" : "简单问题直接答。需要几步完成的事，先看分工再决定。")), flow.simple && !missingModel && /* @__PURE__ */ React.createElement(
+    ), !busy && !messages.length && !presenting && /* @__PURE__ */ React.createElement("div", { className: "studio-intro" }, flow.simple && /* @__PURE__ */ React.createElement("div", { className: "studio-hero-halo", role: "group", "aria-label": "多 Bot 协作席位环" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-ring-pill",
+        "data-ring": "host",
+        onClick: (e) => open("teams", e.currentTarget),
+        title: "切换本机主模型与运行权限"
+      },
+      /* @__PURE__ */ React.createElement("i", { className: "studio-ring-avatar", "data-tone": "host", "aria-hidden": "true" }, "主"),
+      /* @__PURE__ */ React.createElement("span", null, !personal.length ? "连接本机模型…" : modelLabel),
+      /* @__PURE__ */ React.createElement("em", { className: "studio-ring-pulse", "aria-hidden": "true" })
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-ring-pill",
+        "data-ring": "crew",
+        "aria-pressed": !!isTeam || void 0,
+        onClick: (e) => open("crew", e.currentTarget),
+        title: "编排主笔、复核与多角色协作团队"
+      },
+      /* @__PURE__ */ React.createElement("i", { className: "studio-ring-avatar", "data-tone": "crew", "aria-hidden": "true" }, "协"),
+      /* @__PURE__ */ React.createElement("span", null, isTeam ? choiceName : ctx?.teams?.length ? ctx.teams.length + " 组协作团队" : "主笔 ⇄ 复核分工")
+    ), localBots.slice(0, 3).map((b, idx) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: b.id || idx,
+        type: "button",
+        className: "studio-ring-pill",
+        "data-ring": "bot",
+        onClick: (e) => open("crew", e.currentTarget),
+        title: "与「" + (b.name || "本地助手") + "」组队协作"
+      },
+      /* @__PURE__ */ React.createElement("i", { className: "studio-ring-avatar", "data-tone": String(idx % 3 + 1), "aria-hidden": "true" }, (b.name || "B").trim().slice(0, 1)),
+      /* @__PURE__ */ React.createElement("span", null, b.name || "本地助手")
+    )), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-ring-pill studio-ring-add",
+        onClick: () => void createBot("", ""),
+        title: "新建专属本机机器人助手（Bot）"
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "newbot" }),
+      /* @__PURE__ */ React.createElement("span", null, "新建 Bot")
+    )), /* @__PURE__ */ React.createElement("div", { className: "studio-intro-main" }, /* @__PURE__ */ React.createElement("div", null, !flow.simple && /* @__PURE__ */ React.createElement(ProjectPosition, { tree: transport.worktreeId, sessionId: pane.sessionId }), /* @__PURE__ */ React.createElement("h2", null, isTeam ? "交给团队做什么？" : flow.simple ? "你想完成什么？" : workspaceKind === "home" ? "今天想完成什么？" : workspaceKind === "folder" ? "想用这些文件做什么？" : "这个项目需要做什么？"), !flow.simple && flow.allowManual && !flow.view && /* @__PURE__ */ React.createElement("p", null, workspaceKind === "home" ? "可以直接提问，也可以输入 @ 选文件。要添加文件夹，点「切换项目」。" : workspaceKind === "folder" ? "输入 @ 选择文件，或从「项目文件」打开。需要协作时，点「按我的需求分工」。" : "说说你要的结果，用 @ 选择相关文件。需要协作时，点「按我的需求分工」。"), flow.canPlan && !flow.view && /* @__PURE__ */ React.createElement("p", null, flow.mode === "direct" ? "直接回答。有需要时，点「帮我分工」。" : "简单问题直接答。需要几步完成的事，先看分工再决定。")), flow.simple && !missingModel && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "folio-local",
@@ -7377,7 +8343,7 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
       /* @__PURE__ */ React.createElement(Icon, { name: isTeam ? "together" : "project" }),
       /* @__PURE__ */ React.createElement("span", null, isTeam ? "管理团队" : !personal.length ? "检查本机模型…" : memory.label ? "本机 · " + memory.label : modelLabel),
       /* @__PURE__ */ React.createElement(Icon, { name: "next" })
-    )), (quick.on || sharing || asideBusy || notice || error || missingModel || memory.active || busy && memory.label) && !page && /* @__PURE__ */ React.createElement("div", { className: "studio-notices orca-local-actions" }, (memory.active || busy && memory.label) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-memory-on", onClick: (e) => open("teams", e.currentTarget) }, memory.label === "按需加载" ? "内存已自动调节" : memory.label, busy && memory.budget ? " · 缓存上限 " + memory.budget + " GB" : "", /* @__PURE__ */ React.createElement(Icon, { name: "next" })), missingModel && !error && !busy && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => open("teams", bar.current.querySelector(".local-strip [data-entry=teams]") || bar.current.querySelector(".local-strip [data-entry=tools]")) }, "暂未找到本机模型 · 查看连接步骤", /* @__PURE__ */ React.createElement(Icon, { name: "next" })), quick.on && /* @__PURE__ */ React.createElement("button", { onClick: () => open("quick", bar.current) }, "快捷键已开"), sharing && /* @__PURE__ */ React.createElement("button", { onClick: () => open("devices", bar.current) }, "正在共享 · 管理"), asideBusy && /* @__PURE__ */ React.createElement("button", { onClick: () => open("aside", bar.current) }, "临时提问进行中"), notice && !error && /* @__PURE__ */ React.createElement("span", { role: "status" }, notice), error && /* @__PURE__ */ React.createElement("button", { role: "alert", onClick: () => setError("") }, error, "　关闭")), reminder && hiddenFact !== reminder.id && /* @__PURE__ */ React.createElement("div", { className: "folio-length folio-fee", role: "group", "aria-label": reminder.time ? "上条答复的时间安排" : "上条答复的收费说明" }, /* @__PURE__ */ React.createElement("span", { role: "status" }, reminder.time ? "「" + reminder.time + "」在原定时段之外。" : reminder.free ? "答复里的免费条件需要确认。" : "答复里的收费标准需要确认。"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: openFact, "aria-haspopup": "dialog" }, "核对并修改"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": reminder.time ? "关闭时间提醒" : "关闭收费提醒", onClick: () => hideFact(reminder.id) }, /* @__PURE__ */ React.createElement(Icon, { name: "close" }))), over && hiddenLength !== over.id && /* @__PURE__ */ React.createElement("div", { className: "folio-length", role: "group", "aria-label": over.wanted ? "上条答复格式" : "上条答复字数" }, /* @__PURE__ */ React.createElement("span", { role: "status", title: "按原文的非空行计算，窗口折行不计。字数含标点和格式符，不计空白。" }, over.wanted && over.lines !== over.wanted ? /* @__PURE__ */ React.createElement(React.Fragment, null, "上条答复有 ", over.lines, " 行，要求 ", over.wanted, " 行", over.limit && over.count > over.limit ? "，也超过 " + over.limit + " 字" : "") : /* @__PURE__ */ React.createElement(React.Fragment, null, "上条答复 ", over.count, " 字，超过 ", over.limit, " 字上限")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: shorten, title: "只填入要求，核对后再发送。原答复会保留。" }, over.wanted && over.lines !== over.wanted ? "填入调整要求" : "填入精简要求"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": over.wanted ? "关闭格式提醒" : "关闭字数提醒", onClick: () => hideLength(over.id) }, /* @__PURE__ */ React.createElement(Icon, { name: "close" }))), /* @__PURE__ */ React.createElement(
+    ))), (quick.on || sharing || asideBusy || notice || error || missingModel || memory.active || busy && memory.label) && !page && /* @__PURE__ */ React.createElement("div", { className: "studio-notices orca-local-actions" }, (memory.active || busy && memory.label) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sd-memory-on", onClick: (e) => open("teams", e.currentTarget) }, memory.label === "按需加载" ? "内存已自动调节" : memory.label, busy && memory.budget ? " · 缓存上限 " + memory.budget + " GB" : "", /* @__PURE__ */ React.createElement(Icon, { name: "next" })), missingModel && !error && !busy && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => open("teams", bar.current.querySelector(".local-strip [data-entry=teams]") || bar.current.querySelector(".local-strip [data-entry=tools]")) }, "暂未找到本机模型 · 查看连接步骤", /* @__PURE__ */ React.createElement(Icon, { name: "next" })), quick.on && /* @__PURE__ */ React.createElement("button", { onClick: () => open("quick", bar.current) }, "快捷键已开"), sharing && /* @__PURE__ */ React.createElement("button", { onClick: () => open("devices", bar.current) }, "正在共享 · 管理"), asideBusy && /* @__PURE__ */ React.createElement("button", { onClick: () => open("aside", bar.current) }, "临时提问进行中"), notice && !error && /* @__PURE__ */ React.createElement("span", { role: "status" }, notice), error && /* @__PURE__ */ React.createElement("button", { role: "alert", onClick: () => setError("") }, error, "　关闭")), reminder && hiddenFact !== reminder.id && /* @__PURE__ */ React.createElement("div", { className: "folio-length folio-fee", role: "group", "aria-label": reminder.time ? "上条答复的时间安排" : "上条答复的收费说明" }, /* @__PURE__ */ React.createElement("span", { role: "status" }, reminder.time ? "「" + reminder.time + "」在原定时段之外。" : reminder.free ? "答复里的免费条件需要确认。" : "答复里的收费标准需要确认。"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: openFact, "aria-haspopup": "dialog" }, "核对并修改"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": reminder.time ? "关闭时间提醒" : "关闭收费提醒", onClick: () => hideFact(reminder.id) }, /* @__PURE__ */ React.createElement(Icon, { name: "close" }))), over && hiddenLength !== over.id && /* @__PURE__ */ React.createElement("div", { className: "folio-length", role: "group", "aria-label": over.wanted ? "上条答复格式" : "上条答复字数" }, /* @__PURE__ */ React.createElement("span", { role: "status", title: "按原文的非空行计算，窗口折行不计。字数含标点和格式符，不计空白。" }, over.wanted && over.lines !== over.wanted ? /* @__PURE__ */ React.createElement(React.Fragment, null, "上条答复有 ", over.lines, " 行，要求 ", over.wanted, " 行", over.limit && over.count > over.limit ? "，也超过 " + over.limit + " 字" : "") : /* @__PURE__ */ React.createElement(React.Fragment, null, "上条答复 ", over.count, " 字，超过 ", over.limit, " 字上限")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: shorten, title: "只填入要求，核对后再发送。原答复会保留。" }, over.wanted && over.lines !== over.wanted ? "填入调整要求" : "填入精简要求"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": over.wanted ? "关闭格式提醒" : "关闭字数提醒", onClick: () => hideLength(over.id) }, /* @__PURE__ */ React.createElement(Icon, { name: "close" }))), /* @__PURE__ */ React.createElement(
       PromptHint,
       {
         direction: previewHome ? setDirection : null,
@@ -7419,7 +8385,40 @@ function createLocalActions(React, loadBotDialog, useBots, callRuntimeRpc, useSt
         library: flow.allowManual && !flow.view && activePane ? flow.openLibrary : null,
         saved: flow.library.length
       }
-    ), bot && /* @__PURE__ */ React.createElement(
+    ), flow.simple && !busy && !messages.length && !presenting && /* @__PURE__ */ React.createElement("section", { className: "studio-bento-grid", "aria-label": "快捷工作舱" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-bento-card",
+        "data-bento": "collab",
+        onClick: (e) => open("crew", e.currentTarget)
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "studio-bento-top" }, /* @__PURE__ */ React.createElement("span", { className: "studio-bento-icon", "data-tone": "violet" }, /* @__PURE__ */ React.createElement(Icon, { name: "together" })), /* @__PURE__ */ React.createElement("small", null, localBots.length > 0 ? localBots.length + " 个专属 Bot" : "多角色协作")),
+      /* @__PURE__ */ React.createElement("strong", null, "多 Bot 团队编排"),
+      /* @__PURE__ */ React.createElement("p", null, "组合主笔、审校与自定义 Bot 角色，先审分工单再按步执行。")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-bento-card",
+        "data-bento": "recipes",
+        onClick: () => launch("gallery")
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "studio-bento-top" }, /* @__PURE__ */ React.createElement("span", { className: "studio-bento-icon", "data-tone": "teal" }, /* @__PURE__ */ React.createElement(Icon, { name: "gallery" })), /* @__PURE__ */ React.createElement("small", null, "结构化模板")),
+      /* @__PURE__ */ React.createElement("strong", null, "周报 · 比价 · 纪要库"),
+      /* @__PURE__ */ React.createElement("p", null, "一键套用高频办公与核对模板，只填草稿不抢先发送。")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "studio-bento-card",
+        "data-bento": "notes",
+        onClick: () => launch("notes")
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "studio-bento-top" }, /* @__PURE__ */ React.createElement("span", { className: "studio-bento-icon", "data-tone": "rose" }, /* @__PURE__ */ React.createElement(Icon, { name: "notes" })), /* @__PURE__ */ React.createElement("small", null, "零模型本机")),
+      /* @__PURE__ */ React.createElement("strong", null, "随手整理与发前核对"),
+      /* @__PURE__ */ React.createElement("p", null, "离线秒提会议待办、核对原文数字与收费时段差异。")
+    )), bot && /* @__PURE__ */ React.createElement(
       bot.Dialog,
       {
         open: true,

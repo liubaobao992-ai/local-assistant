@@ -191,7 +191,7 @@ export function createRecipes(React,{Window,Confirm,Glyph,Art}){
     return <Window type="recipes" title="常用模板" close={leaveWindow} escape={escape} busy={busy}>
       <div className="sd-heading" inert={locked?true:undefined}>
         {detail&&<button type="button" className="sd-icon sd-small-only" aria-label="查看模板列表" onClick={()=>editing?cancelEdit():focusSearch()}><Glyph name="left" size={20}/></button>}
-        <h2>常用模板</h2>
+        <Glyph name="grid" size={18}/><h2>常用模板</h2>
         <span className="sd-gap"/>
         {notice&&<small role="status"><Glyph name="check"/>{notice}</small>}
         <button className="sd-icon" aria-label="关闭常用模板" onClick={leaveWindow} disabled={busy}><Glyph name="close" size={18}/></button>
@@ -206,7 +206,7 @@ export function createRecipes(React,{Window,Confirm,Glyph,Art}){
                 if(e.key==='Enter'&&!e.metaKey&&visible.length){
                   e.preventDefault();leave(()=>{select(visible[0]);requestAnimationFrame(()=>first.current?.focus())})
                 }
-                if(e.key==='ArrowDown'){e.preventDefault();area.current?.querySelector('[data-recipe]')?.focus()}
+                if(e.key==='ArrowDown'){e.preventDefault();(area.current?.querySelector('[aria-current=true]')||area.current?.querySelector('[data-recipe]'))?.focus()}
               }}/>
           </label>
           <div className="sd-switch" role="group" aria-label="模板来源">
@@ -228,6 +228,7 @@ export function createRecipes(React,{Window,Confirm,Glyph,Art}){
               if(!members.length)return null
               return <section key={group}><h3>{group}</h3>
                 {members.map(t=><button key={t.id} data-recipe={t.id} type="button"
+                  tabIndex={chosen.id===t.id&&!editing?0:-1}
                   title={t.title+' · '+t.caption} aria-current={chosen.id===t.id&&!editing?'true':undefined}
                   onClick={()=>{if(chosen.id===t.id&&!editing){setDetail(true);first.current?.focus();return}
                     leave(()=>select(t))}}>
@@ -279,9 +280,11 @@ export function createRecipes(React,{Window,Confirm,Glyph,Art}){
                 {chosen.mine&&<button className="sd-delete" onClick={remove} disabled={busy}>删除</button>}
               </div>
               {fields.map((name,i)=>{
+                const missingField=!valueAt(values,name).trim()
                 const fieldProps={ref:i===0?first:undefined,disabled:busy,value:valueAt(values,name),placeholder:'填写'+name,
+                  'aria-required':'true',
                   onChange:e=>{setValues({...values,[name]:e.target.value});setExample(false);setProblem('')}}
-                return <label key={name} className="sd-variable">{name}
+                return <label key={name} className="sd-variable" data-missing={missingField?'true':undefined}>{name}
                   {chosen.mine||large.has(name)||fields.length===1||name.length>=12?
                     <textarea {...fieldProps} rows={fields.length===1?6:3}/>:<input {...fieldProps}/>}
                 </label>
@@ -300,9 +303,9 @@ export function createRecipes(React,{Window,Confirm,Glyph,Art}){
             <button type="button" disabled={busy} onClick={cancelEdit}>取消</button>
             <button type="button" className="sd-primary" disabled={busy||!writable} onClick={save}>保存模板</button>
           </footer>:<footer className="sd-footer">
-            <small>{prepared?.missing.length?prepared.missing.join('、').length>18?'还有 '+prepared.missing.length+' 项要填':'还需填写'+prepared.missing.join('、'):chosen.format==='chat'?'填入后检查文字，再点发送。':'填入后点发送。先预览，确认后才新建文件。'}</small>
+            <small id={id+'-status'}>{prepared?.missing.length?prepared.missing.join('、').length>18?'还有 '+prepared.missing.length+' 项要填':'还需填写'+prepared.missing.join('、'):chosen.format==='chat'?'填入后检查文字，再点发送。':'填入后点发送。先预览，确认后才新建文件。'}</small>
             <span className="sd-gap"/>
-            <button type="button" className="sd-primary" disabled={busy||!prepared?.draft} onClick={apply}>填入聊天框 <kbd>⌘↵</kbd></button>
+            <button type="button" className="sd-primary" aria-describedby={id+'-status'} disabled={busy||!prepared?.draft} onClick={apply}>填入聊天框 <kbd>⌘↵</kbd></button>
           </footer>}
         </section>
       </div>}

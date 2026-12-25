@@ -451,6 +451,10 @@ class DiscussionProgress:
         return name
 
 
+class AttachmentDeclined(ValueError):
+    """A normal decision, including expiration, already recorded by the host."""
+
+
 class Provider:
     def __init__(self):
         self.state=root()
@@ -643,7 +647,7 @@ class Provider:
         if len(labels)>20:raise ValueError("一次最多引用 20 个文件。")
         question="允许本轮在本机读取以下资料？\n" if pastes else "本轮只读以下项目附件？\n"
         if labels and not self.ask(question+"\n".join(labels)):
-            raise ValueError("未授权读取附件，本轮未发送。")
+            raise AttachmentDeclined("未授权读取附件，本轮未发送。")
         return [{"path":s,"isDirectory":(self.cwd/s).is_dir()} for s in items]
 
     def mcp_command(self,line):
@@ -1142,12 +1146,16 @@ class Provider:
 
     def prompt(self,key,p):
         usage={}
+        failure=None
+        execution=False
         try:
             original=p["prompt"]
             raw=text_prompt(original)
             blocks,pastes=((original,{}) if raw.startswith("/") or self.team
                            else local_pastes(self.database,self.chat_id,original))
+            execution=raw.startswith("/") or bool(self.team)
             confirmed=take_confirmation(self,p,pastes)
+            execution=execution or bool(confirmed)
             if pastes:raw=text_prompt(blocks)
             meta=p.get("_meta") or {}
             # Bypassing a proposal can only reduce access. Quoted content and
@@ -1220,14 +1228,24 @@ class Provider:
                 self.persist()
         except Exception as exc:
             if not self.aborted.is_set():
-                self.chunk(str(exc) if isinstance(exc,ValueError) else "本机服务异常，请检查模型连接和工作目录。")
+                message=str(exc) if isinstance(exc,ValueError) else "本机服务异常，请检查模型连接和工作目录。"
+                # A successful RPC ends the task as 'completed', even when its
+                # final text describes an error. Return a typed failure for
+                # explicit jobs. A refusal keeps its own decision and wording.
+                if execution and not isinstance(exc,AttachmentDeclined):
+                    failure=message[:500]
+                else:
+                    self.chunk(message)
         finally:
             with self.lock:
                 self.task=None
                 result={"stopReason":"cancelled" if self.aborted.is_set() else "end_turn"}
                 if usage and sum(usage.values())>0:
                     result["usage"]={**usage,"totalTokens":sum(usage.values())}
-                reply(key,result)
+                if failure is not None and not self.aborted.is_set():
+                    fail(key,failure,-32603)
+                else:
+                    reply(key,result)
 
     def handle(self,message):
         key=message.get("id")

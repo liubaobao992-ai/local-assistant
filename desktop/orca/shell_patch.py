@@ -53,7 +53,7 @@ def export(tree,edit):
     folder=tree/web/'components/studio'
     import native
     (folder/'icon-DcVXyfru.png').write_bytes(native.icon_png(b'ic08'))
-    for name in ('Shell.jsx','Drafts.jsx','Panels.jsx','Preferences.jsx','shell.css','drafts.css','preferences.css'):
+    for name in ('Theme.jsx','Shell.jsx','Drafts.jsx','Panels.jsx','Preferences.jsx','shell.css','drafts.css','preferences.css'):
         (folder/name).write_bytes((SRC/name).read_bytes())
     (folder/'Shell.d.ts').write_text("""import type {ComponentType,ReactNode} from 'react'
 export function createStudioShell(react:unknown,store:unknown,launch:unknown,workspace:unknown,reveal:unknown,bots:unknown): {

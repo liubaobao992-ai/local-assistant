@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/assets/app-icon.png" width="108" height="108" alt="本地助手折纸飞鸟图标">
+  <img src="docs/assets/app-icon.png" width="108" height="108" alt="本地助手折角对勾图标">
 </p>
 
 <h1 align="center">本地助手 · Local Assistant</h1>
 
 <p align="center">
-  <strong>面向 Apple Silicon Mac 的本机优先智能工作台 — 用日常话交代目标，先在暖纸分工单核对职责与顺序，再由本机模型分步交付并查验算式与文件出处。</strong>
+  <strong>面向 Apple Silicon Mac 的本机优先多 Bot 智能工作台（v2.0 灵动空间液态玻璃版）— 跨项目追踪全部任务进展并按三步悬浮舱逐项确认，在多 Bot 协同舞台上先核对分工与操作范围，再由本机或专属 Bot 模型分步交付。</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/liubaobao992-ai/local-assistant/releases/latest"><img src="https://img.shields.io/badge/macOS_14+-Apple_Silicon_(arm64)-103d37?style=flat-square" alt="macOS 14+ Apple Silicon"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-106c5d?style=flat-square" alt="MIT License"></a>
-  <a href="docs/orca-studio.md"><img src="https://img.shields.io/badge/Runtime-Sushi_%7C_Ollama_%7C_LM_Studio-152d29?style=flat-square" alt="Local Runtime"></a>
-  <a href="companion/README.md"><img src="https://img.shields.io/badge/Companion-iOS_17+_%26_watchOS_10+-52635f?style=flat-square" alt="iOS & watchOS Companion"></a>
+  <a href="https://github.com/liubaobao992-ai/local-assistant/releases/latest"><img src="https://img.shields.io/badge/macOS_14+-Apple_Silicon_(arm64)-121b30?style=flat-square" alt="macOS 14+ Apple Silicon"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f629c?style=flat-square" alt="MIT License"></a>
+  <a href="docs/orca-studio.md"><img src="https://img.shields.io/badge/Runtime-Sushi_%7C_Ollama_%7C_LM_Studio-141f35?style=flat-square" alt="Local Runtime"></a>
+  <a href="companion/README.md"><img src="https://img.shields.io/badge/Companion-iOS_17+_%26_watchOS_10+-4a5d79?style=flat-square" alt="iOS & watchOS Companion"></a>
 </p>
 
 <p align="center">
@@ -23,15 +23,22 @@
   <a href="#离线复现与源码构建">源码构建</a>
 </p>
 
-| 浅色暖纸工作区（`#f8f8f3` / 玉绿导航） | 深色松绿工作区（`#151d1c` / 薄荷高亮） |
+| 灵动空间液态玻璃工作台与多 Bot 席位环（冰晶晨雾浅色） | 黑曜极光暗色与 3D 追光立体 Bento 快捷工作舱 |
 | --- | --- |
-| ![浅色暖纸工作区](docs/assets/workspace-paper.png) | ![深色工作区](docs/assets/workspace-night.png) |
+| ![灵动空间液态玻璃浅色舞台](docs/assets/proposal-light.png) | ![黑曜极光暗色舞台](docs/assets/daily-dark.png) |
 
-| 按用途直达 45 项工具与打开页 | 打开本机文件一键带入新对话提问 |
+| 跨项目任务清单与右侧三步悬浮确认舱（浅色） | 跨项目任务清单与右侧三步悬浮确认舱（深色） |
 | --- | --- |
-| ![工作区功能查找](docs/assets/workspace-find.png) | ![用本机文件提问](docs/assets/workspace-editor.png) |
+| ![跨项目任务清单浅色模式](docs/assets/taskboard-light.png) | ![跨项目任务清单深色模式](docs/assets/taskboard-dark.png) |
 
-## 核心特性
+| 多 Bot 专属工作区、胶囊标签栏与右侧设置检查器 | 3×3 双色渐变极光主题面板与完整项目工作区 |
+| --- | --- |
+| ![多Bot专属工作区与右侧检查器](docs/assets/workspace-night.png) | ![3x3双色极光主题面板](docs/assets/theme-popover.png) |
+
+## v2.0 核心升级与特性
+
+- **灵动空间液态玻璃 UI（Spatial Liquid Glass）**：可一键折叠（`244px ↔ 86px`）的悬浮毛玻璃全能侧栏（内嵌实时「最近对话」与「多 Bot 席位」）、主舞台多 Bot 协作头像环、流光折射输入舱（`glow`）与 3 列 3D 追光阻尼弹簧回弹（`k=230, damping=27`）立体 Bento 卡阵；内置「冰晶晨雾亮色」「黑曜极光暗色」及 3×3 对称排布的 **8 套双色渐变极光主题 + WCAG AA 自动钳制自定义取色器**，支持触点圆形剪切波纹（`reveal`）同步转场与 FLIP 液态滑块指示器。
+- **跨项目任务清单与三步逐项确认（`⇧⌘0`）**：跨项目汇总「等我确认、进行中、需处理、已完成」任务，右侧悬浮液态玻璃舱按「原始要求 → 当前操作范围 → 下一步」逐项独立确认，收到有效回执后再切下一项。
 
 - **零延迟本机分工单**：输入多步关联需求后，先由本机规则即时生成可编辑的分工单（不偷跑模型、不越权读文件）；确认角色顺序后再由本机模型依次执行并汇总，支持回看每步过程原稿与另存复用。
 - **算式、时段与出处复核**：内置确定性分配核算、双栏报价溯源与发前承诺核对，支持「选段编辑」只复制所需段落，保留原答复且绝不代发外部邮件或群消息。
@@ -43,7 +50,7 @@
 
 ```mermaid
 flowchart LR
-  UI["desktop/orca · 玉色与暖纸桌面客户端<br/>(Electron + React + 原生工作区壳层)"] --> Bridge["studio_acp.py & desktop/bridge.py<br/>(原生协议 · 会话快照 · 权限门禁)"]
+  UI["desktop/orca · 灵动空间液态玻璃多 Bot 客户端<br/>(Electron + React + 跨项目任务清单与多 Bot 工作区)"] --> Bridge["studio_acp.py & desktop/bridge.py<br/>(原生协议 · 会话快照 · 权限门禁)"]
   Bridge --> Intent["studio_intent.py & studio_planning.py<br/>(零延迟意图分工 · 算式与发前复核)"]
   Bridge --> Engine["agent.py & group_chat.py & roundtable.py<br/>(多角色协作 · Git 工作树 · Hermes 记忆技能)"]
   Bridge --> Swift["Swift 原生辅助组件<br/>(MacControl · MacUI · MaterialReader · Brand)"]
@@ -55,7 +62,7 @@ flowchart LR
 
 ### 方式一：下载 DMG 安装包（推荐）
 
-1. 前往 [GitHub Releases](https://github.com/liubaobao992-ai/local-assistant/releases/latest) 下载 `LocalAssistant-v1.0.0-macOS-arm64.dmg`（支持 macOS 14.0+ Apple Silicon）。
+1. 前往 [GitHub Releases](https://github.com/liubaobao992-ai/local-assistant/releases/latest) 下载 `LocalAssistant-v2.0.0-macOS-arm64.dmg`（支持 macOS 14.0+ Apple Silicon）。
 2. 双击挂载磁盘映像，将 **`本地助手.app`** 拖入 `Applications`（或 `~/Applications`）。
 3. 首次打开点击「开始对话」，在同一个输入框中直接描述想完成的事，按回车或点发送即可。
 
@@ -73,7 +80,7 @@ bash scripts/fetch-upstream.sh
 # 2. 编译前端 ESM 模块并更新 bundles.json 哈希清单（需本地 esbuild）
 bash desktop/orca/compile.sh
 
-# 3. 编译 Swift 原生组件与折纸飞鸟图标，组装并签名 本地助手.app（需 Xcode Command Line Tools 及 Orca 1.4.310 基础包）
+# 3. 编译 Swift 原生组件与折角对勾应用图标，组装并签名 本地助手.app（需 Xcode Command Line Tools 及 Orca 1.4.310 基础包）
 bash desktop/build.sh --install
 ```
 
@@ -101,7 +108,7 @@ bash desktop/build.sh --install
 ## 带着项目资料工作
 
 1. 点任务视图左下角的「工作区」。可以在个人目录直接提问、生成文稿或表格。要处理一个文件夹，点「切换项目」或「项目与助手 → 添加项目」。已有项目直接选中即可。
-2. 看左上角的项目名和路径。点「项目文件」打开已保存的本机文本，再点「用这份文件提问」。在新对话里检查文件、写问题、点发送。出现读取请求时核对路径再决定是否允许。
+2. 看左上角的项目名和路径。从「项目文件」打开已保存的本机文本。只想查日期、金额或一句原话，点「查原文」，输入关键词。需要理解或归纳内容，点「用这份文件提问」，写下问题。新对话会自动带上文件。发送后，核对读取请求里的路径再决定是否允许。
 3. 想让助手分几步完成工作，在项目新对话中点「按我的需求分工」，写下要求并发送。看过分工后再点「按此分工开始」。需要找回对话时，点「对话记录」。
 
 「搜索内容」查文件中的文字，右上角「查找功能」找入口和已打开的页面。顶栏可以进入项目任务、自动化和设置。点「返回项目」回到文件或对话，点「返回任务」回日常聊天。窄窗下方或侧栏看不到的操作也能从「查找功能」找到。

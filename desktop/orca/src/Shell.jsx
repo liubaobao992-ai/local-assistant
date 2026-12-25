@@ -1,16 +1,19 @@
-import {projectLabel} from './Workspace.js'
+import {createTaskBoard} from './TaskWindow.jsx'
+import {projectLabel,liveLabel} from './Workspace.js'
 import {activityRows,createActivity} from './Activity.jsx'
 import {createProjectDesk} from './ProjectDesk.jsx'
 import {sceneTitle} from './SceneText.js'
+import {syncUiThemeDom,createThemeWidgets} from './Theme.jsx'
 export {createFolderScope} from './FolderScope.jsx'
 // A projection of this project's tabs and recent chats. Orca remains the only owner
 // of sessions, worktree selection, permissions, tab lifecycle and resizing.
 export function chatStatus(tab,state,plan){
-  return ({working:'进行中',blocked:'需确认',waiting:'待回复'})[state]||
+  return liveLabel(state)||
     (plan&&tab.entityId===plan.id?plan.label:undefined)
 }
 const modeKey='studio.sidebar.v1'
 const modeEvent='studio-sidebar-mode'
+const railCollapsedKey='studio.rail.collapsed'
 function subscribeMode(fn){
   window.addEventListener(modeEvent,fn)
   window.addEventListener('storage',fn)
@@ -104,7 +107,8 @@ export function dedicatedHome(worktree,bots,tabs){
     !!tabs?.some(t=>t.contentType==='agent-session'&&t.isPinned&&t.label==='Home')
 }
 export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBots,nav){
-  const {useState,useRef,useMemo,useEffect}=React
+  const {useState,useRef,useMemo,useEffect,useLayoutEffect}=React
+  const {ThemeQuickButton}=createThemeWidgets(React,useStore)
   const scope=s=>canFocus(s)?workspaceOf(s.activeWorkspaceKey,s.activeWorktreeId):null
   async function startChat(state,w){
     const result=await launch({requestId:crypto.randomUUID(),requestedSurface:'chat',selectedExecutionHostId:'local',
@@ -147,7 +151,41 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
     const [plan,setPlan]=useState(null)
     const drawer=useRef(null),recall=useRef(null)
     const [browsing,setBrowsing]=useState(false)
+    const [collapsed,setCollapsed]=useState(()=>{
+      try{return window.localStorage.getItem(railCollapsedKey)==='1'}catch{return false}
+    })
     const drawerId=React.useId()
+    const rawBots=useBots?useBots(true):[]
+    const localBots=useMemo(()=>(Array.isArray(rawBots)?rawBots:[]).filter(b=>b?.hostId==='local'&&!b.paused),[rawBots])
+    function toggleCollapsed(){
+      setCollapsed(prev=>{
+        const next=!prev
+        try{window.localStorage.setItem(railCollapsedKey,next?'1':'0')}catch{}
+        return next
+      })
+    }
+    function triggerNewBot(){
+      if(!window.dispatchEvent(new CustomEvent('studio-create-bot',{cancelable:true})))return
+      showProject()
+      requestAnimationFrame(()=>{
+        document.querySelector('.pw-switch [data-area="directory"]')?.click()
+        requestAnimationFrame(()=>document.querySelector('[data-sidebar-header-actions] button[aria-label="新建助手"]')?.click())
+      })
+    }
+    function triggerCrew(){
+      if(!window.dispatchEvent(new CustomEvent('studio-open-crew',{cancelable:true})))return
+      openDesk('tools')
+    }
+    function openBotSeat(bot){
+      if(bot?.folderWorkspaceId){
+        const state=useStore.getState()
+        const target='folder:'+bot.folderWorkspaceId
+        if(typeof state.activateWorktree==='function'){state.activateWorktree(target);return}
+        if(typeof state.setActiveWorktreeId==='function'){state.setActiveWorktreeId(target);return}
+      }
+      triggerCrew()
+    }
+    useLayoutEffect(()=>{syncUiThemeDom()},[])
     function hideHistory(){
       if(drawer.current?.matches(':popover-open'))drawer.current.hidePopover()
     }
@@ -328,47 +366,131 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
     }
     const openDesk=key=>showWork(useStore.getState().getActiveTab(w)?.entityId,key)
     const running=Object.values(status).filter(s=>s==='working').length
-    const alert=Object.values(status).some(s=>s==='blocked'||s==='waiting')||['待补充','等你确认'].includes(plan?.label)
     const currentTab=tabs?.find(tab=>tab.id===current)
+    const alert=Object.entries(status).some(([id,s])=>id!==current&&(s==='blocked'||s==='waiting'))||
+      (['待补充','等你确认'].includes(plan?.label)&&plan?.id!==currentTab?.entityId)
     const inChat=!!currentTab&&(tabTitle(currentTab)!=='未命名对话'||plan?.id===currentTab.entityId||
       ['working','blocked','waiting'].includes(status[current]))
     const inbox=highlights.length
-    return <><nav className="studio-sidebar" aria-label="任务导航">
+    const openPreview=useMemo(()=>chatRows(tabs,'').slice(0,4),[tabs])
+    const recentPreview=useMemo(()=>openPreview.length>=4?[]:recentRows(tabs,history?.workspaceId===workspaceId?history?.sessions:[], '').slice(0,4-openPreview.length),[tabs,history,workspaceId,openPreview.length])
+    return <><nav className="studio-sidebar" aria-label="任务导航" data-collapsed={collapsed||undefined}>
       <div className="folio-rail scrollbar-sleek">
-        <div className="folio-brand" title="本地助手">
-          <img src={new URL('./icon-DcVXyfru.png',import.meta.url).href} width="56" height="56" alt="本地助手" draggable={false}/>
+        <div className="folio-brand-row">
+          <button type="button" className="folio-brand tb-daily-home" title="所有任务 ⇧⌘0" aria-label="所有任务"
+            onClick={()=>window.dispatchEvent(new Event('studio-open-board'))}>
+            <span className="folio-brand-badge" aria-hidden="true">
+              <svg className="folio-brand-mark" viewBox="0 0 36 36" width="24" height="24" aria-hidden="true">
+                <path fill="#9bd0ff" d="M3 7a3 3 0 0 1 3-3h16l-6 6H9v15l-6 6z"/>
+                <path fill="#fff" d="M33 29a3 3 0 0 1-3 3H13l6-6h8V11l6-6z"/>
+                <path fill="#fff" d="m10 18 3.5-3.5 3.3 3.3L29 5.6l3.5 3.5-15.7 15.7Z"/>
+              </svg>
+            </span>
+            <span className="folio-brand-copy">
+              <strong>所有任务</strong>
+              <kbd className="folio-brand-kbd" aria-hidden="true">⇧⌘0</kbd>
+            </span>
+          </button>
+          <button type="button" className="folio-collapse-btn" aria-pressed={collapsed}
+            aria-label={collapsed?'展开侧边栏':'收起侧边栏'}
+            title={collapsed?'展开液态工作台侧栏':'折叠为灵动窄岛'}
+            onClick={toggleCollapsed}>
+            <Glyph name="collapse"/>
+          </button>
         </div>
         <button className="studio-new" type="button" data-start={!inChat||undefined} onClick={newChat} disabled={launching} title="新建一段对话">
-          <Glyph name="plus"/>新任务
+          <Glyph name="plus"/><span>新任务</span>
         </button>
+        <span className="folio-rail-label" aria-hidden="true">工作台</span>
         <button className="studio-recall" ref={recall} type="button" onClick={toggleHistory}
           aria-current={inChat?'location':undefined}
           aria-expanded={browsing} aria-controls={drawerId} aria-haspopup="dialog" title="搜索对话或切换任务">
-          <Glyph name="journal"/>对话
+          <Glyph name="journal"/><span>对话</span>
           {(alert||running>0)&&<small data-attention={alert||undefined} aria-label={alert?'有对话待处理':running+' 项进行中'}>{alert?'!':running}</small>}
         </button>
         <button className="sa-resume" type="button" aria-haspopup="dialog" disabled={!!opening}
           title="继续草稿、待办和未完成的工作"
           onClick={()=>{setProblem('');setResume(true);setLoading(true)}}>
-          <Glyph name="resume"/>接着做
+          <Glyph name="resume"/><span>接着做</span>
           {inbox>0&&<small aria-label={inbox+' 个未完成的对话'}>{inbox}</small>}
         </button>
-        <button type="button" data-desk="gallery" disabled={!!opening} aria-haspopup="dialog" onClick={()=>openDesk('gallery')}>
-          <Glyph name="gallery"/>模板
-        </button>
-        <button type="button" data-desk="tools" disabled={!!opening} aria-haspopup="dialog" onClick={()=>openDesk('tools')}>
-          <Glyph name="list"/>工具
-        </button>
+        <div className="folio-quick-duo">
+          <button type="button" data-desk="gallery" disabled={!!opening} aria-haspopup="dialog" onClick={()=>openDesk('gallery')} title="场景与文档模板">
+            <Glyph name="gallery"/><span>模板</span>
+          </button>
+          <button type="button" data-desk="tools" disabled={!!opening} aria-haspopup="dialog" onClick={()=>openDesk('tools')} title="全部本机工具与配置">
+            <Glyph name="list"/><span>工具</span>
+          </button>
+        </div>
+        <div className="folio-live-zone scrollbar-sleek">
+          {(openPreview.length>0||recentPreview.length>0)&&<div className="folio-live-section">
+            <div className="folio-section-bar">
+              <span>最近对话</span>
+              <button type="button" className="folio-section-more" onClick={toggleHistory} title="搜索全部对话记录">全部</button>
+            </div>
+            <div className="folio-live-threads" role="group" aria-label="会话快捷切换">
+              {openPreview.map(tab=>{
+                const tTitle=tabTitle(tab)
+                const tInfo=chatStatus(tab,status[tab.id],plan)
+                return <button type="button" key={tab.id} className="folio-live-thread"
+                  aria-current={tab.id===current?'true':undefined}
+                  onClick={()=>activate(tab.id)} title={tTitle}>
+                  <i className="folio-live-dot" data-state={status[tab.id]||(tab.id===current?'active':'idle')} aria-hidden="true"/>
+                  <span>{tTitle}</span>
+                  {tInfo&&<small data-state={status[tab.id]||'plan'}>{tInfo}</small>}
+                </button>
+              })}
+              {recentPreview.map(row=><button type="button" key={row.sessionId}
+                className="folio-live-thread folio-live-recent" disabled={!!opening}
+                onClick={()=>reopen(row.sessionId)} title={row.title}>
+                <i className="folio-live-dot" data-state="recent" aria-hidden="true"/>
+                <span>{row.title}</span>
+              </button>)}
+            </div>
+          </div>}
+          <div className="folio-live-section">
+            <div className="folio-section-bar">
+              <span>多 Bot 席位</span>
+              <button type="button" className="folio-section-more folio-newbot-btn" onClick={triggerNewBot} title="新建本地机器人助手">+ 新建</button>
+            </div>
+            <div className="folio-bot-seats" role="group" aria-label="多 Bot 快捷席位">
+              <button type="button" className="folio-bot-seat" data-seat="crew" onClick={triggerCrew}
+                title="查看或编排多 Bot 协作团队">
+                <i className="folio-bot-orb" data-tone="0" aria-hidden="true">协</i>
+                <span>主笔 · 复核组</span>
+                <small>团队</small>
+              </button>
+              {localBots.slice(0,3).map((b,idx)=><button type="button" key={b.id||idx}
+                className="folio-bot-seat" onClick={()=>openBotSeat(b)}
+                title={(b.name||'助手')+(b.purpose?' · '+b.purpose:'')}>
+                <i className="folio-bot-orb" data-tone={String((idx%3)+1)} aria-hidden="true">
+                  {(b.name||'B').trim().slice(0,1)}
+                </i>
+                <span>{b.name||'本地助手'}</span>
+                <small>就绪</small>
+              </button>)}
+              {localBots.length===0&&<button type="button" className="folio-bot-seat folio-bot-create"
+                onClick={triggerNewBot} title="创建一个拥有独立角色指令的本机机器人">
+                <i className="folio-bot-orb" data-tone="add" aria-hidden="true">+</i>
+                <span>创建新机器人 Bot</span>
+              </button>}
+            </div>
+          </div>
+        </div>
         <div className="folio-flex"/>
-        <button type="button" data-desk="guide" aria-haspopup="dialog" disabled={!!opening} onClick={()=>openDesk('guide')} title="使用指南">
-          <Glyph name="guide"/>指南
-        </button>
-        <button type="button" onClick={openSettings} title="系统设置"><Glyph name="prefs"/>设置</button>
+        <span className="folio-rail-label" aria-hidden="true">外观与系统</span>
+        <ThemeQuickButton className="folio-rail-theme" placement="side" compact={collapsed}/>
+        <div className="folio-footer-row">
+          <button type="button" data-desk="guide" aria-haspopup="dialog" disabled={!!opening} onClick={()=>openDesk('guide')} title="使用指南">
+            <Glyph name="guide"/><span>指南</span>
+          </button>
+          <button type="button" onClick={openSettings} title="系统设置"><Glyph name="prefs"/><span>设置</span></button>
+        </div>
         <button type="button" className="folio-expand" onClick={showProject} title="完整工作区 · 项目、文件、终端和自动化">
-          <Glyph name="folder"/>工作区
+          <Glyph name="folder"/><span>工作区</span>
         </button>
       </div>
-      {problem&&!browsing&&<button className="folio-problem" type="button" role="alert" onClick={()=>setProblem('')}>{problem}　关闭</button>}
+      {problem&&!browsing&&<button className="folio-problem" type="button" role="alert" onClick={()=>setProblem('')}><span>{problem}</span><span className="folio-problem-close" aria-hidden="true">关闭</span></button>}
       <div className="folio-history" popover="auto" ref={drawer} id={drawerId}
         role="dialog" aria-label="对话记录" onToggle={e=>setBrowsing(e.newState==='open')}
         onKeyDown={e=>{
@@ -386,6 +508,10 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
             if(e.nativeEvent.isComposing||e.keyCode===229)return
             if(e.key==='Enter'&&rows.length){e.preventDefault();activate(rows[0].id)}
             else if(e.key==='Enter'&&recent.length){e.preventDefault();void reopen(recent[0].sessionId)}
+            if(e.key==='ArrowDown'){
+              e.preventDefault()
+              drawer.current?.querySelector('.studio-threads .studio-thread>button:first-child,.studio-threads .studio-recent')?.focus()
+            }
             if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();setQuery('')}
           }}/></label>
         {problem&&<p role="alert">{problem}</p>}
@@ -393,7 +519,15 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
       <div className="studio-current-project" title={path}>
         <Glyph name="folder"/><span>{name==='~'?'个人目录':name||'当前项目'}</span>
       </div>
-      <div className="studio-threads scrollbar-sleek">
+      <div className="studio-threads scrollbar-sleek" onKeyDown={e=>{
+        if(!['ArrowUp','ArrowDown'].includes(e.key)||e.nativeEvent.isComposing)return
+        const items=[...e.currentTarget.querySelectorAll('.studio-thread>button:first-child,.studio-recent')]
+        const idx=items.indexOf(e.target)
+        if(idx<0)return
+        e.preventDefault()
+        if(e.key==='ArrowUp'&&idx===0)drawer.current?.querySelector('.studio-filter input')?.focus()
+        else items[Math.max(0,Math.min(items.length-1,idx+(e.key==='ArrowDown'?1:-1)))]?.focus()
+      }}>
         {rows.map(tab=>{
           const title=tabTitle(tab)
           const info=chatStatus(tab,status[tab.id],plan)
@@ -405,7 +539,7 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
             <Glyph name="chat"/><span>{title}</span>
             {info?<small data-state={status[tab.id]||'plan'}>{info}</small>:title==='未命名对话'?<small>{time}</small>:null}
             </button>
-            {!status[tab.id]&&info!=='进行中'&&<button type="button" className="studio-close-thread" title="关闭标签页" aria-label={'关闭标签页，'+title}
+            {!status[tab.id]&&info!=='进行中'&&<button type="button" tabIndex={-1} className="studio-close-thread" title="关闭标签页" aria-label={'关闭标签页，'+title}
               onClick={()=>closeChat(tab)}><Glyph name="close"/></button>}
           </div>
         })}
@@ -434,12 +568,18 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
   }
   function Title(){
     const active=useStore(s=>s.activeWorktreeId?s.getActiveTab(s.activeWorktreeId):null)
+    const projectName=useStore(s=>{
+      if(!s.activeWorktreeId)return '本地助手'
+      const label=projectLabel(s,s.activeWorktreeId)
+      return label==='~'?'个人目录':label||'本地助手'
+    })
+    const projectPath=useStore(s=>s.activeWorktreeId?s.getKnownWorktreeById?.(s.activeWorktreeId)?.path:'')
     const [editing,setEditing]=useState(null)
     const expanded=useStore(s=>s.sidebarOpen)
     const [unavailable,setUnavailable]=useState('')
     useEffect(()=>{
       if(!unavailable)return
-      const timer=setTimeout(()=>setUnavailable(''),2600)
+      const timer=setTimeout(()=>setUnavailable(''),3600)
       return ()=>clearTimeout(timer)
     },[unavailable,active?.id])
     const canceled=useRef(false)
@@ -464,7 +604,7 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
       <button type="button" className="folio-fold" onClick={()=>useStore.getState().toggleSidebar()}
         title={expanded?'收起任务导航':'显示任务导航'} aria-label={expanded?'收起任务导航':'显示任务导航'}
         aria-expanded={!!expanded}><Glyph name="collapse"/></button>
-      <span className="folio-wordmark">本地助手</span><span className="folio-separator" aria-hidden="true">/</span>
+      <span className="folio-wordmark" title={projectPath||undefined}>{projectName}</span><span className="folio-separator" aria-hidden="true">/</span>
       {editing?.id===active.id?<input autoFocus aria-label="对话名称" value={editing.value} maxLength={100}
         onFocus={e=>e.target.select()} onChange={e=>setEditing({...editing,value:e.target.value})}
         onKeyDown={e=>{
@@ -486,5 +626,6 @@ export function createStudioShell(React,useStore,launch,workspaceOf,reveal,useBo
       </div>
     </div>
   }
-  return {useMode,Sidebar,Title,Band,Way}
+  const Board=createTaskBoard(React,useStore,{setMode,startChat,reveal,timeLabel},nav)
+  return {useMode,Sidebar,Title,Band,Way,Board}
 }

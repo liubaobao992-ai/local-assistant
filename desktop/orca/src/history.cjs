@@ -1,6 +1,7 @@
 'use strict'
 const fs = require('node:fs')
-const {join, isAbsolute} = require('node:path')
+const {join, isAbsolute, basename} = require('node:path')
+const {pathToFileURL} = require('node:url')
 const {createHash} = require('node:crypto')
 const {uuid} = require('./library.cjs')
 const MiB=1024*1024
@@ -55,6 +56,7 @@ function query(file,sql,...args) {
   // dormant WAL database. Only consult a WAL store already opened by Orca.
   const sidecar=suffix=>fs.lstatSync(file+suffix,{throwIfNoEntry:false})
   const wal=sidecar('-wal'),shm=sidecar('-shm')
+  let checkpoint=false
   if(sidecar('-journal'))throw Error()
   if(wal||shm){
     if(!wal?.isFile()||!shm?.isFile()||wal.nlink!==1||shm.nlink!==1)throw Error()
@@ -63,14 +65,27 @@ function query(file,sql,...args) {
     try {
       const version=Buffer.alloc(2)
       // SQLite file header bytes 18 and 19 are the write and read versions.
-      if(fs.readSync(fd,version,0,2,18)!==2||version[0]!==1||version[1]!==1)throw Error()
+      if(fs.readSync(fd,version,0,2,18)!==2)throw Error()
+      // The host checkpoints and closes its project catalog while idle.
+      // A read of that stable main file must never revive -wal or -shm.
+      // The shared chat journal still requires its live WAL owner.
+      checkpoint=basename(file)==='profile-state.db'&&version[0]===2&&version[1]===2
+      if(!checkpoint&&(version[0]!==1||version[1]!==1))throw Error()
     } finally { fs.closeSync(fd) }
   }
   const {DatabaseSync}=require('node:sqlite')
-  const db=new DatabaseSync(file,{readOnly:true,timeout:40})
+  const source=checkpoint?pathToFileURL(file).href+'?mode=ro&immutable=1':file
+  const db=new DatabaseSync(source,{readOnly:true,timeout:40})
   try {
     db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF')
-    return db.prepare(typeof sql==='function'?sql(db):sql).all(...args)
+    const result=db.prepare(typeof sql==='function'?sql(db):sql).all(...args)
+    if(checkpoint){
+      const current=fs.lstatSync(file)
+      if(current.dev!==info.dev||current.ino!==info.ino||current.nlink!==1||current.size!==info.size||
+        current.ctimeMs!==info.ctimeMs||
+        sidecar('-wal')||sidecar('-shm')||sidecar('-journal'))throw Error()
+    }
+    return result
   } finally { db.close() }
 }
 
@@ -95,6 +110,10 @@ function workspace(home,profile,workspaceId) {
       AND json_extract(w.value,'$.orcadRetained') IS NULL
       AND coalesce(json_extract(w.value,'$.memoryOnly'),0)=0
       AND coalesce(json_extract(w.value,'$.privateSession'),0)=0
+      AND coalesce(json_extract(w.value,'$.isArchived'),0)=0
+      AND coalesce(json_extract(w.value,'$.archived'),0)=0
+      AND json_extract(w.value,'$.archivedAt') IS NULL
+      AND json_extract(w.value,'$.botOwner') IS NULL
       AND EXISTS (SELECT 1 FROM profile_state_meta WHERE key='profile_id' AND value=?)
     LIMIT 2`,workspaceId,folder?'folderWorkspaces':'repos',id,profile)
   if(rows.length!==1)throw Error()
@@ -108,7 +127,8 @@ function workspace(home,profile,workspaceId) {
 
 // The domain is shared by profiles. The native ID is only an adapter lookup
 // key and must never reach the renderer. Only select metadata, never prompts.
-function candidates(home,workspaceId,kind,sessionId,withActivity) {
+const pageSize=120
+function candidates(home,workspaceId,kind,sessionId,withActivity,board=false,cursor=null) {
   return query(join(home,'agent-session-domain.db'),db=>{
     const has=(table,column)=>db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name=?').get(table,column)
     // Current Orca stores a permanent deletion marker for the whole /clear
@@ -176,8 +196,9 @@ function candidates(home,workspaceId,kind,sessionId,withActivity) {
                       AND NOT EXISTS (SELECT 1 FROM journal_removed_turns t
                                        WHERE t.session_id=i.session_id AND t.epoch=i.epoch
                                          AND t.turn_id=i.turn_id)))${pristine})
-     ORDER BY updatedAt DESC,sessionId LIMIT 240`
-  },workspaceId,...(sessionId?[sessionId]:[]),...(withActivity?[join(home,'LocalAssistant','Native')]:[]),kind)
+       ${cursor?'AND (updatedAt<? OR (updatedAt=? AND r.session_id>?))':''}
+     ORDER BY updatedAt DESC,sessionId LIMIT ${board?pageSize+1:240}`
+  },workspaceId,...(sessionId?[sessionId]:[]),...(withActivity?[join(home,'LocalAssistant','Native')]:[]),kind,...(cursor?[cursor[0],cursor[0],cursor[1]]:[]))
 }
 
 // A new panel has an Orca journal before it has a provider adapter. A saved
@@ -211,7 +232,7 @@ function bindPending(ctx) {
 // Never call context(), describe() or ACP here: they can create directories,
 // load unrelated content, or acquire a workflow lease. Only project metadata
 // for one already validated owner. No text, file names or native IDs escape.
-function taskCount(doc) {
+function taskCount(doc,todos) {
   if(!Array.isArray(doc?.tasks)||doc.tasks.length>60)return 0
   const ids=new Set()
   let count=0
@@ -221,6 +242,7 @@ function taskCount(doc) {
     ids.add(task.id)
     if(!task.done)count++
   }
+  if(todos)for(const {id,title,done} of doc.tasks)todos.push({id,title,done})
   return count
 }
 
@@ -241,7 +263,7 @@ function draftCount(doc,id,profileKey,workspaceId) {
   return ids.size
 }
 
-function progress(doc,id,scope) {
+function progress(doc,id,scope,board) {
   if(doc?.version!==1||doc.owner!==id||!sameWorkspace(doc,scope)||!doc.workflow)return null
   const {status,updatedAt,steps,published=false}=doc.workflow
   if(!validId(doc.workflow.id)||typeof doc.workflow.task!=='string'||!doc.workflow.task.trim()||
@@ -258,10 +280,10 @@ function progress(doc,id,scope) {
   }
   if(status==='completed'&&done!==steps.length)return null
   // "running" is the last recorded state, not proof that a worker is alive.
-  return {done,total:steps.length,status,published,updatedAt}
+  return {done,total:steps.length,status,published,updatedAt,...(board?{id:doc.workflow.id}:{})}
 }
 
-function readActivity(home,scope,workspaceId,profileKey,row,budgets) {
+function readActivity(home,scope,workspaceId,profileKey,row,budgets,board) {
   const id=row.sessionId
   function read(folder,limit){
     try {
@@ -272,15 +294,20 @@ function readActivity(home,scope,workspaceId,profileKey,row,budgets) {
          (doc?.profile!==undefined&&doc.profile!==profileKey)||
          (doc?.workspaceId!==undefined&&doc.workspaceId!==workspaceId))return null
       return doc
-    } catch { return null }
+    } catch (err) {
+      if(board&&err?.code!=='ENOENT')budgets.partial=true
+      return null
+    }
   }
-  const tasks=taskCount(read('sessions',256*1024))
+  const todos=board?[]:null
+  const tasks=taskCount(read('sessions',256*1024),todos)
+  if(board)return {todos,run:row.pristine?null:progress(read('continuity',8*MiB),id,scope,true),jobs:[]}
   const drafts=draftCount(read('drafts',16*MiB),id,profileKey,workspaceId)
   const run=row.pristine?null:progress(read('continuity',8*MiB),id,scope)
   return {tasks,drafts,run}
 }
 
-function list(home,data,withActivity) {
+function list(home,data,withActivity,board=false) {
   const empty={sessions:[],profileKey:''}
   try {
     const {workspaceId,sessionId,profileKey:expected}=data
@@ -289,20 +316,35 @@ function list(home,data,withActivity) {
     const profileKey=createHash('sha256').update(profile).digest('hex')
     if(expected!==undefined&&expected!==profileKey)return empty
     if(sessionId!==undefined&&(expected!==profileKey||!validId(sessionId)))return empty
+    const cursor=board?data.cursor:null
+    if(cursor!=null&&(!Array.isArray(cursor)||cursor.length!==2||!validTime(cursor[0])||
+        !validId(cursor[1])||sessionId!==undefined||expected!==profileKey))return empty
     const scope=workspace(home,profile,workspaceId)
-    const base=directory(home,'LocalAssistant',profileKey)
+    let base
+    try{base=directory(home,'LocalAssistant',profileKey)}
+    catch(err){
+      // During setup the registry can precede the first composer. Verify the
+      // empty index without creating a profile store or accepting linked paths.
+      if(!board||err?.code!=='ENOENT'||sessionId||cursor||
+        candidates(home,workspaceId,scope.kind,undefined,true).length||activeProfile(home)!==profile)return empty
+      return {sessions:[],profileKey,partial:false,cursor:null}
+    }
     // The adapter directory is created on the first turn. Only an empty,
     // verified index may be read without it. A saved conversation or an
     // explicit reopen still requires the original evidence of ownership.
     const adapters=fs.lstatSync(join(base,'adapters'),{throwIfNoEntry:false})?
       directory(base,'adapters'):null
-    const rows=candidates(home,workspaceId,scope.kind,sessionId,withActivity)
+    const rows=candidates(home,workspaceId,scope.kind,sessionId,withActivity,board,cursor)
+    const last=board&&rows.length>pageSize?rows[pageSize-1]:null
+    if(last)rows.pop()
     if(!adapters&&!withActivity&&(sessionId!==undefined||rows.length))return empty
     // Independent per-request ceilings. One large (or damaged) shelf must
     // never exhaust the allowance for tasks, workflows or owner checks.
     const budgets={adapters:{remaining:4*MiB},sessions:{remaining:4*MiB},
       drafts:{remaining:16*MiB},continuity:{remaining:8*MiB}}
     const sessions=[]
+    const admitted=[]
+    let preview=false
     for(const row of rows){
       const {sessionId,nativeId,updatedAt}=row
       if(!validId(sessionId)||!validTime(updatedAt))continue
@@ -310,6 +352,13 @@ function list(home,data,withActivity) {
         let doc
         if(nativeId===null&&row.pristine&&withActivity){
           if(!validId(row.epoch)||!validTime(row.createdAt))continue
+          if(board&&data.preview===true&&data.sessionId===sessionId&&
+             (row.launchDirectory==null||row.launchDirectory===scope.cwd)){
+            // A preview has a current local composer and a pristine journal,
+            // never return any draft, label or other private data for this row.
+            preview=true
+            continue
+          }
           const dir=directory(base,'bindings')
           doc=readJson(join(dir,sessionId+'.json'),32*1024,budgets.adapters)
           if(doc.version!==1||doc.workspaceId!==workspaceId||doc.profile!==profileKey||
@@ -321,24 +370,35 @@ function list(home,data,withActivity) {
         if(doc.owner!==sessionId||!sameWorkspace(doc,scope)||doc.privateSession||doc.memoryOnly||
            doc.archived||doc.parentSessionId||doc.subagentId||
            (row.launchDirectory!=null&&row.launchDirectory!==scope.cwd))continue
-      } catch { continue }
+      } catch(err) { if(board&&err?.code!=='ENOENT')budgets.partial=true;continue }
       const title=row.title?.replace(/[\p{Cc}\p{Bidi_Control}\s]+/gu,' ').trim()||'未命名聊天'
       const item={sessionId,title,updatedAt}
       if(withActivity){
-        const info=readActivity(home,scope,workspaceId,profileKey,row,budgets)
-        if(row.pristine&&!info.tasks&&!info.drafts)continue
+        const info=readActivity(home,scope,workspaceId,profileKey,row,budgets,board)
+        if(board&&data.preview===true&&data.sessionId===sessionId)preview=true
+        if(row.pristine&&(board?!info.todos.length:!info.tasks&&!info.drafts))continue
         Object.assign(item,info)
       }
       sessions.push(item)
-      if(sessions.length===60)break
+      if(board)admitted.push([sessionId,row.epoch])
+      else if(sessions.length===60)break
+    }
+    if(board&&admitted.length){
+      const tasks=require('./task-journal.cjs')
+      const hits=query(join(home,'agent-session-domain.db'),tasks.statement,JSON.stringify(admitted),workspaceId)
+      if(tasks.apply(sessions,hits))budgets.partial=true
     }
     const current=fs.lstatSync(scope.cwd)
     if(!current.isDirectory()||current.dev!==scope.stat.dev||current.ino!==scope.stat.ino)return empty
-    return profile===activeProfile(home)?{sessions,profileKey}:empty
+    if(profile!==activeProfile(home))return empty
+    if(board)return {sessions,profileKey,...(preview?{preview}:{}),partial:!!budgets.partial,cursor:last?[last.updatedAt,last.sessionId]:null}
+    return {sessions,profileKey}
   } catch { return empty }
 }
 
 function history(home,data){return list(home,data,false)}
 function activity(home,data){return list(home,data,true)}
 
-module.exports={history,activity,bindPending}
+function taskPage(home,data){return list(home,data,true,true)}
+
+module.exports={history,activity,taskPage,bindPending}

@@ -1,8 +1,8 @@
 import AppKit
 
-/// The folded bird is constructed from a single silhouette, on a 1024 point canvas.
+/// Two framing corners and a check follow the same 36-unit grid as the main toolbar.
 /// No source image or third party symbol is used by the icon build.
-private struct Fold {
+private struct TaskMark {
     let ctx: CGContext
     let scale: CGFloat
     private func ink(_ rgb: Int, _ opacity: CGFloat = 1) -> CGColor {
@@ -58,30 +58,32 @@ private struct Fold {
         ctx.scaleBy(x: scale,y: -scale)
         ctx.setShouldAntialias(true)
         let base = tile
-        shade(base, color: ink(0x002320,0.36), blur: 31, y: 18)
-        wash(base,[0x36c6a6,0x0e8178,0x084343,0x042d32],from: .init(x: 241,y: 61),to:.init(x: 714,y: 961))
+        shade(base, color: ink(0x071937,0.34), blur: 31, y: 18)
+        wash(base,[0x2067ce,0x164186,0x102e60],from: .init(x: 240,y: 105),to:.init(x: 712,y: 953))
         ctx.saveGState()
         ctx.addPath(base)
         ctx.clip()
         ctx.addPath(base)
         ctx.setLineWidth(9)
-        ctx.setStrokeColor(ink(0xe6fff5,0.20))
+        ctx.setStrokeColor(ink(0xe6f1ff,0.26))
         ctx.strokePath()
         ctx.restoreGState()
 
-        let bird = polygon([177,678,388,542,258,229,514,385,623,237,603,435,716,337,863,399,733,409,590,601,292,798,365,651])
-        shade(bird,color:ink(0x002025,0.52),blur:31,y:26)
-        fill(bird,ink(0xd7edde))
-        // Distant wing, lower two tail folds, breast and neck, then the large foreground wing.
-        wash(polygon([439,489,623,237,603,442,565,511]),[0xb7f2de,0x5da79f],from:.init(x:516,y:285),to:.init(x:607,y:434))
-        wash(polygon([177,678,417,523,575,602]),[0xffebbb,0xf7995e,0xe17447],from:.init(x:232,y:664),to:.init(x:474,y:569))
-        wash(polygon([292,798,423,534,590,601]),[0xfffbeb,0xa8cfc7],from:.init(x:386,y:725),to:.init(x:456,y:557))
-        wash(polygon([388,542,716,337,590,601]),[0x83c8b9,0xf6fff5],from:.init(x:505,y:534),to:.init(x:701,y:440))
-        fill(polygon([716,337,863,399,733,409,590,601]),ink(0xb4d8c8))
-        fill(polygon([716,337,863,399,733,409]),ink(0xfff7e0))
-        wash(polygon([258,229,594,434,388,542]),[0xfffff5,0xf0f7e4],from:.init(x:324,y:277),to:.init(x:500,y:498))
-        wash(polygon([258,229,590,601,388,542]),[0xffffff,0xd7e9dc],from:.init(x:283,y:258),to:.init(x:438,y:565))
-        wash(polygon([258,229,594,434,590,601]),[0xffffff,0xfffae9],from:.init(x:301,y:281),to:.init(x:496,y:550))
+        ctx.translateBy(x: 188,y: 188)
+        ctx.scaleBy(x: 18, y: 18)
+        let corner = CGMutablePath()
+        corner.move(to: CGPoint(x: 3,y: 7))
+        corner.addQuadCurve(to: CGPoint(x: 6,y: 4), control: CGPoint(x: 3,y: 4))
+        for point in [CGPoint(x:22,y:4), CGPoint(x:16,y:10), CGPoint(x:9,y:10),
+                      CGPoint(x:9,y:25), CGPoint(x:3,y:31)] {
+            corner.addLine(to:point)
+        }
+        corner.closeSubpath()
+        fill(corner, ink(0x8ccaff))
+        var rotation = CGAffineTransform(translationX: 36,y: 36).rotated(by: .pi)
+        fill(corner.copy(using:&rotation)!, ink(0xffffff))
+        ctx.scaleBy(x: 0.1, y: 0.1)
+        fill(polygon([100,180,135,145,168,178,290,56,325,91,168,248]), ink(0xffffff))
     }
 }
 
@@ -96,7 +98,7 @@ private struct Fold {
                          bytesPerRow:0, bitsPerPixel:0), let graphics = NSGraphicsContext(bitmapImageRep:img) else {
                     throw CocoaError(.fileWriteUnknown)
                 }
-                Fold(ctx:graphics.cgContext,scale:CGFloat(n)/1024).draw()
+                TaskMark(ctx:graphics.cgContext,scale:CGFloat(n)/1024).draw()
                 let name = "icon_\(size)x\(size)" + (density == 1 ? "" : "@2x") + ".png"
                 try img.representation(using:.png,properties:[:])!.write(to:folder.appendingPathComponent(name))
             }

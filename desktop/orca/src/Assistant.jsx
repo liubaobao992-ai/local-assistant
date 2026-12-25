@@ -47,6 +47,7 @@ export const menuGroups=[
     ['请教','请教助手','用 @ 指定助手，只在本轮回答','/请教 ','bot agent'],
     ['会诊','专家会诊','单聊时按需咨询专家，可只读当前项目','/会诊 '],
     ['steps','工作流','编辑步骤、套用模板或重做其中一步',null,'SOP /工作流 /重跑'],
+    ['newbot','新建助手（Bot）','创建独立本机机器人助手，用于多角色协作或单独对话',null,'新建机器人 新建bot 创建机器人 创建助手 bot agent 多bot 助手'],
     ['crew','自定义团队','反复按固定职责分工时使用，持续到切回单聊',null,'编辑成员 编队 智能体 分工 圆桌 讨论 点名 独立作答 辩论 自治 本机小组'],
   ]},
   {id:'library', title:'资料与检索', note:'查原文、检索资料库、管理索引', rows:[
@@ -159,9 +160,10 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
     project:'M3 4h18v13H3zM8 21h8m-4-4v4M7 9l-2 2 2 2m10-4 2 2-2 2',
     changes:'M4 10a8 8 0 1 1 2 8M4 4v6h6m2-3v5l4 2',
     library:'M4 4h4v16H4zM11 4v16M14 5l4-1 4 15-4 1z',
-    tools:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6m-3-3h6',
+    tools:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 10l2.6 2.2L8 14.5M12.5 15H16',
     routing:'M4 6h8m4 0h4M4 18h4m4 0h8M16 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
     plus:'M5 12h14M12 5v14',close:'m6 6 12 12M6 18 18 6',back:'m14 5-7 7 7 7',
+    newbot:'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M4 20v-2c0-2.5 3-4.5 7-4.5M18 14v6M15 17h6',
     together:'M16 20v-2c0-3-2-5-7-5s-7 2-7 5v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 1 0 0 7M17 4q5 3 0 6M18 14q4 1 4 6',
     teams:'M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
     memory:'M5 4h14v16H5zM10 8h5M10 12h5M3 8h3M3 13h3M3 17h3',
@@ -308,7 +310,7 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
       <div className="studio-inline"><span className="studio-grow"/><button disabled={saving} className="studio-solid">保存</button></div>
     </form>
   }
-  function ToolList({simple,taskCount,page,draft,open,query,setQuery,systemSettings,draftCount,asideBusy,launch}){
+  function ToolList({simple,taskCount,page,draft,open,query,setQuery,systemSettings,draftCount,asideBusy,launch,createBot}){
     const [preview,setPreview]=useState(null)
     const results=page==='tools'?searchTools(query):[]
     const searching=page==='tools'&&!!query.trim()
@@ -326,6 +328,7 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
     function renderRow(row,group){
       const [id,name,description,command]=row
       const handle=()=>command?draft(command):id==='system'?systemSettings():
+        id==='newbot'?createBot({name:'',role:'',model:'auto'}):
         ['gallery','notes','proof','guide','together'].includes(id)?launch(id):open(id)
       return <button key={id} type="button" className="studio-entry" data-entry={id}
         onClick={handle} onFocus={()=>setPreview(row)} onMouseEnter={()=>setPreview(row)}
@@ -350,7 +353,7 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
           onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{
             if(e.nativeEvent.isComposing||e.keyCode===229)return
-            if(e.key==='Enter'&&results.length===1){
+            if(e.key==='Enter'&&searching&&results.length>=1){
               e.preventDefault();e.currentTarget.closest('.local-library').querySelector('button[data-entry]')?.click()
             }
             if(e.key==='Escape'&&query){e.preventDefault();setQuery('')}
@@ -366,9 +369,9 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
           {['teams','tasks','settings'].map((id,i)=><button key={id} type="button" data-entry={id} onClick={()=>open(id)}>
             <Icon name={id}/>{['模型与权限',taskCount?'待办 '+taskCount:'待办','对话设置'][i]}</button>)}
         </div>}
-        {page==='tools'&&<div className="studio-favorites studio-writing">
+        {page==='tools'&&<><p className="studio-group-label">输入与核对</p><div className="studio-favorites studio-writing">
           {menuById.writing.rows.map(row=>renderRow(row))}
-        </div>}
+        </div><p className="studio-group-label">文稿、表格与比价</p></>}
         <div className={page==='tools'?'studio-favorites':'studio-list'}>
           {menuById[page].rows.map(row=>renderRow(row))}
         </div>
@@ -382,6 +385,8 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
     </div>
   }
   function NativeActions({pane,transport,composerRef,controls,messages,children}) {
+    const rawBots=useBots?useBots():[]
+    const localBots=React.useMemo(()=>(Array.isArray(rawBots)?rawBots:[]).filter(b=>b?.hostId==='local'&&!b.paused),[rawBots])
     const [query,setQuery]=useState(''), [trail,setTrail]=useState([])
     const [notice,setNotice]=useState('')
     const [direction,setDirection]=useState(null)
@@ -396,7 +401,7 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
     },[inCollaboration])
     useEffect(()=>{
       if(!notice)return
-      const timer=setTimeout(()=>setNotice(''),2200)
+      const timer=setTimeout(()=>setNotice(''),3600)
       return ()=>clearTimeout(timer)
     },[notice])
     const [ctx,setCtx]=useState(null),[error,setError]=useState(''),[page,setPage]=useState(''),[bot,setBot]=useState(null)
@@ -484,11 +489,11 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         // Clear the draggable title bar and keep the entire close target clickable.
         panel.style.top='calc(50% + 12px)'
         panel.style.bottom='auto'
-        panel.style.maxHeight=Math.max(80,Math.min(crew?696:580,innerHeight-56))+'px'
+        panel.style.maxHeight=Math.max(80,Math.min(crew?696:684,innerHeight-48))+'px'
         return
       }
       panel.style.left=x+'px'
-      panel.style.maxHeight=Math.max(130,Math.min(580,Math.max(above,below)-10))+'px'
+      panel.style.maxHeight=Math.max(130,Math.min(684,Math.max(above,below)-10))+'px'
       panel.style.top=above>=below?'auto':box.bottom+6+'px'
       panel.style.bottom=above>=below?innerHeight-box.top+6+'px':'auto'
     }
@@ -598,8 +603,24 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         e.preventDefault()
         systemSettings()
       }
+      const onCreateBot=e=>{
+        if(e.defaultPrevented||getStore().activeView!=='terminal'||document.querySelector('dialog[open]'))return
+        e.preventDefault()
+        void createBot(e.detail?.name||'',e.detail?.role||'')
+      }
+      const onOpenCrew=e=>{
+        if(e.defaultPrevented||getStore().activeView!=='terminal'||document.querySelector('dialog[open]'))return
+        e.preventDefault()
+        open('crew',bar.current?.querySelector('.local-strip [data-entry=teams]')||bar.current)
+      }
       window.addEventListener('studio-open-preferences',request)
-      return ()=>window.removeEventListener('studio-open-preferences',request)
+      window.addEventListener('studio-create-bot',onCreateBot)
+      window.addEventListener('studio-open-crew',onOpenCrew)
+      return ()=>{
+        window.removeEventListener('studio-open-preferences',request)
+        window.removeEventListener('studio-create-bot',onCreateBot)
+        window.removeEventListener('studio-open-crew',onOpenCrew)
+      }
     },[pane.isVisible,pane.isFocusedGroup,ctx?.token])
     function moreProviders(){
       const button=bar.current.closest('.studio-composer-scope')?.querySelector('[data-studio-picker] button')
@@ -890,8 +911,8 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         composerRef.current?.focus()
       } catch(e){issue(e)}finally{setWaiting(false)}
     }
-    async function createBot(member) {
-      try{const Dialog=await loadBotDialog();close();setBot({Dialog,...member})}
+    async function createBot(member={}) {
+      try{const Dialog=await loadBotDialog();close();setBot({Dialog,name:'',role:'',model:'auto',...member})}
       catch(e){issue(e)}
     }
     async function change(data) {
@@ -975,7 +996,7 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         {page==='settings'&&ctx&&<Display/>}
         {page==='changes'&&ctx&&<Changes items={ctx.continuity?.checkpoints} draft={draft}/>}
         {page==='tasks'&&ctx&&<Progress work={work} busy={busy} open={open} draft={draft}/>}
-        {menuById[page]&&ctx&&!(page==='changes'&&ctx.continuity?.checkpoints?.length)&&<ToolList simple={flow.simple} taskCount={taskCount} launch={launch} draftCount={draftCount} asideBusy={asideBusy} page={page} draft={draft} open={open} query={query} setQuery={setQuery} systemSettings={systemSettings}/>}
+        {menuById[page]&&ctx&&!(page==='changes'&&ctx.continuity?.checkpoints?.length)&&<ToolList simple={flow.simple} taskCount={taskCount} launch={launch} createBot={createBot} draftCount={draftCount} asideBusy={asideBusy} page={page} draft={draft} open={open} query={query} setQuery={setQuery} systemSettings={systemSettings}/>}
         {ctx&&page==='snapshot'&&<div className="studio-log">
           <p>点选要分析的 Mac 窗口。识别出的文字会放入聊天草稿，检查后再发送。</p>
           <p className="studio-note">按 Esc 取消。只在本机识别文字，用完即删除临时截图。macOS 可能会请求录屏权限。</p>
@@ -1081,21 +1102,49 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         }
       }}/>}
       {!busy&&!messages.length&&!presenting&&<div className="studio-intro">
-        <div>
-          {!flow.simple&&<ProjectPosition tree={transport.worktreeId} sessionId={pane.sessionId}/>}
-          <h2>{isTeam?'交给团队做什么？':flow.simple?'你想完成什么？':
-            workspaceKind==='home'?'今天想完成什么？':workspaceKind==='folder'?'想用这些文件做什么？':'这个项目需要做什么？'}</h2>
-          {!flow.simple&&flow.allowManual&&!flow.view&&<p>{workspaceKind==='home'?
-            '可以直接提问，也可以输入 @ 选文件。要添加文件夹，点「切换项目」。':workspaceKind==='folder'?
-            '输入 @ 选择文件，或从「项目文件」打开。需要协作时，点「按我的需求分工」。':
-            '说说你要的结果，用 @ 选择相关文件。需要协作时，点「按我的需求分工」。'}</p>}
-          {flow.canPlan&&!flow.view&&<p>{flow.mode==='direct'?'直接回答。有需要时，点「帮我分工」。':'简单问题直接答。需要几步完成的事，先看分工再决定。'}</p>}
+        {flow.simple&&<div className="studio-hero-halo" role="group" aria-label="多 Bot 协作席位环">
+          <button type="button" className="studio-ring-pill" data-ring="host"
+            onClick={e=>open('teams',e.currentTarget)} title="切换本机主模型与运行权限">
+            <i className="studio-ring-avatar" data-tone="host" aria-hidden="true">主</i>
+            <span>{!personal.length?'连接本机模型…':modelLabel}</span>
+            <em className="studio-ring-pulse" aria-hidden="true"/>
+          </button>
+          <button type="button" className="studio-ring-pill" data-ring="crew"
+            aria-pressed={!!isTeam||undefined}
+            onClick={e=>open('crew',e.currentTarget)} title="编排主笔、复核与多角色协作团队">
+            <i className="studio-ring-avatar" data-tone="crew" aria-hidden="true">协</i>
+            <span>{isTeam?choiceName:(ctx?.teams?.length?ctx.teams.length+' 组协作团队':'主笔 ⇄ 复核分工')}</span>
+          </button>
+          {localBots.slice(0,3).map((b,idx)=><button key={b.id||idx} type="button"
+            className="studio-ring-pill" data-ring="bot"
+            onClick={e=>open('crew',e.currentTarget)} title={'与「'+(b.name||'本地助手')+'」组队协作'}>
+            <i className="studio-ring-avatar" data-tone={String((idx%3)+1)} aria-hidden="true">
+              {(b.name||'B').trim().slice(0,1)}
+            </i>
+            <span>{b.name||'本地助手'}</span>
+          </button>)}
+          <button type="button" className="studio-ring-pill studio-ring-add"
+            onClick={()=>void createBot('','')} title="新建专属本机机器人助手（Bot）">
+            <Icon name="newbot"/><span>新建 Bot</span>
+          </button>
+        </div>}
+        <div className="studio-intro-main">
+          <div>
+            {!flow.simple&&<ProjectPosition tree={transport.worktreeId} sessionId={pane.sessionId}/>}
+            <h2>{isTeam?'交给团队做什么？':flow.simple?'你想完成什么？':
+              workspaceKind==='home'?'今天想完成什么？':workspaceKind==='folder'?'想用这些文件做什么？':'这个项目需要做什么？'}</h2>
+            {!flow.simple&&flow.allowManual&&!flow.view&&<p>{workspaceKind==='home'?
+              '可以直接提问，也可以输入 @ 选文件。要添加文件夹，点「切换项目」。':workspaceKind==='folder'?
+              '输入 @ 选择文件，或从「项目文件」打开。需要协作时，点「按我的需求分工」。':
+              '说说你要的结果，用 @ 选择相关文件。需要协作时，点「按我的需求分工」。'}</p>}
+            {flow.canPlan&&!flow.view&&<p>{flow.mode==='direct'?'直接回答。有需要时，点「帮我分工」。':'简单问题直接答。需要几步完成的事，先看分工再决定。'}</p>}
+          </div>
+          {flow.simple&&!missingModel&&<button className="folio-local" type="button" aria-haspopup="dialog"
+            onClick={e=>open(isTeam?'crew':'teams',e.currentTarget)} title={isTeam?'自定义团队':'模型与权限'}>
+            <Icon name={isTeam?'together':'project'}/><span>{isTeam?'管理团队':!personal.length?'检查本机模型…':memory.label?'本机 · '+memory.label:modelLabel}</span>
+            <Icon name="next"/>
+          </button>}
         </div>
-        {flow.simple&&!missingModel&&<button className="folio-local" type="button" aria-haspopup="dialog"
-          onClick={e=>open(isTeam?'crew':'teams',e.currentTarget)} title={isTeam?'自定义团队':'模型与权限'}>
-          <Icon name={isTeam?'together':'project'}/><span>{isTeam?'管理团队':!personal.length?'检查本机模型…':memory.label?'本机 · '+memory.label:modelLabel}</span>
-          <Icon name="next"/>
-        </button>}
       </div>}
       {(quick.on||sharing||asideBusy||notice||error||missingModel||memory.active||busy&&memory.label)&&!page&&<div className="studio-notices orca-local-actions">
         {(memory.active||busy&&memory.label)&&<button type="button" className="sd-memory-on" onClick={e=>open('teams',e.currentTarget)}>
@@ -1135,6 +1184,35 @@ export function createLocalActions(React,loadBotDialog,useBots,callRuntimeRpc,us
         inspect={()=>flow.manual()} resume={flow.focus} offline={missingModel&&!error}
         workspaceKind={workspaceKind} workspacePlan={!flow.simple&&flow.allowManual&&!flow.view&&!waiting&&activePane?()=>flow.manual():null}
         library={flow.allowManual&&!flow.view&&activePane?flow.openLibrary:null} saved={flow.library.length}/>}
+      {flow.simple&&!busy&&!messages.length&&!presenting&&<section className="studio-bento-grid" aria-label="快捷工作舱">
+        <button type="button" className="studio-bento-card" data-bento="collab"
+          onClick={e=>open('crew',e.currentTarget)}>
+          <div className="studio-bento-top">
+            <span className="studio-bento-icon" data-tone="violet"><Icon name="together"/></span>
+            <small>{localBots.length>0?localBots.length+' 个专属 Bot':'多角色协作'}</small>
+          </div>
+          <strong>多 Bot 团队编排</strong>
+          <p>组合主笔、审校与自定义 Bot 角色，先审分工单再按步执行。</p>
+        </button>
+        <button type="button" className="studio-bento-card" data-bento="recipes"
+          onClick={()=>launch('gallery')}>
+          <div className="studio-bento-top">
+            <span className="studio-bento-icon" data-tone="teal"><Icon name="gallery"/></span>
+            <small>结构化模板</small>
+          </div>
+          <strong>周报 · 比价 · 纪要库</strong>
+          <p>一键套用高频办公与核对模板，只填草稿不抢先发送。</p>
+        </button>
+        <button type="button" className="studio-bento-card" data-bento="notes"
+          onClick={()=>launch('notes')}>
+          <div className="studio-bento-top">
+            <span className="studio-bento-icon" data-tone="rose"><Icon name="notes"/></span>
+            <small>零模型本机</small>
+          </div>
+          <strong>随手整理与发前核对</strong>
+          <p>离线秒提会议待办、核对原文数字与收费时段差异。</p>
+        </button>
+      </section>}
       {bot&&<bot.Dialog open initialName={bot.name} initialPurpose={bot.role} hosts={['local']}
         initialSetup={{agent:'studio-local',launch:{model:bot.model||'auto'}}} onOpenChange={next=>{if(!next)setBot(null)}}/>}
     </slot.Provider>

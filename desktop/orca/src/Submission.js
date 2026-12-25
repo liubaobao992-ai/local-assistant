@@ -303,6 +303,9 @@ export function createGate(current,render){
       info.notice('请等当前输入和材料就绪，再点「帮我分工」。')
     }
   }
-  return {before,manual,cancel,submit,check,patch,restore,reconnect,refine:()=>generate(pending),retry:()=>pending?.preset?useSaved(pending,true):generate(pending),
+  // Read only the active, gate-validated task description. File tokens and
+  // pasted blocks remain in the originating editor.
+  const previewIntent=()=>pending&&!pending.handed&&matches(pending)?pending.intent:''
+  return {before,manual,cancel,submit,check,patch,restore,reconnect,previewIntent,refine:()=>generate(pending),retry:()=>pending?.preset?useSaved(pending,true):generate(pending),
     show:value=>{if(!pending){next=null;show(value)}},focus}
 }
